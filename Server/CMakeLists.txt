@@ -1,0 +1,44 @@
+##
+## EPITECH PROJECT, 2024
+## R-Type Server
+## File description:
+## CMakeLists.txt
+##
+
+# Server sources
+set(SERVER_SOURCES
+    src/rtype_server.cpp
+    src/main.cpp
+)
+
+add_executable(r-type_server ${SERVER_SOURCES})
+
+target_include_directories(r-type_server PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# Platform-specific linking
+if(WIN32)
+    # Windows: link with Winsock
+    target_link_libraries(r-type_server PRIVATE ws2_32)
+elseif(UNIX AND NOT APPLE)
+    # Linux: link with pthread
+    target_link_libraries(r-type_server PRIVATE pthread)
+elseif(APPLE)
+    # macOS: link with pthread
+    target_link_libraries(r-type_server PRIVATE pthread)
+endif()
+
+set_target_properties(r-type_server PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
+
+# Copy executable to project root after build
+add_custom_command(TARGET r-type_server POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+    $<TARGET_FILE:r-type_server>
+    ${CMAKE_SOURCE_DIR}/r-type_server
+    COMMENT "Copying server executable to project root..."
+)
+
+message(STATUS "Server target configured: r-type_server")
