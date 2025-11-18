@@ -17,6 +17,7 @@ class ManageData {
         std::atomic<bool>& _connected;
         int& _client_id;
         bool _is_debug_mode;
+        std::atomic<int> _player_count;
 
         void parseMessages();
         void processMessage(const std::string& message);
@@ -26,4 +27,5 @@ class ManageData {
         ~ManageData();
 
         void handleReceivedData(const char* data, size_t length);
+        int getPlayerCount() const { return _player_count; }
 };

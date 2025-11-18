@@ -8,7 +8,7 @@
 #include "../../include/Network/ManageData.hpp"
 
 ManageData::ManageData(std::string& buffer, std::atomic<bool>& connected, int& client_id, bool debug_mode)
-    : _network_buffer(buffer), _connected(connected), _client_id(client_id), _is_debug_mode(debug_mode)
+    : _network_buffer(buffer), _connected(connected), _client_id(client_id), _is_debug_mode(debug_mode), _player_count(1)
 {
 }
 
@@ -53,6 +53,12 @@ void ManageData::processMessage(const std::string& message)
         std::string id_str = message.substr(3);
         _client_id = std::stoi(id_str);
         std::cout << "[CLIENT] ID reçu: " << _client_id << std::endl;
+    } else if (message.find("PLAYERS:") == 0) {
+        std::string count_str = message.substr(8);
+        _player_count = std::stoi(count_str);
+        if (_is_debug_mode) {
+            std::cout << "[CLIENT] Nombre de joueurs: " << _player_count << std::endl;
+        }
     } else if (message.find("BYE") == 0) {
         std::cout << "[CLIENT] Déconnexion confirmée par le serveur" << std::endl;
         _connected = false;

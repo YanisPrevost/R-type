@@ -81,11 +81,13 @@ void RTypeServer::handleClientMessage(char* buffer, ssize_t bytes_received, stru
         sendToClient(response, client_addr, addr_len);
         response = "ID:" + std::to_string(client_id) + "\r\n";
         sendToClient(response, client_addr, addr_len);
+        broadcastPlayerCount();
     } else if (message.find("DISCONNECT") == 0) {
         std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
         disconnectClient(client_id);
         std::string response = "BYE\r\n";
         sendToClient(response, client_addr, addr_len);
+        broadcastPlayerCount();
     }
 }
 
@@ -95,6 +97,14 @@ void RTypeServer::disconnectClient(int client_id)
     if (it != _clients.end()) {
         std::cout << "[SERVER] Client " << client_id << " déconnecté" << std::endl;
         _clients.erase(it);
+    }
+}
+
+void RTypeServer::broadcastPlayerCount()
+{
+    std::string message = "PLAYERS:" + std::to_string(_clients.size()) + "\r\n";
+    for (auto& pair : _clients) {
+        sendToClient(message, pair.second.address, pair.second.addr_len);
     }
 }
 

@@ -132,7 +132,7 @@ void GameController::handleEvents()
 void GameController::update()
 {
     if (_current_state == LOBBY) {
-        _lobby_menu->setPlayerCount(1);  // TODO: Get real player count from server
+        _lobby_menu->setPlayerCount(_client.getPlayerCount());
     }
 }
 

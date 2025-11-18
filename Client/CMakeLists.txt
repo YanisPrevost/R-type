@@ -72,11 +72,11 @@ add_custom_command(TARGET r-type_client POST_BUILD
 )
 
 # On macOS, fix the rpath in the copied executable
-if(APPLE)
-    add_custom_command(TARGET r-type_client POST_BUILD
-        COMMAND install_name_tool -add_rpath "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/libs-osx/Frameworks" "${CMAKE_SOURCE_DIR}/r-type_client" || true
-        COMMENT "Fixing RPATH for copied executable..."
-    )
-endif()
+# if(APPLE)
+#     add_custom_command(TARGET r-type_client POST_BUILD
+#         COMMAND install_name_tool -add_rpath "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/libs-osx/Frameworks" "${CMAKE_SOURCE_DIR}/r-type_client" || true
+#         COMMENT "Fixing RPATH for copied executable..."
+#     )
+# endif()
 
 message(STATUS "Client target configured: r-type_client")

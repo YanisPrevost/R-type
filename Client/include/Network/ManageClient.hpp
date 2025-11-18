@@ -47,4 +47,5 @@ class ManageClient {
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
+        int getPlayerCount() const { return _data_manager ? _data_manager->getPlayerCount() : 1; }
 };

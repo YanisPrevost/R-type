@@ -49,4 +49,5 @@ class RTypeServer {
         int findOrCreateClient(const struct sockaddr_in& client_addr);
         bool isSameAddress(const struct sockaddr_in& addr1, const struct sockaddr_in& addr2);
         void disconnectClient(int client_id);
+        void broadcastPlayerCount();
 };
