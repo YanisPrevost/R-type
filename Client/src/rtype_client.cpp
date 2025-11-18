@@ -5,7 +5,7 @@
 ** rtype_client.cpp
 */
 
-#include "../include/rtype_client.hpp"
+#include "../include/client.hpp"
 
 RTypeClient::RTypeClient(bool debug_mode) : _running(false), _connected(false), _client_id(-1), _is_debug_mode(debug_mode)
 {

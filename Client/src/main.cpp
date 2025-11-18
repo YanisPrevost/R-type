@@ -5,7 +5,8 @@
 ** main.cpp
 */
 
-#include "../include/rtype_client.hpp"
+#include "../include/client.hpp"
+#include "../include/game.hpp"
 
 int main(int argc, char** argv)
 {
