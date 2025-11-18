@@ -11,7 +11,7 @@ RTypeGame::RTypeGame(RTypeClient& client) : _client(client), _current_state(CONN
 {
     _window.create(sf::VideoMode(800, 600), "R-Type");
     _window.setFramerateLimit(60);
-    _font.loadFromFile("assets/font/normal.ttf");
+    _font.loadFromFile("assets/font/arial.ttf");
     _title_text.setFont(_font);
     _title_text.setString("R-TYPE");
     _title_text.setCharacterSize(48);
@@ -180,7 +180,7 @@ void RTypeGame::handleEvents()
 void RTypeGame::update()
 {
     if (_current_state == GAME_ROOM) {
-        std::string info = "Connecté au serveur\n";
+        std::string info = "Connecte au serveur\n";
         info += "ID Client: " + std::to_string(_client.getClientId()) + "\n";
         info += "\nAppuyez sur ESC pour quitter";
         _game_info_text.setString(info);
