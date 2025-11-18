@@ -21,7 +21,6 @@ void RTypeClient::connectToServer(const std::string& ip, int port)
 {
     _server_ip = ip;
     _server_port = port;
-    // Créer le socket UDP
     _sock = socket(AF_INET, SOCK_DGRAM, 0);
     if (_sock < 0) {
         throw std::runtime_error("Erreur lors de la création du socket");
@@ -57,17 +56,13 @@ void RTypeClient::processMessage(const std::string& message)
     if (message.find("HELLO") == 0) {
         std::cout << "[CLIENT] Message HELLO reçu du serveur" << std::endl;
         _connected = true;
-    }
-    else if (message.find("ID:") == 0) {
+    } else if (message.find("ID:") == 0) {
         std::string id_str = message.substr(3);
         _client_id = std::stoi(id_str);
         std::cout << "[CLIENT] ID reçu: " << _client_id << std::endl;
-    }
-    else if (message.find("PONG") == 0) {
-        // Réponse au ping
-        if (_is_debug_mode) {
-            std::cout << "[CLIENT] PONG reçu" << std::endl;
-        }
+    } else if (message.find("BYE") == 0) {
+        std::cout << "[CLIENT] Déconnexion confirmée par le serveur" << std::endl;
+        _connected = false;
     }
 }
 
@@ -89,7 +84,6 @@ void RTypeClient::networkLoop()
             break;
         }
         if (activity == 0) {
-            // Timeout, continuer
             continue;
         }
         if (FD_ISSET(_sock, &readfds)) {
@@ -102,8 +96,7 @@ void RTypeClient::networkLoop()
                 buffer[bytes_received] = '\0';
                 _network_buffer += buffer;
                 size_t pos = 0;
-                while ((pos = _network_buffer.find("\r\n")) != std::string::npos ||
-                       (pos = _network_buffer.find("\n")) != std::string::npos) {
+                while ((pos = _network_buffer.find("\r\n")) != std::string::npos || (pos = _network_buffer.find("\n")) != std::string::npos) {
                     std::string complete_msg = _network_buffer.substr(0, pos);
                     if (!complete_msg.empty() && complete_msg.back() == '\r') {
                         complete_msg.pop_back();
@@ -121,6 +114,11 @@ void RTypeClient::networkLoop()
 
 void RTypeClient::stop()
 {
+    if (!_running) { return;}
+    if (_connected) {
+        sendMessage("DISCONNECT\r\n");
+        std::cout << "[CLIENT] Déconnexion..." << std::endl;
+    }
     _running = false;
     _connected = false;
     if (_network_thread.joinable()) {
@@ -128,6 +126,7 @@ void RTypeClient::stop()
     }
     if (_sock >= 0) {
         close(_sock);
+        _sock = -1;
     }
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }

@@ -33,8 +33,7 @@ RTypeServer::~RTypeServer()
 
 bool RTypeServer::isSameAddress(const struct sockaddr_in& addr1, const struct sockaddr_in& addr2)
 {
-    return (addr1.sin_addr.s_addr == addr2.sin_addr.s_addr &&
-            addr1.sin_port == addr2.sin_port);
+    return (addr1.sin_addr.s_addr == addr2.sin_addr.s_addr && addr1.sin_port == addr2.sin_port);
 }
 
 int RTypeServer::findOrCreateClient(const struct sockaddr_in& client_addr)
@@ -45,7 +44,6 @@ int RTypeServer::findOrCreateClient(const struct sockaddr_in& client_addr)
             return pair.second.client_id;
         }
     }
-
     ClientInfo new_client;
     new_client.address = client_addr;
     new_client.addr_len = sizeof(client_addr);
@@ -62,8 +60,7 @@ int RTypeServer::findOrCreateClient(const struct sockaddr_in& client_addr)
 
 void RTypeServer::sendToClient(const std::string& message, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
-    ssize_t bytes_sent = sendto(_server_sock, message.c_str(), message.length(), 0,
-                                 (struct sockaddr*)&client_addr, addr_len);
+    ssize_t bytes_sent = sendto(_server_sock, message.c_str(), message.length(), 0, (struct sockaddr*)&client_addr, addr_len);
 
     if (bytes_sent < 0) {
         std::cerr << "[SERVER] Erreur lors de l'envoi: " << strerror(errno) << std::endl;
@@ -79,16 +76,25 @@ void RTypeServer::handleClientMessage(char* buffer, ssize_t bytes_received, stru
     std::cout << "[SERVER] Message reçu: " << message;
     int client_id = findOrCreateClient(client_addr);
 
-    // Traiter le message
     if (message.find("CONNECT") == 0) {
         std::string response = "HELLO\r\n";
         sendToClient(response, client_addr, addr_len);
         response = "ID:" + std::to_string(client_id) + "\r\n";
         sendToClient(response, client_addr, addr_len);
-    }
-    else if (message.find("PING") == 0) {
-        std::string response = "PONG\r\n";
+    } else if (message.find("DISCONNECT") == 0) {
+        std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
+        disconnectClient(client_id);
+        std::string response = "BYE\r\n";
         sendToClient(response, client_addr, addr_len);
+    }
+}
+
+void RTypeServer::disconnectClient(int client_id)
+{
+    auto it = _clients.find(client_id);
+    if (it != _clients.end()) {
+        std::cout << "[SERVER] Client " << client_id << " déconnecté" << std::endl;
+        _clients.erase(it);
     }
 }
 
@@ -97,6 +103,7 @@ void RTypeServer::run()
     char buffer[BUFFER_SIZE];
     struct sockaddr_in client_addr;
     socklen_t addr_len = sizeof(client_addr);
+
     std::cout << "[SERVER] En attente de connexions..." << std::endl;
     while (true) {
         memset(buffer, 0, BUFFER_SIZE);
