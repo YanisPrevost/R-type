@@ -44,7 +44,7 @@ echo ==========================================
 echo Pour lancer les executables:
 echo - Serveur: bin\Release\r-type_server.exe
 echo - Client:  bin\Release\r-type_client.exe
-echo "- IP public du serveur: $(ipconfig | findstr /i 'IPv4')"
+echo - IP public du serveur: $(ipconfig | findstr /i 'IPv4')
 echo ==========================================
 
 cd ..
