@@ -59,5 +59,9 @@ echo "=========================================="
 echo "Pour lancer les exécutables:"
 echo "- Serveur: ./r-type_server"
 echo "- Client:  ./r-type_client"
-echo "- IP public du serveur: $(hostname -I | ipconfig getifaddr en0 2>/dev/null || hostname -I | awk '{print $1}')"
+if [[ "$PLATFORM" == "macOS" ]]; then
+    echo "- IP public du serveur: $(ipconfig getifaddr en0 2>/dev/null)"
+elif [[ "$PLATFORM" == "Linux" ]]; then
+    echo "- IP public du serveur: $(hostname -I | awk '{print $1}')"
+fi
 echo "=========================================="
