@@ -15,9 +15,11 @@ jobs:
         run: |
           sudo apt-get update
           # Add X11 / cursor / input / font dev packages required by SFML
+          # Also install SFML dev and audio-related system libs so linking succeeds
           sudo apt-get install -y cmake build-essential pkg-config git \
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxss-dev \
-            libgl1-mesa-dev xvfb libudev-dev libfreetype6-dev libsndfile1-dev || true
+            libgl1-mesa-dev xvfb libudev-dev libfreetype6-dev libsndfile1-dev \
+            libsfml-dev libopenal-dev libasound2-dev libflac-dev libvorbis-dev libogg-dev libpulse-dev || true
 
       - name: Configure and build
         run: |
