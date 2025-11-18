@@ -1,0 +1,52 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** GameController.hpp
+*/
+
+#pragma once
+
+#include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <memory>
+#include "../Network/ManageClient.hpp"
+#include "../Gameplay/Menus/HomeMenu.hpp"
+#include "../Gameplay/Menus/SettingsMenu.hpp"
+#include "../Gameplay/Menus/ConnectMenu.hpp"
+#include "../Gameplay/Menus/LobbyMenu.hpp"
+
+class GameController {
+    public:
+        enum GameState {
+            MAIN_MENU,
+            SETTINGS_MENU,
+            CONNECTION_MENU,
+            LOBBY
+        };
+
+    private:
+        ManageClient& _client;
+        sf::RenderWindow _window;
+        GameState _current_state;
+        unsigned int _window_width;
+        unsigned int _window_height;
+        std::unique_ptr<HomeMenu> _home_menu;
+        std::unique_ptr<SettingsMenu> _settings_menu;
+        std::unique_ptr<ConnectMenu> _connect_menu;
+        std::unique_ptr<LobbyMenu> _lobby_menu;
+        void initWindow();
+        void initMenus();
+        void handleEvents();
+        void handleMainMenuEvents(const sf::Event& event);
+        void handleSettingsMenuEvents(const sf::Event& event);
+        void handleConnectionMenuEvents(const sf::Event& event);
+        void handleLobbyEvents(const sf::Event& event);
+        void update();
+        void render();
+
+    public:
+        GameController(ManageClient& client);
+        ~GameController();
+        void run();
+};

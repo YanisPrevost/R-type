@@ -5,15 +5,15 @@
 ** main.cpp
 */
 
-#include "../include/client.hpp"
-#include "../include/game.hpp"
+#include "../include/GameController.hpp"
+#include "../include/Network/ManageClient.hpp"
 
 int main(int argc, char** argv)
 {
     try {
         bool debug_mode = (argc == 2 && std::string(argv[1]) == "-d");
-        RTypeClient client(debug_mode);
-        RTypeGame game(client);
+        ManageClient client(debug_mode);
+        GameController game(client);
 
         game.run();
 

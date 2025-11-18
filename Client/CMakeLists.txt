@@ -6,15 +6,22 @@
 ##
 
 set(CLIENT_SOURCES
-    src/rtype_client.cpp
-    src/rtype_game.cpp
     src/main.cpp
+    src/GameController.cpp
+    src/Network/ManageClient.cpp
+    src/Network/ManageData.cpp
+    src/Gameplay/Menus/Home/HomeMenu.cpp
+    src/Gameplay/Menus/Home/SettingsMenu.cpp
+    src/Gameplay/Menus/Connect/ConnectMenu.cpp
+    src/Gameplay/Menus/Lobby/LobbyMenu.cpp
 )
 
 add_executable(r-type_client ${CLIENT_SOURCES})
 
 target_include_directories(r-type_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/Network
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/Gameplay/Menus
 )
 
 target_link_libraries(r-type_client PRIVATE
