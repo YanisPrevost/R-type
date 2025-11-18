@@ -1,0 +1,38 @@
+name: Manual Build
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential pkg-config git \
+            libx11-dev libxrandr-dev libudev-dev libgl1-mesa-dev xvfb
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: List build output
+        run: |
+          echo "Binary files in repo root:"
+          ls -la ./r-type_client || true
+          ls -la ./r-type_server || true
+          echo "Build folder contents:"
+          ls -la build/bin || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtype-binaries
+          path: |
+            ./r-type_client
+            ./r-type_server
