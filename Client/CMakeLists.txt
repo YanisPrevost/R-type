@@ -44,6 +44,12 @@ elseif(UNIX AND NOT APPLE)
 elseif(APPLE)
     # macOS: link with pthread
     target_link_libraries(r-type_client PRIVATE pthread)
+    
+    # Set RPATH so the executable can find SFML's bundled frameworks
+    set_target_properties(r-type_client PROPERTIES
+        BUILD_RPATH "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/libs-osx/Frameworks"
+        INSTALL_RPATH "@executable_path/../Frameworks;@executable_path/../_deps/sfml-src/extlibs/libs-osx/Frameworks"
+    )
 endif()
 
 set_target_properties(r-type_client PROPERTIES
@@ -57,5 +63,13 @@ add_custom_command(TARGET r-type_client POST_BUILD
     ${CMAKE_SOURCE_DIR}/r-type_client
     COMMENT "Copying client executable to project root..."
 )
+
+# On macOS, fix the rpath in the copied executable
+if(APPLE)
+    add_custom_command(TARGET r-type_client POST_BUILD
+        COMMAND install_name_tool -add_rpath "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/libs-osx/Frameworks" "${CMAKE_SOURCE_DIR}/r-type_client" || true
+        COMMENT "Fixing RPATH for copied executable..."
+    )
+endif()
 
 message(STATUS "Client target configured: r-type_client")

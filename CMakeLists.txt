@@ -30,11 +30,22 @@ endif()
 
 message(STATUS "Building for platform: ${PLATFORM}")
 
-# SFML dependency for client
-find_package(SFML 2.5 COMPONENTS graphics window system QUIET)
+# SFML dependency for client (include audio since client links to it)
+find_package(SFML 2.5 COMPONENTS graphics window system audio QUIET)
 
 if(NOT SFML_FOUND)
     message(STATUS "SFML not found, downloading and building from source...")
+    
+    # On macOS, help CMake find Homebrew libraries
+    if(APPLE)
+        if(EXISTS "/opt/homebrew")
+            list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew")
+            set(ENV{PKG_CONFIG_PATH} "/opt/homebrew/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+        endif()
+        if(EXISTS "/usr/local")
+            list(APPEND CMAKE_PREFIX_PATH "/usr/local")
+        endif()
+    endif()
     
     include(FetchContent)
     
@@ -46,7 +57,7 @@ if(NOT SFML_FOUND)
     
     # Configure SFML build options
     set(BUILD_SHARED_LIBS FALSE)
-    set(SFML_BUILD_AUDIO FALSE)
+    set(SFML_BUILD_AUDIO TRUE)
     set(SFML_BUILD_NETWORK FALSE)
     
     FetchContent_MakeAvailable(SFML)
