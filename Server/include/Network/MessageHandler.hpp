@@ -28,4 +28,5 @@ class MessageHandler {
         void broadcastToAll(const std::string& message);
 
         void broadcastPlayerCount();
+        void broadcastShipPositions();
 };

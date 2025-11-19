@@ -50,9 +50,14 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
 }
 
-void LobbyMenu::render(sf::RenderWindow& window)
+void LobbyMenu::render(sf::RenderWindow& window, const std::map<int, Ship>& ships)
 {
     window.draw(_bg_sprite);
+
+    for (auto& pair : ships) {
+        const_cast<Ship&>(pair.second).render(window);
+    }
+
     window.draw(_info_text);
 }
 

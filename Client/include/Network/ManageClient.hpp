@@ -47,5 +47,8 @@ class ManageClient {
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
+        // Callbacks for updating game state
         void setPlayerCountCallback(std::function<void(int)> callback);
+        void setShipPositionCallback(std::function<void(float, float)> callback);
+        void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
 };

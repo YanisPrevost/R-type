@@ -11,6 +11,13 @@
 #include <iostream>
 #include <atomic>
 #include <functional>
+#include <map>
+
+struct ShipData {
+    int client_id;
+    float x;
+    float y;
+};
 
 class ManageData {
     private:
@@ -19,6 +26,8 @@ class ManageData {
         int& _client_id;
         bool _is_debug_mode;
         std::function<void(int)> _on_player_count_update;
+        std::function<void(float, float)> _on_ship_position;
+        std::function<void(const std::map<int, ShipData>&)> _on_ships_update;
 
         void parseMessages();
         void processMessage(const std::string& message);
@@ -29,4 +38,6 @@ class ManageData {
 
         void handleReceivedData(const char* data, size_t length);
         void setPlayerCountCallback(std::function<void(int)> callback);
+        void setShipPositionCallback(std::function<void(float, float)> callback);
+        void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
 };

@@ -10,6 +10,8 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <string>
+#include <map>
+#include "../Game/Ship/Ship.hpp"
 
 class LobbyMenu {
     private:
@@ -26,7 +28,7 @@ class LobbyMenu {
         ~LobbyMenu();
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height);
-        void render(sf::RenderWindow& window);
+        void render(sf::RenderWindow& window, const std::map<int, Ship>& ships);
         void setPlayerCount(int count);
         void updateInfo();
 };

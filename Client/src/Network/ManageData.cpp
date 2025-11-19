@@ -64,6 +64,43 @@ void ManageData::processMessage(const std::string& message)
         if (_on_player_count_update) {
             _on_player_count_update(player_count);
         }
+    } else if (message.find("SHIP_POS:") == 0) {
+        std::string pos_str = message.substr(9);
+        size_t comma_pos = pos_str.find(',');
+        if (comma_pos != std::string::npos) {
+            float x = std::stof(pos_str.substr(0, comma_pos));
+            float y = std::stof(pos_str.substr(comma_pos + 1));
+            if (_is_debug_mode) {
+                std::cout << "[CLIENT] Position du vaisseau: (" << x << ", " << y << ")" << std::endl;
+            }
+            if (_on_ship_position) {
+                _on_ship_position(x, y);
+            }
+        }
+    } else if (message.find("SHIPS:") == 0) {
+        std::string ships_str = message.substr(6);
+        std::map<int, ShipData> ships;
+        size_t pos = 0;
+        while (pos < ships_str.length()) {
+            size_t semicolon_pos = ships_str.find(';', pos);
+            std::string ship_data = (semicolon_pos != std::string::npos)
+                ? ships_str.substr(pos, semicolon_pos - pos)
+                : ships_str.substr(pos);
+            size_t comma1 = ship_data.find(',');
+            size_t comma2 = ship_data.find(',', comma1 + 1);
+            if (comma1 != std::string::npos && comma2 != std::string::npos) {
+                ShipData ship;
+                ship.client_id = std::stoi(ship_data.substr(0, comma1));
+                ship.x = std::stof(ship_data.substr(comma1 + 1, comma2 - comma1 - 1));
+                ship.y = std::stof(ship_data.substr(comma2 + 1));
+                ships[ship.client_id] = ship;
+            }
+            if (semicolon_pos == std::string::npos) break;
+            pos = semicolon_pos + 1;
+        }
+        if (_on_ships_update) {
+            _on_ships_update(ships);
+        }
     }
 }
 
@@ -72,4 +109,12 @@ void ManageData::setPlayerCountCallback(std::function<void(int)> callback)
     _on_player_count_update = callback;
 }
 
+void ManageData::setShipPositionCallback(std::function<void(float, float)> callback)
+{
+    _on_ship_position = callback;
+}
 
+void ManageData::setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback)
+{
+    _on_ships_update = callback;
+}

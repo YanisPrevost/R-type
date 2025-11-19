@@ -58,8 +58,13 @@ int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
     new_client.client_id = new_id;
     new_client.connected = true;
     new_client.last_activity = std::chrono::steady_clock::now();
+
+    float base_y = 300.0f;
+    float spacing_y = 100.0f;
+    new_client.ship_position.x = 100.0f;
+    new_client.ship_position.y = base_y + (new_id - 1) * spacing_y;
+
     _clients[new_client.client_id] = new_client;
-    std::cout << "[SERVER] Nouveau client connecté - ID: " << new_client.client_id << std::endl;
     return new_client.client_id;
 }
 

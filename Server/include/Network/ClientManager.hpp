@@ -16,12 +16,18 @@
 
 #define MAX_CLIENTS 7
 
+struct ShipPosition {
+    float x;
+    float y;
+};
+
 struct ClientInfo {
     struct sockaddr_in address;
     socklen_t addr_len;
     int client_id;
     bool connected;
     std::chrono::steady_clock::time_point last_activity;
+    ShipPosition ship_position;
 };
 
 class ClientManager {

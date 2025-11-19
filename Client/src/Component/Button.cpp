@@ -5,7 +5,7 @@
 ** Button.cpp - version hover/click
 */
 
-#include "../../../include/Gameplay/Components/Button.hpp"
+#include "../../../include/Components/Button.hpp"
 #include <iostream>
 
 Button::Button(const std::string& textureFile,
