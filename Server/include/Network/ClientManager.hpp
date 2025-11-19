@@ -14,7 +14,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-#define MAX_CLIENTS 7
+#define MAX_CLIENTS 5
 
 struct ShipPosition {
     float x;

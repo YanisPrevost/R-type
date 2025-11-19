@@ -19,15 +19,17 @@ class Ship {
         sf::Sprite _sprite;
         sf::IntRect _texture_rect;
         float _scale;
-        
+
         // Animation
         sf::Clock _animation_clock;
         int _current_frame;
         int _total_frames;
         float _animation_speed;
+        int _color_offset_y;
 
         void updateSpritePosition();
         void updateAnimation();
+        int getColorOffsetFromId(int client_id) const;
 
     public:
         Ship();
@@ -47,14 +49,12 @@ class Ship {
         void setClientId(int client_id);
         void setScale(float scale);
         void setTextureRect(const sf::IntRect& rect);
+        void setColor(int client_id);
 
-        // Resource management
         void setTexture(const sf::Texture& texture);
-        void setupSprite(const sf::Texture& texture, const sf::IntRect& rect, float scale = 2.0f);
+        void setupSprite(const sf::Texture& texture, float scale = 2.0f);
 
-        // Animation & Update
         void update();
 
-        // Rendering
         void render(sf::RenderWindow& window);
 };

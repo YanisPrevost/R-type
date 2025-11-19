@@ -26,33 +26,25 @@ GameController::GameController(ManageClient& client) : _client(client), _current
     _client.setPlayerCountCallback([this](int count) {
         _player_count = count;
     });
-    
     _client.setShipPositionCallback([this](float x, float y) {
         addOrUpdateShip(_client.getClientId(), x, y);
     });
-    
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
-        // Synchronisation complète: supprime les ships qui ne sont plus dans la liste
         std::map<int, Ship> new_ships;
-        
         for (const auto& pair : ships) {
             int client_id = pair.second.client_id;
             float x = pair.second.x;
             float y = pair.second.y;
-            
             auto it = _active_ships.find(client_id);
             if (it != _active_ships.end()) {
-                // Réutilise le ship existant
                 it->second.setPosition(x, y);
                 new_ships[client_id] = it->second;
             } else {
-                // Crée un nouveau ship
                 Ship ship(client_id, x, y);
-                ship.setupSprite(_ship_texture, sf::IntRect(0, 0, 33, 18), 2.0f);
+                ship.setupSprite(_ship_texture, 2.0f);
                 new_ships[client_id] = ship;
             }
         }
-        
         _active_ships = new_ships;
     });
 }
@@ -101,7 +93,7 @@ void GameController::addOrUpdateShip(int client_id, float x, float y)
     } else {
         // Création d'un nouveau ship
         Ship ship(client_id, x, y);
-        ship.setupSprite(_ship_texture, sf::IntRect(0, 0, 33, 18), 2.0f);
+        ship.setupSprite(_ship_texture, 2.0f);
         _active_ships[client_id] = ship;
     }
 }
