@@ -117,3 +117,10 @@ void ManageClient::stop()
     }
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }
+
+void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
+{
+    if (_data_manager) {
+        _data_manager->setPlayerCountCallback(callback);
+    }
+}

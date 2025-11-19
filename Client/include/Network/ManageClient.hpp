@@ -47,4 +47,5 @@ class ManageClient {
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
+        void setPlayerCountCallback(std::function<void(int)> callback);
 };

@@ -10,6 +10,7 @@
 #include <string>
 #include <iostream>
 #include <atomic>
+#include <functional>
 
 class ManageData {
     private:
@@ -17,6 +18,7 @@ class ManageData {
         std::atomic<bool>& _connected;
         int& _client_id;
         bool _is_debug_mode;
+        std::function<void(int)> _on_player_count_update;
 
         void parseMessages();
         void processMessage(const std::string& message);
@@ -26,4 +28,5 @@ class ManageData {
         ~ManageData();
 
         void handleReceivedData(const char* data, size_t length);
+        void setPlayerCountCallback(std::function<void(int)> callback);
 };

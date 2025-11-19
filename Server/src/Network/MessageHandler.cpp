@@ -8,8 +8,7 @@
 #include "../../include/Network/MessageHandler.hpp"
 #include <iostream>
 
-MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket,
-                               bool debug_mode)
+MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, bool debug_mode)
     : _client_manager(client_manager), _socket(socket), _is_debug_mode(debug_mode)
 {
 }
@@ -27,6 +26,7 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     _socket.sendTo(response, client_addr, addr_len);
 
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
+    broadcastPlayerCount();
 }
 
 void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -37,6 +37,7 @@ void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& c
     _socket.sendTo(response, client_addr, addr_len);
 
     _client_manager.disconnectClient(client_id);
+    broadcastPlayerCount();
 }
 
 void MessageHandler::processMessage(const std::string& message, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -49,7 +50,7 @@ void MessageHandler::processMessage(const std::string& message, int client_id, c
     } else if (message.find("DISCONNECT") == 0) {
         handleDisconnect(client_id, client_addr, addr_len);
     }
-    // Ici, on peut ajouter d'autres types de messages
+    // autres messages
 }
 
 void MessageHandler::sendToClient(const std::string& message, int client_id)
@@ -68,4 +69,16 @@ void MessageHandler::broadcastToAll(const std::string& message)
             _socket.sendTo(message, client.address, client.addr_len);
         }
     }
+}
+
+void MessageHandler::broadcastPlayerCount()
+{
+    size_t player_count = _client_manager.getClientCount();
+    std::string message = "PLAYER_COUNT:" + std::to_string(player_count) + "\r\n";
+
+    if (_is_debug_mode) {
+        std::cout << "[SERVER] Broadcasting player count: " << player_count << std::endl;
+    }
+
+    broadcastToAll(message);
 }

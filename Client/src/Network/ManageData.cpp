@@ -26,8 +26,7 @@ void ManageData::parseMessages()
 {
     size_t pos = 0;
 
-    while ((pos = _network_buffer.find("\r\n")) != std::string::npos ||
-           (pos = _network_buffer.find("\n")) != std::string::npos) {
+    while ((pos = _network_buffer.find("\r\n")) != std::string::npos || (pos = _network_buffer.find("\n")) != std::string::npos) {
         std::string complete_msg = _network_buffer.substr(0, pos);
         if (!complete_msg.empty() && complete_msg.back() == '\r') {
             complete_msg.pop_back();
@@ -56,7 +55,21 @@ void ManageData::processMessage(const std::string& message)
     } else if (message.find("BYE") == 0) {
         std::cout << "[CLIENT] Déconnexion confirmée par le serveur" << std::endl;
         _connected = false;
+    } else if (message.find("PLAYER_COUNT:") == 0) {
+        std::string count_str = message.substr(13);
+        int player_count = std::stoi(count_str);
+        if (_is_debug_mode) {
+            std::cout << "[CLIENT] Nombre de joueurs: " << player_count << std::endl;
+        }
+        if (_on_player_count_update) {
+            _on_player_count_update(player_count);
+        }
     }
+}
+
+void ManageData::setPlayerCountCallback(std::function<void(int)> callback)
+{
+    _on_player_count_update = callback;
 }
 
 

@@ -8,12 +8,13 @@
 #pragma once
 
 #include <map>
+#include <set>
 #include <chrono>
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-#define MAX_CLIENTS 4
+#define MAX_CLIENTS 7
 
 struct ClientInfo {
     struct sockaddr_in address;
@@ -26,8 +27,10 @@ struct ClientInfo {
 class ClientManager {
     private:
         std::map<int, ClientInfo> _clients;
-        int _next_client_id;
+        std::set<int> _available_ids;
         bool isSameAddress(const struct sockaddr_in& addr1, const struct sockaddr_in& addr2);
+        int getNextAvailableId();
+        void releaseId(int client_id);
 
     public:
         ClientManager();

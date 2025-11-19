@@ -8,10 +8,14 @@
 #include "../include/GameController.hpp"
 #include <iostream>
 
-GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU)
+GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU), _player_count(0)
 {
     initWindow();
     initMenus();
+
+    _client.setPlayerCountCallback([this](int count) {
+        _player_count = count;
+    });
 }
 
 GameController::~GameController()
@@ -75,8 +79,7 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
         if (_connect_menu->isConnectButtonClicked(mouse_pos.x, mouse_pos.y)) {
             try {
                 int port = std::stoi(_connect_menu->getPortInput());
-                std::cout << "Tentative de connexion à: " << _connect_menu->getIpInput()
-                          << ":" << port << std::endl;
+                std::cout << "Tentative de connexion à: " << _connect_menu->getIpInput() << ":" << port << std::endl;
                 _client.connectToServer(_connect_menu->getIpInput(), port);
                 sf::sleep(sf::milliseconds(500));
                 if (_client.isConnected()) {
@@ -132,7 +135,7 @@ void GameController::handleEvents()
 void GameController::update()
 {
     if (_current_state == LOBBY) {
-        _lobby_menu->setPlayerCount(1);  // TODO: Get real player count from server
+        _lobby_menu->setPlayerCount(_player_count);
     }
 }
 

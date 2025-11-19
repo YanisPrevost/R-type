@@ -31,6 +31,7 @@ class GameController {
         GameState _current_state;
         unsigned int _window_width;
         unsigned int _window_height;
+        std::atomic<int> _player_count;
         std::unique_ptr<HomeMenu> _home_menu;
         std::unique_ptr<SettingsMenu> _settings_menu;
         std::unique_ptr<ConnectMenu> _connect_menu;
