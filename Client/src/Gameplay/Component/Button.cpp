@@ -5,7 +5,7 @@
 ** Button.cpp - version hover/click
 */
 
-#include "../../../include/Gameplay/Button.hpp"
+#include "../../../include/Gameplay/Components/Button.hpp"
 #include <iostream>
 
 Button::Button(const std::string& textureFile,
@@ -68,7 +68,6 @@ void Button::setSize(const sf::Vector2f& size)
 {
     _size = size;
     if (_size.x > 0 && _size.y > 0 && _texture.getSize().x > 0 && _texture.getSize().y > 0) {
-        _sprite.setScale(_size.x / _texture.getSize().x,
-                         _size.y / _texture.getSize().y);
+        _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
     }
 }
