@@ -12,6 +12,15 @@ GameController::GameController(ManageClient& client) : _client(client), _current
 {
     initWindow();
     initMenus();
+
+    // Load and play menu music
+    if (!_menu_music.openFromFile("assets/sound/lobby.ogg")) {
+        std::cerr << "Erreur: Impossible de charger lobby.ogg" << std::endl;
+    } else {
+        _menu_music.setLoop(true);
+        _menu_music.setVolume(10.f);
+        _menu_music.play();
+    }
 }
 
 GameController::~GameController()
