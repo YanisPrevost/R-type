@@ -8,30 +8,32 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <SFML/Window.hpp>
+#include "../Button.hpp"
+#include <string>
 
 class HomeMenu {
-    private:
-        sf::Texture _bg_texture;
-        sf::Sprite _bg_sprite;
-        sf::Font _font;
-        sf::Text _title_text;
-        sf::RectangleShape _play_button;
-        sf::Text _play_button_text;
-        sf::RectangleShape _settings_button;
-        sf::Text _settings_button_text;
-        sf::RectangleShape _quit_button;
-        sf::Text _quit_button_text;
+private:
+    unsigned int _window_width;
+    unsigned int _window_height;
 
-        unsigned int _window_width;
-        unsigned int _window_height;
+    sf::Texture _bg_texture;
+    sf::Sprite _bg_sprite;
 
-    public:
-        HomeMenu(unsigned int width, unsigned int height);
-        ~HomeMenu();
+    sf::Font _font;
+    sf::Text _title_text;
 
-        void loadResources();
-        void updatePositions(unsigned int width, unsigned int height);
-        void render(sf::RenderWindow& window);
-        int handleClick(int x, int y);  // Returns: 1=Play, 2=Settings, 3=Quit, 0=None
+    Button _play_button;
+    Button _settings_button;
+    Button _quit_button;
+
+public:
+    HomeMenu(unsigned int width, unsigned int height);
+    ~HomeMenu();
+
+    void loadResources();
+    void updatePositions(unsigned int width, unsigned int height);
+    void render(sf::RenderWindow& window);
+
+    int handleClick(int x, int y);
+    int handleHover(int x, int y);
 };

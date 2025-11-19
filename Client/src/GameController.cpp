@@ -54,6 +54,10 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
             _window.close();
         }
     }
+    if (event.type == sf::Event::MouseMoved) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        _home_menu->handleHover(mouse_pos.x, mouse_pos.y);
+    }
 }
 
 void GameController::handleSettingsMenuEvents(const sf::Event& event)

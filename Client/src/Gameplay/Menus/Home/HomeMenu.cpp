@@ -9,23 +9,26 @@
 #include <iostream>
 
 HomeMenu::HomeMenu(unsigned int width, unsigned int height)
-    : _window_width(width), _window_height(height)
+    : _window_width(width), _window_height(height),
+      _play_button("assets/button/play.png", "assets/button/play_hover.png", "Play"),
+      _settings_button("assets/button/settings.png", "assets/button/settings_hover.png", "Settings"),
+      _quit_button("assets/button/quit.png", "assets/button/quit_hover.png", "Quit")
 {
     loadResources();
     updatePositions(width, height);
 }
 
-HomeMenu::~HomeMenu()
-{
-}
+HomeMenu::~HomeMenu() {}
 
 void HomeMenu::loadResources()
 {
+    // Background
     if (!_bg_texture.loadFromFile("assets/background/bg-back.png")) {
         std::cerr << "Erreur: Impossible de charger bg-back.png" << std::endl;
     }
     _bg_sprite.setTexture(_bg_texture);
 
+    // Font
     if (!_font.loadFromFile("assets/font/arial.ttf")) {
         std::cerr << "Erreur: Impossible de charger arial.ttf" << std::endl;
     }
@@ -33,20 +36,6 @@ void HomeMenu::loadResources()
     _title_text.setFont(_font);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
-
-    _play_button.setFillColor(sf::Color(0, 120, 200));
-    _play_button_text.setFont(_font);
-    _play_button_text.setString("Play");
-    _play_button_text.setFillColor(sf::Color::White);
-
-    _settings_button.setFillColor(sf::Color(0, 120, 200));
-    _settings_button_text.setFont(_font);
-    _settings_button_text.setString("Settings");
-    _settings_button_text.setFillColor(sf::Color::White);
-    _quit_button.setFillColor(sf::Color(200, 0, 0));
-    _quit_button_text.setFont(_font);
-    _quit_button_text.setString("Quit");
-    _quit_button_text.setFillColor(sf::Color::White);
 }
 
 void HomeMenu::updatePositions(unsigned int width, unsigned int height)
@@ -54,52 +43,60 @@ void HomeMenu::updatePositions(unsigned int width, unsigned int height)
     _window_width = width;
     _window_height = height;
 
-    // Background scaling
+    // Background
     sf::Vector2u bg_size = _bg_texture.getSize();
     _bg_sprite.setScale(
         static_cast<float>(width) / bg_size.x,
         static_cast<float>(height) / bg_size.y
     );
+
     // Title
     _title_text.setCharacterSize(static_cast<unsigned int>(height * 0.12f));
-    _title_text.setPosition(width * 0.35f, height * 0.1f);
-    // Play button
-    _play_button.setSize(sf::Vector2f(width * 0.375f, height * 0.1f));
-    _play_button.setPosition(width * 0.3125f, height * 0.35f);
-    _play_button_text.setCharacterSize(static_cast<unsigned int>(height * 0.053f));
-    _play_button_text.setPosition(width * 0.45f, height * 0.365f);
-    // Settings button
-    _settings_button.setSize(sf::Vector2f(width * 0.375f, height * 0.1f));
-    _settings_button.setPosition(width * 0.3125f, height * 0.475f);
-    _settings_button_text.setCharacterSize(static_cast<unsigned int>(height * 0.053f));
-    _settings_button_text.setPosition(width * 0.4125f, height * 0.49f);
-    // Quit button
-    _quit_button.setSize(sf::Vector2f(width * 0.375f, height * 0.1f));
-    _quit_button.setPosition(width * 0.3125f, height * 0.6f);
-    _quit_button_text.setCharacterSize(static_cast<unsigned int>(height * 0.053f));
-    _quit_button_text.setPosition(width * 0.45f, height * 0.615f);
+    _title_text.setPosition(sf::Vector2f(width * 0.35f, height * 0.1f));
+
+    // Buttons
+    sf::Vector2f btn_size(width * 0.3f, height * 0.1f);
+
+    _play_button.setSize(btn_size);
+    _play_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.4f));
+
+    _settings_button.setSize(btn_size);
+    _settings_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.55f));
+
+    _quit_button.setSize(btn_size);
+    _quit_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.75f));
+
 }
 
 void HomeMenu::render(sf::RenderWindow& window)
 {
     window.draw(_bg_sprite);
     window.draw(_title_text);
-    window.draw(_play_button);
-    window.draw(_play_button_text);
-    window.draw(_settings_button);
-    window.draw(_settings_button_text);
-    window.draw(_quit_button);
-    window.draw(_quit_button_text);
+    _play_button.render(window);
+    _settings_button.render(window);
+    _quit_button.render(window);
 }
 
 int HomeMenu::handleClick(int x, int y)
 {
-    if (_play_button.getGlobalBounds().contains(x, y)) {
-        return 1;  // Play
-    } else if (_settings_button.getGlobalBounds().contains(x, y)) {
-        return 2;  // Settings
-    } else if (_quit_button.getGlobalBounds().contains(x, y)) {
-        return 3;  // Quit
-    }
-    return 0;  // None
+    if (_play_button.isClicked(x, y)) return 1;
+    if (_settings_button.isClicked(x, y)) return 2;
+    if (_quit_button.isClicked(x, y)) return 3;
+    return 0;
+}
+
+int HomeMenu::handleHover(int x, int y)
+{
+    bool playHover = _play_button.isHovered(x, y);
+    bool settingsHover = _settings_button.isHovered(x, y);
+    bool quitHover = _quit_button.isHovered(x, y);
+
+    _play_button.applyHover(playHover);
+    _settings_button.applyHover(settingsHover);
+    _quit_button.applyHover(quitHover);
+
+    if (playHover) return 1;
+    if (settingsHover) return 2;
+    if (quitHover) return 3;
+    return 0;
 }

@@ -14,6 +14,7 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Home/SettingsMenu.cpp
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
+    src/Gameplay/Component/Button.cpp
 )
 
 add_executable(r-type_client ${CLIENT_SOURCES})
