@@ -1,0 +1,46 @@
+name: Manual Server Run
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  run-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential pkg-config libx11-dev libxrandr-dev libudev-dev libgl1-mesa-dev
+
+      - name: Build project
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Make binaries executable
+        run: |
+          if [ -f ./r-type_server ]; then chmod +x ./r-type_server; fi
+          if [ -f ./r-type_client ]; then chmod +x ./r-type_client; fi
+
+      - name: Launch server (background) and check process
+        run: |
+          echo "Starting server in background..."
+          nohup ./r-type_server > server.log 2>&1 &
+          SERVER_PID=$!
+          echo "Server PID: $SERVER_PID"
+          sleep 5
+          ps -p $SERVER_PID -o pid,cmd || true
+          echo "--- tail of server.log ---"
+          tail -n +1 server.log || true
+          # Keep it running for a short smoke-test period then kill
+          sleep 10
+          kill $SERVER_PID || true
+
+      - name: Upload server log
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: server.log
