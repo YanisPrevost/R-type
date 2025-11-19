@@ -1,0 +1,31 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** ServerCore.hpp
+*/
+
+#pragma once
+
+#include <memory>
+#include "Network/UdpSocket.hpp"
+#include "Network/ClientManager.hpp"
+#include "Network/MessageHandler.hpp"
+
+class ServerCore {
+    private:
+        int _port;
+        bool _is_debug_mode;
+        bool _running;
+        std::unique_ptr<UdpSocket> _socket;
+        std::unique_ptr<ClientManager> _client_manager;
+        std::unique_ptr<MessageHandler> _message_handler;
+        void initialize();
+        void receiveAndProcess();
+
+    public:
+        ServerCore(int port, bool debug_mode = false);
+        ~ServerCore();
+        void run();
+        void stop();
+};

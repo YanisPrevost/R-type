@@ -7,14 +7,18 @@
 
 # Server sources
 set(SERVER_SOURCES
-    src/rtype_server.cpp
     src/main.cpp
+    src/ServerCore.cpp
+    src/Network/UdpSocket.cpp
+    src/Network/ClientManager.cpp
+    src/Network/MessageHandler.cpp
 )
 
 add_executable(r-type_server ${SERVER_SOURCES})
 
 target_include_directories(r-type_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/Network
 )
 
 # Platform-specific linking

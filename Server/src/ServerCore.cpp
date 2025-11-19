@@ -1,0 +1,60 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** ServerCore.cpp
+*/
+
+#include "../include/ServerCore.hpp"
+#include <iostream>
+
+ServerCore::ServerCore(int port, bool debug_mode)
+    : _port(port), _is_debug_mode(debug_mode), _running(false)
+{
+    initialize();
+}
+
+ServerCore::~ServerCore()
+{
+    stop();
+}
+
+void ServerCore::initialize()
+{
+    _socket = std::make_unique<UdpSocket>(_port, _is_debug_mode);
+    _socket->bind();
+
+    _client_manager = std::make_unique<ClientManager>();
+    _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _is_debug_mode);
+    std::cout << "[SERVER] Serveur UDP initialisé sur le port " << _port << std::endl;
+}
+
+void ServerCore::receiveAndProcess()
+{
+    char buffer[BUFFER_SIZE];
+    struct sockaddr_in client_addr;
+    socklen_t addr_len = sizeof(client_addr);
+    ssize_t bytes_received = _socket->receiveFrom(buffer, BUFFER_SIZE, client_addr, addr_len);
+    if (bytes_received > 0) {
+        buffer[bytes_received] = '\0';
+        std::string message(buffer);
+        int client_id = _client_manager->findOrCreateClient(client_addr);
+        _message_handler->processMessage(message, client_id, client_addr, addr_len);
+    }
+}
+
+void ServerCore::run()
+{
+    _running = true;
+    std::cout << "[SERVER] En attente de connexions..." << std::endl;
+
+    while (_running) {
+        receiveAndProcess();
+    }
+}
+
+void ServerCore::stop()
+{
+    _running = false;
+    std::cout << "[SERVER] Serveur arrêté" << std::endl;
+}
