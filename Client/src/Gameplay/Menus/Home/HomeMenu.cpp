@@ -12,7 +12,9 @@ HomeMenu::HomeMenu(unsigned int width, unsigned int height)
     : _window_width(width), _window_height(height),
       _play_button("assets/button/play.png", "assets/button/play_hover.png", "Play"),
       _settings_button("assets/button/settings.png", "assets/button/settings_hover.png", "Settings"),
-      _quit_button("assets/button/quit.png", "assets/button/quit_hover.png", "Quit")
+      _quit_button("assets/button/quit.png", "assets/button/quit_hover.png", "Quit"),
+      _volume_up_button("assets/button/plus.png", "assets/button/plus_hover.png", "Volume Up"),
+      _volume_down_button("assets/button/minus.png", "assets/button/minus_hover.png", "Volume Down")
 {
     loadResources();
     updatePositions(width, height);
@@ -66,6 +68,12 @@ void HomeMenu::updatePositions(unsigned int width, unsigned int height)
     _quit_button.setSize(btn_size);
     _quit_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.75f));
 
+    _volume_up_button.setSize(sf::Vector2f(height * 0.05f, height * 0.05f));
+    _volume_up_button.setPosition(sf::Vector2f(width * 0.95f, height * 0.9f));
+
+    _volume_down_button.setSize(sf::Vector2f(height * 0.05f, height * 0.05f));
+    _volume_down_button.setPosition(sf::Vector2f(width * 0.90f, height * 0.9f));
+
 }
 
 void HomeMenu::render(sf::RenderWindow& window)
@@ -75,6 +83,8 @@ void HomeMenu::render(sf::RenderWindow& window)
     _play_button.render(window);
     _settings_button.render(window);
     _quit_button.render(window);
+    _volume_up_button.render(window);
+    _volume_down_button.render(window);
 }
 
 int HomeMenu::handleClick(int x, int y)
@@ -82,6 +92,8 @@ int HomeMenu::handleClick(int x, int y)
     if (_play_button.isClicked(x, y)) return 1;
     if (_settings_button.isClicked(x, y)) return 2;
     if (_quit_button.isClicked(x, y)) return 3;
+    if (_volume_up_button.isClicked(x, y)) return 4;
+    if (_volume_down_button.isClicked(x, y)) return 5;
     return 0;
 }
 
@@ -90,10 +102,14 @@ int HomeMenu::handleHover(int x, int y)
     bool playHover = _play_button.isHovered(x, y);
     bool settingsHover = _settings_button.isHovered(x, y);
     bool quitHover = _quit_button.isHovered(x, y);
+    bool volumeUpHover = _volume_up_button.isHovered(x, y);
+    bool volumeDownHover = _volume_down_button.isHovered(x, y);
 
     _play_button.applyHover(playHover);
     _settings_button.applyHover(settingsHover);
     _quit_button.applyHover(quitHover);
+    _volume_up_button.applyHover(volumeUpHover);
+    _volume_down_button.applyHover(volumeDownHover);
 
     if (playHover) return 1;
     if (settingsHover) return 2;

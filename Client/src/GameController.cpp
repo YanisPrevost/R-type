@@ -56,6 +56,11 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
             _current_state = SETTINGS_MENU;
         } else if (action == 3) {
             _window.close();
+        } else if (action == 4) {
+            _
+        } else if (action == 5) {
+            // Volume down action
+            std::cout << "Volume Down clicked" << std::endl;
         }
     }
     if (event.type == sf::Event::MouseMoved) {

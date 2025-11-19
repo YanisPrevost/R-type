@@ -25,6 +25,8 @@ class HomeMenu {
         Button _play_button;
         Button _settings_button;
         Button _quit_button;
+        Button _volume_up_button;
+        Button _volume_down_button;
 
     public:
         HomeMenu(unsigned int width, unsigned int height);
