@@ -13,9 +13,14 @@ GameController::GameController(ManageClient& client) : _client(client), _current
     initWindow();
     initMenus();
 
-    _client.setPlayerCountCallback([this](int count) {
-        _player_count = count;
-    });
+    // Load and play menu music
+    if (!_menu_music.openFromFile("assets/sound/lobby.ogg")) {
+        std::cerr << "Erreur: Impossible de charger lobby.ogg" << std::endl;
+    } else {
+        _menu_music.setLoop(true);
+        _menu_music.setVolume(10.f);
+        _menu_music.play();
+    }
 }
 
 GameController::~GameController()
@@ -57,10 +62,9 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
         } else if (action == 3) {
             _window.close();
         } else if (action == 4) {
-            _
+            _menu_music.setVolume(std::min(_menu_music.getVolume() + 2.f, 100.f));
         } else if (action == 5) {
-            // Volume down action
-            std::cout << "Volume Down clicked" << std::endl;
+            _menu_music.setVolume(std::max(_menu_music.getVolume() - 2.f, 0.f));
         }
     }
     if (event.type == sf::Event::MouseMoved) {

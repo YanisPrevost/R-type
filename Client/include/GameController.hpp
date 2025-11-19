@@ -9,6 +9,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include <SFML/Audio.hpp>
 #include <memory>
 #include "../Network/ManageClient.hpp"
 #include "../Gameplay/Menus/HomeMenu.hpp"
@@ -29,6 +30,7 @@ class GameController {
         ManageClient& _client;
         sf::RenderWindow _window;
         GameState _current_state;
+        sf::Music _menu_music;
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;
