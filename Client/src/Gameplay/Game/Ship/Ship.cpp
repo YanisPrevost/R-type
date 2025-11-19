@@ -9,7 +9,7 @@
 #include <iostream>
 
 Ship::Ship() : _client_id(-1), _x(0.0f), _y(0.0f), _texture(nullptr), _scale(1.0f),
-               _current_frame(0), _total_frames(5), _animation_speed(0.1f)
+    _current_frame(0), _total_frames(5), _animation_speed(0.1f)
 {
 }
 
