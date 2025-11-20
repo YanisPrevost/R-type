@@ -18,13 +18,13 @@ if (_on_alarm) {
 ```
 
 **Dans R-Type :**
-- `ManageData` stocke des callbacks (`_on_ships_update`)
+- `ManageData` stocke des callbacks (`_on_ships_update`), (`_on_ship_position`)
 - `GameController` donne la fonction à exécuter (lambda avec code ECS)
-- Quand le réseau reçoit `"SHIPS:..."`, `ManageData` **appelle** la fonction stockée
+- Quand le réseau reçoit `"SHIPS:..."`, `ManageData` **appelle** la fonction stockée à (`_on_ships_update`)
 
 ---
 
-## Flux complet de la création d'un ship
+##  Exemple : le flux complet de la création d'un ship
 
 ### Étape 1 : Le serveur décide de la position
 
@@ -39,14 +39,14 @@ int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
             return pair.second.client_id;  // Client existant → retourne son ID
         }
     }
-    
+
     // NOUVEAU CLIENT → Obtenir un ID disponible
     int new_id = getNextAvailableId();
     if (new_id == -1) {
         std::cout << "[SERVER] Serveur plein" << std::endl;
         return -1;
     }
-    
+
     // Créer les infos du client
     ClientInfo new_client;
     new_client.address = client_addr;
@@ -352,78 +352,6 @@ static int getColorOffsetFromId(int client_id)
 }
 ```
 
----
-
-## Explication détaillée : Pourquoi PlayerShip est un composant ?
-
-### C'est un TAG (composant vide)
-
-```cpp
-struct PlayerShip {};  // ← Struct vide = TAG
-```
-
-**Pourquoi c'est un composant ?**
-
-Parce qu'en ECS, **tout est composant** ! Même les "étiquettes".
-
-### Scénario futur : Collisions
-
-Imaginons plus tard, vous avez :
-- Des vaisseaux joueurs
-- Des vaisseaux ennemis
-- Des projectiles joueurs
-- Des projectiles ennemis
-
-```cpp
-// Collision entre projectile joueur et ennemi
-auto playerProjectiles = registry.view<Components::Projectile, Components::PlayerOwned>();
-auto enemies = registry.view<Components::EnemyShip>();
-
-for (auto projectile : playerProjectiles) {
-    auto& projPos = registry.get<Components::Position>(projectile);
-
-    for (auto enemy : enemies) {
-        auto& enemyPos = registry.get<Components::Position>(enemy);
-
-        if (collision(projPos, enemyPos)) {
-            // ✅ Dégâts à l'ennemi !
-            registry.destroy(enemy);
-        }
-    }
-}
-```
-
-**Grâce au tag `EnemyShip`**, vous filtrez UNIQUEMENT les ennemis, pas les joueurs !
-
-### Alternative sans tag (MAUVAIS)
-
-```cpp
-// ❌ Sans tag - Comment savoir si c'est un ennemi ou un joueur ?
-auto allEntities = registry.view<Components::Position>();
-
-for (auto entity : allEntities) {
-    // ??? C'est un joueur ? Un ennemi ? Un décor ? Aucune idée !
-    // Il faut vérifier plein de trucs...
-    if (!registry.all_of<Components::NetworkId>(entity) &&
-        registry.all_of<Components::AI>(entity)) {
-        // Peut-être un ennemi ?
-    }
-}
-```
-
-**Avec tag (BON) :**
-
-```cpp
-// ✅ Avec tag - Super clair !
-auto enemies = registry.view<Components::EnemyShip>();
-
-for (auto enemy : enemies) {
-    // C'est forcément un ennemi, rien d'autre !
-}
-```
-
----
-
 ## 🔄 Résumé complet du flux avec callbacks
 
 ```
@@ -452,7 +380,7 @@ for (auto enemy : enemies) {
            └─> ManageData::parseMessages()
                └─> ManageData::processMessage("SHIPS:1,100,300;2,100,400")
                    └─> Parse en map : {1: {id:1,x:100,y:300}, 2: {id:2,x:100,y:400}}
-                   └─> if (_on_ships_update) _on_ships_update(ships);  ← APPEL CALLBACK
+                   └─> _on_ships_update(ships);  ← APPEL CALLBACK
 
 3. CLIENT (ECS - Exécution de la lambda)
    └─> InitController.cpp ligne 34-62 : Code de la lambda s'exécute
@@ -492,119 +420,3 @@ for (auto enemy : enemies) {
    └─> AnimationSystem::update() change current_frame : 0→1→2→3→4→0
    └─> RenderSystem::update() dessine à (100, 400) avec frame actuelle
 ```
-
----
-
-## ❓ Réponses aux questions
-
-### Q: Où est faite l'attribution de la position ?
-
-**Réponse :** Ligne 28 de `Client/src/ECS/EntityFactory.cpp`
-
-```cpp
-registry.emplace<Components::Position>(entity, x, y);
-//                                             ↑   ↑
-//                     Position reçue du SERVEUR (100.0, 400.0)
-```
-
-**La position vient du serveur, pas du client !**
-
-Flux complet :
-1. **Serveur calcule** → `ClientManager.cpp` ligne 63-64 : `y = 300 + (new_id-1)*100`
-2. **Serveur envoie** → `BroadcastData.cpp` ligne 34-48 : `"SHIPS:2,100,400"`
-3. **Client parse** → `ManageData.cpp` ligne 76-105 : Extrait `{id:2, x:100, y:400}`
-4. **Callback exécute** → `InitController.cpp` ligne 49-58 : Appelle `createPlayerShip(2, 100, 400, texture)`
-5. **Factory crée** → `EntityFactory.cpp` ligne 28 : `emplace<Position>(entity, 100, 400)`
-
----
-
-### Q: Pourquoi PlayerShip est un composant ?
-
-**Réponse :** Pour **filtrer** les entités par type.
-
-```cpp
-// Dans Components.hpp
-struct PlayerShip {};  // ← Struct vide = TAG
-```
-
-**Cas d'usage - Filtrage par tag :**
-
-Imaginons plus tard, vous avez :
-- Vaisseaux joueurs (`PlayerShip`)
-- Vaisseaux ennemis (`EnemyShip`)
-- Projectiles joueurs (`ProjectilePlayer`)
-- Projectiles ennemis (`ProjectileEnemy`)
-
-**Avec tag (BON) ✅ :**
-```cpp
-// Collision entre projectile joueur et ennemi
-auto playerProjectiles = registry.view<Components::ProjectilePlayer, Components::Position>();
-auto enemies = registry.view<Components::EnemyShip, Components::Position>();
-
-for (auto projectile : playerProjectiles) {
-    auto& projPos = registry.get<Components::Position>(projectile);
-
-    for (auto enemy : enemies) {
-        auto& enemyPos = registry.get<Components::Position>(enemy);
-
-        if (collision(projPos, enemyPos)) {
-            // ✅ Dégâts à l'ennemi uniquement !
-            registry.destroy(enemy);
-        }
-    }
-}
-```
-
-**Sans tag (MAUVAIS) ❌ :**
-```cpp
-auto allEntities = registry.view<Components::Position>();
-
-for (auto entity : allEntities) {
-    // ??? C'est un joueur ? Un ennemi ? Un décor ? Aucune idée !
-    // Il faut vérifier plein de trucs...
-    if (!registry.all_of<Components::NetworkId>(entity) &&
-        registry.all_of<Components::AI>(entity)) {
-        // Peut-être un ennemi ? Pas sûr...
-    }
-}
-```
-
-**Conclusion :** Les tags (composants vides) permettent de **catégoriser** les entités sans données supplémentaires.
-
----
-
-### Q: Pourquoi `auto&` et pas `auto` ?
-
-**Réponse :** Pour modifier **directement** le composant dans le registry.
-
-```cpp
-// ✅ BON - Référence
-auto& sprite = registry.emplace<Sprite>(entity);
-sprite.current_frame = 5;  // Modifie directement dans le registry
-
-// ❌ MAUVAIS - Copie
-auto sprite = registry.emplace<Sprite>(entity);
-sprite.current_frame = 5;  // Modifie une COPIE locale, registry inchangé
-```
-
-**Exemple concret :**
-```cpp
-// Dans Systems.cpp
-auto view = registry.view<Components::Sprite, Components::Animation>();
-
-for (auto entity : view) {
-    auto& sprite = view.get<Components::Sprite>(entity);  // ← Référence
-    //   ↑ OBLIGATOIRE pour modifier le sprite dans le registry
-    
-    sprite.current_frame++;  // Modifie directement
-}
-
-// Si on enlève le &
-for (auto entity : view) {
-    auto sprite = view.get<Components::Sprite>(entity);  // ← Copie
-    sprite.current_frame++;  // Modifie la copie locale
-    // Le registry n'est PAS affecté → BUG !
-}
-```
-
-**Règle :** Toujours utiliser `auto&` quand on modifie un composant !

@@ -37,6 +37,7 @@ class ManageData {
         ~ManageData();
 
         void handleReceivedData(const char* data, size_t length);
+        // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);
         void setShipPositionCallback(std::function<void(float, float)> callback);
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);

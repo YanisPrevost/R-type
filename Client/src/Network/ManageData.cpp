@@ -46,14 +46,11 @@ void ManageData::processMessage(const std::string& message)
     }
 
     if (message.find("HELLO") == 0) {
-        std::cout << "[CLIENT] Message HELLO reçu du serveur" << std::endl;
         _connected = true;
     } else if (message.find("ID:") == 0) {
         std::string id_str = message.substr(3);
         _client_id = std::stoi(id_str);
-        std::cout << "[CLIENT] ID reçu: " << _client_id << std::endl;
     } else if (message.find("BYE") == 0) {
-        std::cout << "[CLIENT] Déconnexion confirmée par le serveur" << std::endl;
         _connected = false;
     } else if (message.find("PLAYER_COUNT:") == 0) {
         std::string count_str = message.substr(13);
@@ -74,7 +71,7 @@ void ManageData::processMessage(const std::string& message)
                 std::cout << "[CLIENT] Position du vaisseau: (" << x << ", " << y << ")" << std::endl;
             }
             if (_on_ship_position) {
-                _on_ship_position(x, y);
+                _on_ship_position(x, y); // Exécute : _ecs_manager.updatePlayerPosition(client_id, x, y);
             }
         }
     } else if (message.find("SHIPS:") == 0) {
@@ -99,22 +96,7 @@ void ManageData::processMessage(const std::string& message)
             pos = semicolon_pos + 1;
         }
         if (_on_ships_update) {
-            _on_ships_update(ships);
+            _on_ships_update(ships); // Exécute : _ecs_manager.updat
         }
     }
-}
-
-void ManageData::setPlayerCountCallback(std::function<void(int)> callback)
-{
-    _on_player_count_update = callback;
-}
-
-void ManageData::setShipPositionCallback(std::function<void(float, float)> callback)
-{
-    _on_ship_position = callback;
-}
-
-void ManageData::setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback)
-{
-    _on_ships_update = callback;
 }

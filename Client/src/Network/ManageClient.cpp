@@ -117,24 +117,3 @@ void ManageClient::stop()
     }
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }
-
-void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
-{
-    if (_data_manager) {
-        _data_manager->setPlayerCountCallback(callback);
-    }
-}
-
-void ManageClient::setShipPositionCallback(std::function<void(float, float)> callback)
-{
-    if (_data_manager) {
-        _data_manager->setShipPositionCallback(callback);
-    }
-}
-
-void ManageClient::setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback)
-{
-    if (_data_manager) {
-        _data_manager->setShipsUpdateCallback(callback);
-    }
-}
