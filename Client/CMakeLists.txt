@@ -12,6 +12,7 @@ set(CLIENT_SOURCES
     src/Controller/MenusEvents.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
+    src/Network/CallBacks.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp
     src/Gameplay/Menus/Home/SettingsMenu.cpp
     src/Gameplay/Menus/Connect/ConnectMenu.cpp

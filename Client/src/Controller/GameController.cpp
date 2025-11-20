@@ -51,19 +51,6 @@ void GameController::initMenus()
     _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height);
 }
 
-void GameController::addOrUpdateShip(int client_id, float x, float y)
-{
-    auto entity = _ecs_manager.getEntityByClientId(client_id);
-
-    if (entity != entt::null && _ecs_manager.getRegistry().valid(entity)) {
-        // Mise à jour de la position de l'entité existante
-        _ecs_manager.updatePlayerPosition(client_id, x, y);
-    } else {
-        // Création d'une nouvelle entité ship
-        _ecs_manager.createPlayerShip(client_id, x, y, _ship_texture);
-    }
-}
-
 void GameController::handleEvents()
 {
     sf::Event event;

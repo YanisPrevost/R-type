@@ -27,10 +27,6 @@ void GameController::setupNetworkCallbacks()
         _player_count = count;
     });
 
-    _client.setShipPositionCallback([this](float x, float y) {
-        addOrUpdateShip(_client.getClientId(), x, y);
-    });
-
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
         // Collect current player IDs
         std::set<int> current_ids;

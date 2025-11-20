@@ -3,14 +3,14 @@
 ## Organisation des fichiers
 
 ### Headers (Client/include/ECS/)
-- **Components.hpp** : Définition des composants (Position, Sprite, Animation, NetworkId, PlayerShip)
-- **Systems.hpp** : Déclaration des systèmes (AnimationSystem, RenderSystem)
-- **EntityFactory.hpp** : Déclaration de la factory (createPlayerShip)
+- **Components.hpp** : Définition des composants (Position, Sprite, Animation, NetworkId, PlayerShip, {BossShip}..)
+- **Systems.hpp** : Déclaration des systèmes (AnimationSystem, RenderSystem, {CollisionSystem}..)
+- **EntityFactory.hpp** : Déclaration de la factory
 - **ECSManager.hpp** : Déclaration du gestionnaire ECS
 
 ### Implémentation (Client/src/ECS/)
 - **Systems.cpp** : Implémentation des systèmes
-- **EntityFactory.cpp** : Implémentation de la factory (avec getColorOffsetFromId)
+- **EntityFactory.cpp** : Implémentation de la factory (ex: createPlayerShip)
 - **ECSManager.cpp** : Implémentation du gestionnaire ECS
 
 ## Composants utilisés
@@ -22,6 +22,8 @@ namespace Components {
     struct Animation { sf::Clock clock; float animation_speed; };
     struct NetworkId { int client_id; };
     struct PlayerShip {}; // Tag
+    // future struct BossShip {}; // Tag
+    // furture struct EnemyShip {}; // Tag
 }
 ```
 
@@ -90,7 +92,7 @@ Exemple pour ajouter des ennemis :
         auto entity = registry.create();
         registry.emplace<Components::Position>(entity, x, y);
         // ... autres composants
-        registry.emplace<Components::EnemyShip>(entity);
+        registry.emplace<Components::EnemyShip>(entity); // Tag
         return entity;
 }
 ```

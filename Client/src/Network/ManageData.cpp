@@ -61,19 +61,6 @@ void ManageData::processMessage(const std::string& message)
         if (_on_player_count_update) {
             _on_player_count_update(player_count);
         }
-    } else if (message.find("SHIP_POS:") == 0) {
-        std::string pos_str = message.substr(9);
-        size_t comma_pos = pos_str.find(',');
-        if (comma_pos != std::string::npos) {
-            float x = std::stof(pos_str.substr(0, comma_pos));
-            float y = std::stof(pos_str.substr(comma_pos + 1));
-            if (_is_debug_mode) {
-                std::cout << "[CLIENT] Position du vaisseau: (" << x << ", " << y << ")" << std::endl;
-            }
-            if (_on_ship_position) {
-                _on_ship_position(x, y); // Exécute : _ecs_manager.updatePlayerPosition(client_id, x, y);
-            }
-        }
     } else if (message.find("SHIPS:") == 0) {
         std::string ships_str = message.substr(6);
         std::map<int, ShipData> ships;
@@ -96,7 +83,7 @@ void ManageData::processMessage(const std::string& message)
             pos = semicolon_pos + 1;
         }
         if (_on_ships_update) {
-            _on_ships_update(ships); // Exécute : _ecs_manager.updat
+            _on_ships_update(ships);
         }
     }
 }

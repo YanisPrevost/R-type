@@ -55,7 +55,9 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry)
 {
     window.draw(_bg_sprite);
 
-    auto view = registry.view<Components::Position, Components::Sprite>();
+    // Affiche uniquement les vaisseaux joueurs car TAG : Components::PlayerShip
+    auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
+
     for (auto entity : view) {
         auto& pos = view.get<Components::Position>(entity);
         auto& sprite_comp = view.get<Components::Sprite>(entity);

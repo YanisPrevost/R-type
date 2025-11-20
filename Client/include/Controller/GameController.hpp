@@ -51,7 +51,6 @@ class GameController {
         void loadSharedResources();
         void initMusic();
         void setupNetworkCallbacks();
-        void addOrUpdateShip(int client_id, float x, float y);
 
         void handleEvents();
         // Menus event handlers (Menu, Connect, Settings, Lobby)

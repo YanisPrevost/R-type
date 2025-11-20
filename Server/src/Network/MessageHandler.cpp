@@ -24,12 +24,6 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     response = "ID:" + std::to_string(client_id) + "\r\n";
     _socket.sendTo(response, client_addr, addr_len);
 
-    ClientInfo* client = _client_manager.getClient(client_id);
-    if (client) {
-        response = "SHIP_POS:" + std::to_string(client->ship_position.x) + "," + std::to_string(client->ship_position.y) + "\r\n";
-        _socket.sendTo(response, client_addr, addr_len);
-    }
-
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
     broadcastShipPositions();
