@@ -36,16 +36,16 @@ class GameController {
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;
-        
+
         // Gestion centralisée des ships
         sf::Texture _ship_texture;
         std::map<int, Ship> _active_ships;
-        
+
         std::unique_ptr<HomeMenu> _home_menu;
         std::unique_ptr<SettingsMenu> _settings_menu;
         std::unique_ptr<ConnectMenu> _connect_menu;
         std::unique_ptr<LobbyMenu> _lobby_menu;
-        
+
         void initWindow();
         void initMenus();
         void loadSharedResources();

@@ -11,6 +11,7 @@
 #include <functional>
 #include "ClientManager.hpp"
 #include "UdpSocket.hpp"
+#include <iostream>
 
 class MessageHandler {
     private:
@@ -25,8 +26,9 @@ class MessageHandler {
         ~MessageHandler();
         void processMessage(const std::string& message, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
         void sendToClient(const std::string& message, int client_id);
-        void broadcastToAll(const std::string& message);
 
+        // Broadcasting methods
+        void broadcastToAll(const std::string& message);
         void broadcastPlayerCount();
         void broadcastShipPositions();
 };

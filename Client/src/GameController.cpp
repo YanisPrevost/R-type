@@ -86,7 +86,7 @@ void GameController::initMenus()
 void GameController::addOrUpdateShip(int client_id, float x, float y)
 {
     auto it = _active_ships.find(client_id);
-    
+
     if (it != _active_ships.end()) {
         // Mise à jour de la position du ship existant
         it->second.setPosition(x, y);
@@ -197,8 +197,7 @@ void GameController::update()
 {
     if (_current_state == LOBBY) {
         _lobby_menu->setPlayerCount(_player_count);
-        
-        // Mise à jour de l'animation des ships
+
         for (auto& pair : _active_ships) {
             pair.second.update();
         }

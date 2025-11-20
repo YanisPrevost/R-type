@@ -12,6 +12,7 @@ set(SERVER_SOURCES
     src/Network/UdpSocket.cpp
     src/Network/ClientManager.cpp
     src/Network/MessageHandler.cpp
+    src/Network/BroadcastData.cpp
 )
 
 add_executable(r-type_server ${SERVER_SOURCES})
