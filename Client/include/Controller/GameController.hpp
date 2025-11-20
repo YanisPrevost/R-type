@@ -17,7 +17,7 @@
 #include "../Gameplay/Menus/SettingsMenu.hpp"
 #include "../Gameplay/Menus/ConnectMenu.hpp"
 #include "../Gameplay/Menus/LobbyMenu.hpp"
-#include "../Gameplay/Game/Ship/Ship.hpp"
+#include "../ECS/ECSManager.hpp"
 
 class GameController {
     public:
@@ -37,9 +37,9 @@ class GameController {
         unsigned int _window_height;
         std::atomic<int> _player_count;
 
-        // Gestion centralisée des ships
+        // Gestion ECS centralisée
         sf::Texture _ship_texture;
-        std::map<int, Ship> _active_ships;
+        ECSManager _ecs_manager;
 
         std::unique_ptr<HomeMenu> _home_menu;
         std::unique_ptr<SettingsMenu> _settings_menu;
@@ -49,12 +49,20 @@ class GameController {
         void initWindow();
         void initMenus();
         void loadSharedResources();
+        void initMusic();
+        void setupNetworkCallbacks();
         void addOrUpdateShip(int client_id, float x, float y);
+
         void handleEvents();
+        // Menus event handlers (Menu, Connect, Settings, Lobby)
         void handleMainMenuEvents(const sf::Event& event);
         void handleSettingsMenuEvents(const sf::Event& event);
         void handleConnectionMenuEvents(const sf::Event& event);
         void handleLobbyEvents(const sf::Event& event);
+
+        // Game event handler (Level gameplay)
+        void handleGameEvents(const sf::Event& event);
+
         void update();
         void render();
 

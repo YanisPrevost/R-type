@@ -1,0 +1,67 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** InitController.cpp - Méthodes d'initialisation du GameController
+*/
+
+#include "../../include/Controller/GameController.hpp"
+#include "../../include/ECS/Components.hpp"
+#include <iostream>
+#include <set>
+
+void GameController::initMusic()
+{
+    if (!_menu_music.openFromFile("assets/sound/lobby.ogg")) {
+        std::cerr << "Erreur: Impossible de charger lobby.ogg" << std::endl;
+    } else {
+        _menu_music.setLoop(true);
+        _menu_music.setVolume(10.f);
+        _menu_music.play();
+    }
+}
+
+void GameController::setupNetworkCallbacks()
+{
+    _client.setPlayerCountCallback([this](int count) {
+        _player_count = count;
+    });
+
+    _client.setShipPositionCallback([this](float x, float y) {
+        addOrUpdateShip(_client.getClientId(), x, y);
+    });
+
+    _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
+        // Collect current player IDs
+        std::set<int> current_ids;
+        for (const auto& pair : ships) {
+            current_ids.insert(pair.second.client_id);
+        }
+        // Remove disconnected players
+        auto& registry = _ecs_manager.getRegistry();
+        auto view = registry.view<Components::NetworkId>();
+        std::vector<entt::entity> to_remove;
+        for (auto entity : view) {
+            auto& net_id = view.get<Components::NetworkId>(entity);
+            if (current_ids.find(net_id.client_id) == current_ids.end()) {
+                to_remove.push_back(entity);
+            }
+        }
+        for (auto entity : to_remove) {
+            auto& net_id = registry.get<Components::NetworkId>(entity);
+            _ecs_manager.removePlayerShip(net_id.client_id);
+        }
+        // Update or create ships
+        for (const auto& pair : ships) {
+            int client_id = pair.second.client_id;
+            float x = pair.second.x;
+            float y = pair.second.y;
+            auto entity = _ecs_manager.getEntityByClientId(client_id);
+            if (entity != entt::null && registry.valid(entity)) {
+                _ecs_manager.updatePlayerPosition(client_id, x, y);
+            } else {
+                _ecs_manager.createPlayerShip(client_id, x, y, _ship_texture);
+            }
+        }
+    });
+}

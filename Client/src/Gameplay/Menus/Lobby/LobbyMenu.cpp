@@ -6,6 +6,7 @@
 */
 
 #include "../../../../include/Gameplay/Menus/LobbyMenu.hpp"
+#include "../../../../include/ECS/Components.hpp"
 #include <iostream>
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height)
@@ -50,12 +51,16 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
 }
 
-void LobbyMenu::render(sf::RenderWindow& window, const std::map<int, Ship>& ships)
+void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry)
 {
     window.draw(_bg_sprite);
 
-    for (auto& pair : ships) {
-        const_cast<Ship&>(pair.second).render(window);
+    auto view = registry.view<Components::Position, Components::Sprite>();
+    for (auto entity : view) {
+        auto& pos = view.get<Components::Position>(entity);
+        auto& sprite_comp = view.get<Components::Sprite>(entity);
+        sprite_comp.sprite.setPosition(pos.x, pos.y);
+        window.draw(sprite_comp.sprite);
     }
 
     window.draw(_info_text);

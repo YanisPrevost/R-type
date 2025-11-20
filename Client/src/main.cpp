@@ -5,7 +5,7 @@
 ** main.cpp
 */
 
-#include "../include/GameController.hpp"
+#include "../include/Controller/GameController.hpp"
 #include "../include/Network/ManageClient.hpp"
 
 int main(int argc, char** argv)

@@ -41,8 +41,8 @@ void MessageHandler::broadcastShipPositions()
                 message += ";";
             }
             message += std::to_string(client.client_id) + ","
-                       + std::to_string(client.ship_position.x) + ","
-                       + std::to_string(client.ship_position.y);
+                + std::to_string(client.ship_position.x) + ","
+                + std::to_string(client.ship_position.y);
             first = false;
         }
     }

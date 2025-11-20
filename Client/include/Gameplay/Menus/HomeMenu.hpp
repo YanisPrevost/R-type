@@ -8,7 +8,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include "../Components/Button.hpp"
+#include "../Elements/Button.hpp"
 #include <string>
 
 class HomeMenu {

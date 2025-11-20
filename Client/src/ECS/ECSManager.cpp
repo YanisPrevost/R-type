@@ -1,0 +1,64 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** ECSManager.cpp - Gestionnaire ECS implementation
+*/
+
+#include "../../include/ECS/ECSManager.hpp"
+#include "../../include/ECS/Components.hpp"
+#include "../../include/ECS/Systems.hpp"
+#include "../../include/ECS/EntityFactory.hpp"
+
+entt::registry& ECSManager::getRegistry() {
+    return _registry;
+}
+
+entt::entity ECSManager::createPlayerShip(int client_id, float x, float y, const sf::Texture& texture) {
+    auto entity = EntityFactory::createPlayerShip(_registry, client_id, x, y, texture);
+    _network_entities[client_id] = entity;
+    return entity;
+}
+
+entt::entity ECSManager::getEntityByClientId(int client_id) {
+    auto it = _network_entities.find(client_id);
+    if (it != _network_entities.end()) {
+        return it->second;
+    }
+    return entt::null;
+}
+
+void ECSManager::updatePlayerPosition(int client_id, float x, float y) {
+    auto entity = getEntityByClientId(client_id);
+    if (entity != entt::null && _registry.valid(entity)) {
+        auto& pos = _registry.get<Components::Position>(entity);
+        pos.x = x;
+        pos.y = y;
+    }
+}
+
+void ECSManager::removePlayerShip(int client_id) {
+    auto entity = getEntityByClientId(client_id);
+    if (entity != entt::null && _registry.valid(entity)) {
+        _registry.destroy(entity);
+        _network_entities.erase(client_id);
+    }
+}
+
+void ECSManager::update(float dt) {
+    (void)dt;
+    Systems::AnimationSystem::update(_registry);
+}
+
+void ECSManager::render(sf::RenderWindow& window) {
+    Systems::RenderSystem::update(_registry, window);
+}
+
+void ECSManager::clear() {
+    _registry.clear();
+    _network_entities.clear();
+}
+
+size_t ECSManager::getPlayerShipCount() const {
+    return _registry.view<Components::PlayerShip>().size();
+}

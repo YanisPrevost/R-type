@@ -7,7 +7,9 @@
 
 set(CLIENT_SOURCES
     src/main.cpp
-    src/GameController.cpp
+    src/Controller/GameController.cpp
+    src/Controller/InitController.cpp
+    src/Controller/MenusEvents.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp
@@ -15,7 +17,10 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
     src/Gameplay/Game/Ship/Ship.cpp
-    src/Component/Button.cpp
+    src/Elements/Button.cpp
+    src/ECS/Systems.cpp
+    src/ECS/EntityFactory.cpp
+    src/ECS/ECSManager.cpp
 )
 
 add_executable(r-type_client ${CLIENT_SOURCES})
@@ -24,6 +29,7 @@ target_include_directories(r-type_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Network
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Gameplay/Menus
+    ${CMAKE_SOURCE_DIR}/External/
 )
 
 target_link_libraries(r-type_client PRIVATE
