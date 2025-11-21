@@ -147,6 +147,18 @@ sequenceDiagram
     C->>S: DISCONNECT
     S->>C: PLAYER_NAMES:2 Bob
     S->>C: SHIPS updated
+```
+
+## 💻 Prérequis
+
+### Tous systèmes
+- **CMake** 3.16 ou supérieur
+- **Compilateur C++17** (GCC 9+, Clang 10+, MSVC 2019+)
+- **Git**
+
+### Linux (Ubuntu/Debian)
+```bash
+sudo apt-get install -y build-essential cmake git \
     libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
     libudev-dev libgl1-mesa-dev libopenal-dev \
     libvorbis-dev libflac-dev
