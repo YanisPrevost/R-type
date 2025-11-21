@@ -137,28 +137,16 @@ sequenceDiagram
     
     Note over C: Joueur entre son pseudo
     C->>S: SET_NAME:Alice
-    S->>C: PLAYER_NAMES:1,Alice
+    S->>C: PLAYER_NAMES:1 Alice
     
     loop Chaque tick (60/s)
-    S->>C: SHIPS:1,100.5,200.0;2,150.0,180.5
+        S->>C: SHIPS positions
     end
     
     Note over C: Joueur se déconnecte
     C->>S: DISCONNECT
-    S->>C: PLAYER_NAMES:2,Bob
-    S->>C: SHIPS:2,150.0,180.5
-```
-
-## 💻 Prérequis
-
-### Tous systèmes
-- **CMake** 3.16 ou supérieur
-- **Compilateur C++17** (GCC 9+, Clang 10+, MSVC 2019+)
-- **Git**
-
-### Linux (Ubuntu/Debian)
-```bash
-sudo apt-get install -y build-essential cmake git \
+    S->>C: PLAYER_NAMES:2 Bob
+    S->>C: SHIPS updated
     libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
     libudev-dev libgl1-mesa-dev libopenal-dev \
     libvorbis-dev libflac-dev
