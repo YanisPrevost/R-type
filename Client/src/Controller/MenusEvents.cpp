@@ -49,10 +49,14 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
         if (_connect_menu->isConnectButtonClicked(mouse_pos.x, mouse_pos.y)) {
             try {
                 int port = std::stoi(_connect_menu->getPortInput());
+                std::string pseudo = _connect_menu->getPseudoInput();
                 std::cout << "Tentative de connexion à: " << _connect_menu->getIpInput() << ":" << port << std::endl;
                 _client.connectToServer(_connect_menu->getIpInput(), port);
                 sf::sleep(sf::milliseconds(500));
                 if (_client.isConnected()) {
+                    if (!pseudo.empty()) {
+                        _client.sendMessage("SET_NAME:" + pseudo + "\r\n");
+                    }
                     _current_state = LOBBY;
                     std::cout << "Connexion réussie !" << std::endl;
                 }

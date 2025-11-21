@@ -58,7 +58,15 @@ void GameController::handleEvents()
         if (event.type == sf::Event::Closed) {
             _window.close();
         }
-
+        if (event.type == sf::Event::Resized) {
+            _window_width = event.size.width;
+            _window_height = event.size.height;
+            _window.setView(sf::View(sf::FloatRect(0, 0, _window_width, _window_height)));
+            _home_menu->updatePositions(_window_width, _window_height);
+            _settings_menu->updatePositions(_window_width, _window_height);
+            _connect_menu->updatePositions(_window_width, _window_height);
+            _lobby_menu->updatePositions(_window_width, _window_height);
+        }
         switch (_current_state) {
             case MAIN_MENU:
                 handleMainMenuEvents(event);
@@ -101,7 +109,7 @@ void GameController::render()
             _connect_menu->render(_window);
             break;
         case LOBBY:
-            _lobby_menu->render(_window, _ecs_manager.getRegistry());
+            _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names);
             break;
     }
     _window.display();

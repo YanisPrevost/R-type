@@ -51,4 +51,5 @@ class ManageClient {
         void setPlayerCountCallback(std::function<void(int)> callback);
         void setShipPositionCallback(std::function<void(float, float)> callback);
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
+        void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
 };

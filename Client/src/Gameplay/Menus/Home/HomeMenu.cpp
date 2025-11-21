@@ -8,8 +8,7 @@
 #include "../../../../include/Gameplay/Menus/HomeMenu.hpp"
 #include <iostream>
 
-HomeMenu::HomeMenu(unsigned int width, unsigned int height)
-    : _window_width(width), _window_height(height),
+HomeMenu::HomeMenu(unsigned int width, unsigned int height) : BaseMenu(width, height),
       _play_button("assets/button/play.png", "assets/button/play_hover.png", "Play"),
       _settings_button("assets/button/settings.png", "assets/button/settings_hover.png", "Settings"),
       _quit_button("assets/button/quit.png", "assets/button/quit_hover.png", "Quit"),
@@ -30,11 +29,6 @@ void HomeMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
-    // Font
-    if (!_font.loadFromFile("assets/font/arial.ttf")) {
-        std::cerr << "Erreur: Impossible de charger arial.ttf" << std::endl;
-    }
-
     _title_text.setFont(_font);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
@@ -45,32 +39,24 @@ void HomeMenu::updatePositions(unsigned int width, unsigned int height)
     _window_width = width;
     _window_height = height;
 
-    // Background
     sf::Vector2u bg_size = _bg_texture.getSize();
     _bg_sprite.setScale(
         static_cast<float>(width) / bg_size.x,
         static_cast<float>(height) / bg_size.y
     );
 
-    // Title
     _title_text.setCharacterSize(static_cast<unsigned int>(height * 0.12f));
     _title_text.setPosition(sf::Vector2f(width * 0.35f, height * 0.1f));
 
-    // Buttons
     sf::Vector2f btn_size(width * 0.3f, height * 0.1f);
-
     _play_button.setSize(btn_size);
     _play_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.4f));
-
     _settings_button.setSize(btn_size);
     _settings_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.55f));
-
     _quit_button.setSize(btn_size);
     _quit_button.setPosition(sf::Vector2f(width * 0.35f, height * 0.75f));
-
     _volume_up_button.setSize(sf::Vector2f(height * 0.05f, height * 0.05f));
     _volume_up_button.setPosition(sf::Vector2f(width * 0.95f, height * 0.9f));
-
     _volume_down_button.setSize(sf::Vector2f(height * 0.05f, height * 0.05f));
     _volume_down_button.setPosition(sf::Vector2f(width * 0.90f, height * 0.9f));
 

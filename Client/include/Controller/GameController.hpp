@@ -36,6 +36,7 @@ class GameController {
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;
+        std::map<int, std::string> _player_names;
 
         // Gestion ECS centralisée
         sf::Texture _ship_texture;
@@ -53,6 +54,7 @@ class GameController {
         void setupNetworkCallbacks();
 
         void handleEvents();
+
         // Menus event handlers (Menu, Connect, Settings, Lobby)
         void handleMainMenuEvents(const sf::Event& event);
         void handleSettingsMenuEvents(const sf::Event& event);

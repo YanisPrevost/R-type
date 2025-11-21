@@ -13,11 +13,11 @@ set(CLIENT_SOURCES
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
     src/Network/CallBacks.cpp
+    src/Gameplay/Menus/BaseMenu.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp
     src/Gameplay/Menus/Home/SettingsMenu.cpp
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
-    src/Gameplay/Game/Ship/Ship.cpp
     src/Elements/Button.cpp
     src/ECS/Systems.cpp
     src/ECS/EntityFactory.cpp

@@ -13,6 +13,7 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <iostream>
 
 #define MAX_CLIENTS 5
 
@@ -28,6 +29,7 @@ struct ClientInfo {
     bool connected;
     std::chrono::steady_clock::time_point last_activity;
     ShipPosition ship_position;
+    std::string name;
 };
 
 class ClientManager {

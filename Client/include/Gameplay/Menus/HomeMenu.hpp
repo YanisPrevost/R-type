@@ -8,18 +8,15 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include "BaseMenu.hpp"
 #include "../Elements/Button.hpp"
 #include <string>
 
-class HomeMenu {
+class HomeMenu : public BaseMenu {
     private:
-        unsigned int _window_width;
-        unsigned int _window_height;
-
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
 
-        sf::Font _font;
         sf::Text _title_text;
 
         Button _play_button;
@@ -30,11 +27,11 @@ class HomeMenu {
 
     public:
         HomeMenu(unsigned int width, unsigned int height);
-        ~HomeMenu();
+        ~HomeMenu() override;
 
         void loadResources();
-        void updatePositions(unsigned int width, unsigned int height);
-        void render(sf::RenderWindow& window);
+        void updatePositions(unsigned int width, unsigned int height) override;
+        void render(sf::RenderWindow& window) override;
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);

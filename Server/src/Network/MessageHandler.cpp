@@ -27,6 +27,7 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
     broadcastShipPositions();
+    broadcastPlayerNames();
 }
 
 void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -39,6 +40,20 @@ void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& c
     _client_manager.disconnectClient(client_id);
     broadcastPlayerCount();
     broadcastShipPositions();
+    broadcastPlayerNames();
+}
+
+void MessageHandler::handleSetName(const std::string& message, int client_id)
+{
+    std::string player_name = message.substr(9);
+    ClientInfo* client = _client_manager.getClient(client_id);
+    if (client) {
+        client->name = player_name;
+        if (_is_debug_mode) {
+            std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
+        }
+        broadcastPlayerNames();
+    }
 }
 
 void MessageHandler::processMessage(const std::string& message, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -50,6 +65,8 @@ void MessageHandler::processMessage(const std::string& message, int client_id, c
         handleConnect(client_id, client_addr, addr_len);
     } else if (message.find("DISCONNECT") == 0) {
         handleDisconnect(client_id, client_addr, addr_len);
+    } else if (message.find("SET_NAME:") == 0) {
+        handleSetName(message, client_id);
     }
     // autres messages
 }

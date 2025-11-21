@@ -30,9 +30,14 @@ namespace Components {
     };
 
     struct Animation {
+        enum class Type { Loop, PingPong};
+
         sf::Clock clock;
         float animation_speed;
-        Animation(float speed = 0.1f) : animation_speed(speed) {}
+        int animation_direction;
+        Type type;
+
+        Animation(float speed = 0.1f, Type t = Type::Loop): animation_speed(speed), animation_direction(1), type(t) {}
     };
 
     struct NetworkId {

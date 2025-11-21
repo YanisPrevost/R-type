@@ -8,8 +8,7 @@
 #include "../../../../include/Gameplay/Menus/SettingsMenu.hpp"
 #include <iostream>
 
-SettingsMenu::SettingsMenu(unsigned int width, unsigned int height)
-    : _window_width(width), _window_height(height)
+SettingsMenu::SettingsMenu(unsigned int width, unsigned int height) : BaseMenu(width, height)
 {
     loadResources();
     updatePositions(width, height);
@@ -26,10 +25,6 @@ void SettingsMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
-    if (!_font.loadFromFile("assets/font/arial.ttf")) {
-        std::cerr << "Erreur: Impossible de charger arial.ttf" << std::endl;
-    }
-
     _title_text.setFont(_font);
     _title_text.setString("SETTINGS");
     _title_text.setFillColor(sf::Color::White);
@@ -44,16 +39,15 @@ void SettingsMenu::updatePositions(unsigned int width, unsigned int height)
 {
     _window_width = width;
     _window_height = height;
-    // Background scaling
+
     sf::Vector2u bg_size = _bg_texture.getSize();
     _bg_sprite.setScale(
         static_cast<float>(width) / bg_size.x,
         static_cast<float>(height) / bg_size.y
     );
-    // Title
     _title_text.setCharacterSize(static_cast<unsigned int>(height * 0.08f));
     _title_text.setPosition(width * 0.35f, height * 0.1f);
-    // Back button
+
     _back_button.setSize(sf::Vector2f(width * 0.25f, height * 0.083f));
     _back_button.setPosition(width * 0.375f, height * 0.75f);
     _back_button_text.setCharacterSize(static_cast<unsigned int>(height * 0.047f));

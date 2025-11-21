@@ -27,6 +27,10 @@ void GameController::setupNetworkCallbacks()
         _player_count = count;
     });
 
+    _client.setPlayerNamesCallback([this](const std::map<int, std::string>& names) {
+        _player_names = names;
+    });
+
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
         // Collect current player IDs
         std::set<int> current_ids;

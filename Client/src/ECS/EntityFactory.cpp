@@ -25,10 +25,8 @@ namespace EntityFactory {
     {
         auto entity = registry.create();
 
-        // Position
         registry.emplace<Components::Position>(entity, x, y);
 
-        // Sprite
         auto& image = registry.emplace<Components::Sprite>(entity);
         image.texture = &texture;
         image.sprite.setTexture(*image.texture);
@@ -41,12 +39,10 @@ namespace EntityFactory {
         image.sprite.setScale(image.scale, image.scale);
         image.sprite.setTextureRect(sf::IntRect(0, image.color_offset_y, 33, 18));
 
-        // Animation
-        registry.emplace<Components::Animation>(entity, 0.1f);
-        // Network ID
+        registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         registry.emplace<Components::NetworkId>(entity, client_id);
-        // Tag
         registry.emplace<Components::PlayerShip>(entity);
+
         return entity;
     }
 

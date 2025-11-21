@@ -10,24 +10,24 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <string>
+#include <map>
 #include <entt.hpp>
+#include "BaseMenu.hpp"
 
-class LobbyMenu {
+class LobbyMenu : public BaseMenu {
     private:
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
-        sf::Font _font;
         sf::Text _info_text;
-        unsigned int _window_width;
-        unsigned int _window_height;
         int _player_count;
 
     public:
         LobbyMenu(unsigned int width, unsigned int height);
-        ~LobbyMenu();
+        ~LobbyMenu() override;
         void loadResources();
-        void updatePositions(unsigned int width, unsigned int height);
-        void render(sf::RenderWindow& window, entt::registry& registry);
+        void updatePositions(unsigned int width, unsigned int height) override;
+        void render(sf::RenderWindow& window) override { (void)window; }
+        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);  // Surcharge
         void setPlayerCount(int count);
         void updateInfo();
 };

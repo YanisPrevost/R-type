@@ -10,27 +10,48 @@
 
 namespace Systems {
 
-    void AnimationSystem::update(entt::registry& registry) {
+    void AnimationSystem::update(entt::registry& registry)
+    {
         auto view = registry.view<Components::Sprite, Components::Animation>();
+
         for (auto entity : view) {
             auto& sprite = view.get<Components::Sprite>(entity);
             auto& anim = view.get<Components::Animation>(entity);
 
-            if (sprite.total_frames > 1 && anim.clock.getElapsedTime().asSeconds() >= anim.animation_speed) {
-                sprite.current_frame = (sprite.current_frame + 1) % sprite.total_frames;
-                sprite.sprite.setTextureRect(sf::IntRect(
-                    sprite.current_frame * sprite.frame_width,
-                    sprite.color_offset_y,
-                    sprite.frame_width,
-                    sprite.frame_height
-                ));
-                anim.clock.restart();
+            if (sprite.total_frames <= 1 || anim.clock.getElapsedTime().asSeconds() < anim.animation_speed) {
+                continue;
             }
+            switch (anim.type) {
+                case Components::Animation::Type::Loop:
+                    // Sheet : 0→1→2→3→4→0→...
+                    sprite.current_frame = (sprite.current_frame + 1) % sprite.total_frames;
+                    break;
+                case Components::Animation::Type::PingPong:
+                    // Sheet : 0→1→2→3→4→3→2→1→0→...
+                    sprite.current_frame += anim.animation_direction;
+                    if (sprite.current_frame >= sprite.total_frames - 1) {
+                        sprite.current_frame = sprite.total_frames - 1;
+                        anim.animation_direction = -1;
+                    } else if (sprite.current_frame <= 0) {
+                        sprite.current_frame = 0;
+                        anim.animation_direction = 1;
+                    }
+                    break;
+            }
+            sprite.sprite.setTextureRect(sf::IntRect(
+                sprite.current_frame * sprite.frame_width,
+                sprite.color_offset_y,
+                sprite.frame_width,
+                sprite.frame_height
+            ));
+            anim.clock.restart();
         }
     }
 
-    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window) {
+    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window)
+    {
         auto view = registry.view<Components::Position, Components::Sprite>();
+
         for (auto entity : view) {
             auto& pos = view.get<Components::Position>(entity);
             auto& sprite_comp = view.get<Components::Sprite>(entity);

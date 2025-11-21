@@ -85,5 +85,26 @@ void ManageData::processMessage(const std::string& message)
         if (_on_ships_update) {
             _on_ships_update(ships);
         }
+    } else if (message.find("PLAYER_NAMES:") == 0) {
+        std::string names_str = message.substr(13);
+        std::map<int, std::string> player_names;
+        size_t pos = 0;
+        while (pos < names_str.length()) {
+            size_t semicolon_pos = names_str.find(';', pos);
+            std::string name_data = (semicolon_pos != std::string::npos)
+                ? names_str.substr(pos, semicolon_pos - pos)
+                : names_str.substr(pos);
+            size_t comma_pos = name_data.find(',');
+            if (comma_pos != std::string::npos) {
+                int client_id = std::stoi(name_data.substr(0, comma_pos));
+                std::string name = name_data.substr(comma_pos + 1);
+                player_names[client_id] = name;
+            }
+            if (semicolon_pos == std::string::npos) break;
+            pos = semicolon_pos + 1;
+        }
+        if (_on_player_names_update) {
+            _on_player_names_update(player_names);
+        }
     }
 }
