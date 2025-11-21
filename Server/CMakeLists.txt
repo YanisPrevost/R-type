@@ -13,6 +13,7 @@ set(SERVER_SOURCES
     src/Network/ClientManager.cpp
     src/Network/MessageHandler.cpp
     src/Network/BroadcastData.cpp
+    ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
 )
 
 add_executable(r-type_server ${SERVER_SOURCES})
@@ -20,6 +21,7 @@ add_executable(r-type_server ${SERVER_SOURCES})
 target_include_directories(r-type_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Network
+    ${CMAKE_SOURCE_DIR}/External
 )
 
 # Platform-specific linking

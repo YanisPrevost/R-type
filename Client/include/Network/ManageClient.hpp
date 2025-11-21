@@ -13,20 +13,7 @@
 #include <thread>
 #include <atomic>
 #include <memory>
-
-#ifdef _WIN32
-    #include <winsock2.h>
-    #include <ws2tcpip.h>
-    #pragma comment(lib, "ws2_32.lib")
-    typedef int socklen_t;
-    typedef SOCKET socket_t;
-#else
-    #include <unistd.h>
-    #include <arpa/inet.h>
-    #include <sys/socket.h>
-    #include <netinet/in.h>
-    typedef int socket_t;
-#endif
+#include "NetworkSocket.hpp"
 
 #include "ManageData.hpp"
 
@@ -34,7 +21,7 @@
 
 class ManageClient {
     private:
-        socket_t _sock;
+        NetworkSocket::socket_t _sock;
         std::string _server_ip;
         int _server_port;
         struct sockaddr_in _server_addr;

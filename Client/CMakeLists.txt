@@ -22,6 +22,7 @@ set(CLIENT_SOURCES
     src/ECS/Systems.cpp
     src/ECS/EntityFactory.cpp
     src/ECS/ECSManager.cpp
+    ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
 )
 
 # Add stub for MinGW compatibility
