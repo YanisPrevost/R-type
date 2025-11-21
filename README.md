@@ -138,11 +138,9 @@ sequenceDiagram
     Note over C: Joueur entre son pseudo
     C->>S: SET_NAME:Alice
     S->>C: PLAYER_NAMES:1 Alice
-    
-    loop Chaque tick (60/s)
-        S->>C: SHIPS positions
-    end
-    
+
+    Note over C,S: SHIPS envoyé uniquement lors connexion/déconnexion
+
     Note over C: Joueur se déconnecte
     C->>S: DISCONNECT
     S->>C: PLAYER_NAMES:2 Bob
@@ -352,9 +350,9 @@ R-type/
 - **Animations types** : Loop, PingPong
 
 **Serveur** :
-- **Mono-thread** : Un seul thread pour tous les clients (simple, suffisant pour proto)
-- **Broadcast régulier** : SHIPS envoyé à 60Hz pour synchroniser positions
-- **État minimal** : Pas de gameloop côté serveur, seulement relay de positions
+- **Multi-thread** : Thread principal pour réception UDP + thread broadcast 30Hz
+- **Broadcast régulier** : SHIPS envoyé à 30Hz pour synchroniser positions (prêt pour gameplay)
+- **État minimal** : Positions relayées, prêt pour inputs de déplacement
 
 ## 👥 Auteurs
 

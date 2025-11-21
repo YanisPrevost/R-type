@@ -17,6 +17,9 @@ ServerCore::ServerCore(int port, bool debug_mode)
 ServerCore::~ServerCore()
 {
     stop();
+    if (_broadcast_thread.joinable()) {
+        _broadcast_thread.join();
+    }
 }
 
 void ServerCore::initialize()
@@ -48,8 +51,28 @@ void ServerCore::run()
     _running = true;
     std::cout << "[SERVER] En attente de connexions..." << std::endl;
 
+    _broadcast_thread = std::thread(&ServerCore::broadcastLoop, this);
+
     while (_running) {
         receiveAndProcess();
+    }
+}
+
+void ServerCore::broadcastLoop()
+{
+    const std::chrono::milliseconds interval(60); // (~16.67Hz)
+
+    while (_running) {
+        auto start = std::chrono::steady_clock::now();
+        if (_client_manager->getClientCount() > 0) {
+            _message_handler->broadcastShipPositions();
+            // Autre broadcasts en boucle ici si nécessaire
+        }
+        auto end = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        if (elapsed < interval) {
+            std::this_thread::sleep_for(interval - elapsed);
+        }
     }
 }
 

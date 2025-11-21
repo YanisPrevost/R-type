@@ -8,6 +8,9 @@
 #pragma once
 
 #include <memory>
+#include <thread>
+#include <atomic>
+#include <chrono>
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
@@ -16,12 +19,14 @@ class ServerCore {
     private:
         int _port;
         bool _is_debug_mode;
-        bool _running;
+        std::atomic<bool> _running;
         std::unique_ptr<UdpSocket> _socket;
         std::unique_ptr<ClientManager> _client_manager;
         std::unique_ptr<MessageHandler> _message_handler;
+        std::thread _broadcast_thread;
         void initialize();
         void receiveAndProcess();
+        void broadcastLoop();
 
     public:
         ServerCore(int port, bool debug_mode = false);
