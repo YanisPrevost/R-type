@@ -140,7 +140,7 @@ sequenceDiagram
     S->>C: PLAYER_NAMES:1,Alice
     
     loop Chaque tick (60/s)
-        S->>C: SHIPS:1,100.5,200.0;2,150.0,180.5
+    S->>C: SHIPS:1,100.5,200.0;2,150.0,180.5
     end
     
     Note over C: Joueur se déconnecte
