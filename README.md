@@ -1,111 +1,369 @@
 # R-Type
 
-Projet R-Type - Implémentation serveur/client en UDP avec SFML
+[![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-blue)]()
+[![C++](https://img.shields.io/badge/C%2B%2B-17-orange)]()
+[![SFML](https://img.shields.io/badge/SFML-2.6.1-green)]()
+[![License](https://img.shields.io/badge/license-MIT-purple)]()
 
-## Prérequis
+Implémentation multiplayer du jeu R-Type avec architecture client-serveur UDP et ECS (Entity Component System).
 
-- CMake 3.16 ou supérieur
-- Compilateur C++17 (GCC, Clang, MSVC)
-- Git
+## 📋 Table des matières
 
-### Installation des dépendances
+- [Vue d'ensemble](#-vue-densemble)
+- [Architecture](#-architecture)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Utilisation](#-utilisation)
+- [Documentation](#-documentation)
+- [Structure du projet](#-structure-du-projet)
+- [Développement](#-développement)
 
-#### Linux (Ubuntu/Debian)
-```bash
-sudo apt-get update
-sudo apt-get install cmake g++ libsfml-dev
+## 🎮 Vue d'ensemble
+
+R-Type est un shoot'em up spatial multijoueur où les joueurs contrôlent des vaisseaux dans un lobby avant de commencer une partie. Le projet démontre :
+
+- **Networking UDP** avec protocole custom texte
+- **Architecture ECS** (EnTT) pour la gestion des entités
+- **Rendu SFML** avec animations, sprites et UI
+- **Cross-platform** (Linux, macOS, Windows)
+- **Système de pseudos** synchronisé réseau
+
+```mermaid
+graph LR
+    A[Client 1] -->|UDP| S[Serveur<br/>Port 4242]
+    B[Client 2] -->|UDP| S
+    C[Client 3] -->|UDP| S
+    S -->|SHIPS, PLAYER_NAMES| A
+    S -->|SHIPS, PLAYER_NAMES| B
+    S -->|SHIPS, PLAYER_NAMES| C
+
+    style S fill:#2ecc71,stroke:#27ae60,stroke-width:2px
+    style A fill:#3498db,stroke:#2980b9,stroke-width:2px
+    style B fill:#3498db,stroke:#2980b9,stroke-width:2px
+    style C fill:#3498db,stroke:#2980b9,stroke-width:2px
 ```
 
-#### macOS
-```bash
-brew install cmake sfml
+## 🏗️ Architecture
+
+### Architecture globale
+
+```mermaid
+graph TB
+    subgraph "Client SFML"
+        UI[Interface UI<br/>Menus SFML]
+        ECS[ECS Manager<br/>EnTT Registry]
+        NET_C[Network Client<br/>UDP Socket]
+        
+        UI --> ECS
+        ECS --> NET_C
+    end
+    
+    subgraph "Serveur UDP"
+        NET_S[UDP Socket<br/>Port 4242]
+        CM[Client Manager<br/>Liste clients]
+        MH[Message Handler<br/>Protocole]
+        BD[Broadcast<br/>SHIPS, NAMES]
+        
+        NET_S --> MH
+        MH --> CM
+        CM --> BD
+        BD --> NET_S
+    end
+    
+    NET_C <-->|Messages UDP| NET_S
+    
+    style UI fill:#e74c3c,stroke:#c0392b
+    style ECS fill:#9b59b6,stroke:#8e44ad
+    style NET_C fill:#3498db,stroke:#2980b9
+    style NET_S fill:#2ecc71,stroke:#27ae60
+    style CM fill:#f39c12,stroke:#d68910
+    style MH fill:#1abc9c,stroke:#16a085
+    style BD fill:#34495e,stroke:#2c3e50
 ```
 
-#### Windows
-- Installez CMake depuis https://cmake.org/download/
-- Installez Visual Studio 2019 ou supérieur avec support C++
-- SFML sera automatiquement téléchargé par CMake
+### Architecture ECS (Entity Component System)
 
-## Compilation
+```mermaid
+graph LR
+    subgraph "Components"
+        POS[Position<br/>x, y]
+        SPR[Sprite<br/>texture, frame]
+        ANIM[Animation<br/>speed, type]
+        NET[NetworkId<br/>client_id]
+        TAG[PlayerShip<br/>tag]
+    end
+    
+    subgraph "Systems"
+        AS[AnimationSystem<br/>update frames]
+        RS[RenderSystem<br/>draw sprites]
+    end
+    
+    subgraph "Entities"
+        SHIP1[Ship Entity 1]
+        SHIP2[Ship Entity 2]
+    end
+    
+    SHIP1 --> POS
+    SHIP1 --> SPR
+    SHIP1 --> ANIM
+    SHIP1 --> NET
+    SHIP1 --> TAG
+    
+    AS --> ANIM
+    AS --> SPR
+    RS --> POS
+    RS --> SPR
+    
+    style POS fill:#3498db
+    style SPR fill:#e74c3c
+    style ANIM fill:#9b59b6
+    style NET fill:#f39c12
+    style TAG fill:#1abc9c
+    style AS fill:#2ecc71
+    style RS fill:#34495e
+```
 
-### Configuration et build
+### Flux réseau
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Serveur
+    
+    C->>S: Connexion UDP
+    S->>C: HELLO
+    S->>C: ID:1
+    S->>C: PLAYER_COUNT:1
+    
+    Note over C: Joueur entre son pseudo
+    C->>S: SET_NAME:Alice
+    S->>C: PLAYER_NAMES:1,Alice
+    
+    loop Chaque tick (60/s)
+        S->>C: SHIPS:1,100.5,200.0;2,150.0,180.5
+    end
+    
+    Note over C: Joueur se déconnecte
+    C->>S: DISCONNECT
+    S->>C: PLAYER_NAMES:2,Bob
+    S->>C: SHIPS:2,150.0,180.5
+```
+
+## 💻 Prérequis
+
+### Tous systèmes
+- **CMake** 3.16 ou supérieur
+- **Compilateur C++17** (GCC 9+, Clang 10+, MSVC 2019+)
+- **Git**
+
+### Linux (Ubuntu/Debian)
 ```bash
-# Créer un dossier de build
+sudo apt-get install -y build-essential cmake git \
+    libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
+    libudev-dev libgl1-mesa-dev libopenal-dev \
+    libvorbis-dev libflac-dev
+```
+
+### macOS
+```bash
+brew install cmake
+```
+
+### Windows
+- Visual Studio 2019+ avec "Desktop development with C++"
+- CMake (https://cmake.org/download/)
+
+**Note** : SFML sera automatiquement téléchargé et compilé par CMake.
+
+## 🚀 Installation
+
+### Compilation rapide
+
+```bash
+# Linux/macOS
+./build.sh
+
+# Windows
+build.bat
+```
+
+### Compilation manuelle
+
+```bash
+# Créer le dossier de build
 mkdir build && cd build
 
 # Configurer le projet
 cmake ..
 
-# Compiler (Linux/macOS)
-make
+# Compiler
+# Linux/macOS
+make -j$(nproc)
 
-# Compiler (Windows avec Visual Studio)
+# Windows
 cmake --build . --config Release
 ```
 
-### Build rapide
-```bash
-# Linux/macOS
-mkdir build && cd build && cmake .. && make
+Les exécutables seront copiés à la racine :
+- `r-type_server` (Linux/macOS) ou `r-type_server.exe` (Windows)
+- `r-type_client` (Linux/macOS) ou `r-type_client.exe` (Windows)
 
-# Windows
-mkdir build && cd build && cmake .. && cmake --build . --config Release
-```
-
-## Utilisation
+## 🎯 Utilisation
 
 ### Lancer le serveur
-```bash
-# Depuis la racine du projet (après compilation)
-./r-type_server <port> [-d]
 
-# Exemple
+```bash
+# Linux/macOS
 ./r-type_server 4242
+
+# Windows
+r-type_server.exe 4242
 ```
+
+**Paramètres** :
+- `<port>` : Port d'écoute UDP (défaut : 4242)
 
 ### Lancer le client
+
 ```bash
-# Depuis la racine du projet (après compilation)
-./r-type_client [-d]
+# Linux/macOS
+./r-type_client
+
+# Windows
+r-type_client.exe
 ```
 
-### Scripts de lancement
-```bash
-# Build automatique
-./build.sh
+**Workflow client** :
+1. **Menu Home** : Cliquer sur "Play"
+2. **Menu Connexion** : 
+   - Entrer un pseudo (optionnel, max 16 caractères)
+   - Entrer l'IP du serveur (défaut : 127.0.0.1)
+   - Entrer le port (défaut : 4242)
+   - Cliquer sur "Connect"
+3. **Lobby** : Visualiser les autres joueurs et leurs vaisseaux animés
 
-# Lancement interactif (serveur/client)
-./run.sh
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [PROTOCOL.md](Documentation/PROTOCOL.md) | Spécification complète du protocole réseau UDP |
+| [CROSS_PLATFORM.md](Documentation/CROSS_PLATFORM.md) | Guide build multi-plateforme et dépendances |
+| [ECS/](Documentation/ECS/) | Documentation architecture ECS et composants |
+
+### Protocole réseau
+
+Le protocole utilise **UDP** avec messages texte terminés par `\r\n` :
+
+**Messages Client → Serveur** :
+- `DISCONNECT\r\n` : Déconnexion
+
+**Messages Serveur → Client** :
+- `HELLO\r\n` : Bienvenue
+
+Voir [PROTOCOL.md](Documentation/PROTOCOL.md) pour les détails complets.
+
+## 📂 Structure du projet
+
+```
+R-type/
+├── Server/                    # Code serveur UDP
+│   ├── include/
+│   │   └── Network/
+│   │       ├── ClientManager.hpp      # Gestion clients
+│   │       ├── MessageHandler.hpp     # Parseur messages
+│   │       └── UdpSocket.hpp          # Socket UDP
+│   └── src/
+│       ├── main.cpp
+│       ├── ServerCore.cpp
+│       └── Network/
+│           ├── BroadcastData.cpp      # SHIPS, PLAYER_NAMES
+│           ├── ClientManager.cpp
+│           ├── MessageHandler.cpp
+│           └── UdpSocket.cpp
+│
+├── Client/                    # Code client SFML + ECS
+│   ├── include/
+│   │   ├── Controller/
+│   │   │   └── GameController.hpp     # Orchestrateur principal
+│   │   ├── ECS/
+│   │   │   ├── Components.hpp         # Position, Sprite, Animation...
+│   │   │   ├── Systems.hpp            # AnimationSystem, RenderSystem
+│   │   │   ├── ECSManager.hpp         # Manager EnTT
+│   │   │   └── EntityFactory.hpp      # Création entités
+│   │   ├── Gameplay/
+│   │   │   └── Menus/
+│   │   │       ├── BaseMenu.hpp       # Classe abstraite menus
+│   │   │       ├── HomeMenu.hpp       # Menu principal
+│   │   │       ├── ConnectMenu.hpp    # Menu connexion
+│   │   │       ├── LobbyMenu.hpp      # Lobby joueurs
+│   │   │       └── SettingsMenu.hpp   # Paramètres
+│   │   ├── Network/
+│   │   │   ├── ManageClient.hpp       # Client UDP
+│   │   │   └── ManageData.hpp         # Parseur messages
+│   │   └── Elements/
+│   │       └── Button.hpp             # Boutons UI
+│   └── src/
+│       ├── main.cpp
+│       ├── Controller/
+│       ├── ECS/
+│       ├── Gameplay/
+│       ├── Network/
+│       └── Elements/
+│
+├── assets/                    # Ressources graphiques/audio
+│   ├── background/
+│   ├── button/
+│   ├── font/
+│   ├── sound/
+│   └── spaceship/
+│
+├── External/                  # Dépendances externes
+│   └── entt/                  # EnTT 3.13.2 (header-only)
+│
+├── Documentation/             # Documentation technique
+│   ├── PROTOCOL.md            # Protocole réseau
+│   ├── CROSS_PLATFORM.md      # Guide cross-platform
+│   └── ECS/                   # Docs architecture ECS
+│
+├── CMakeLists.txt             # Configuration CMake racine
+├── build.sh                   # Script build Linux/macOS
+├── build.bat                  # Script build Windows
+└── README.md                  # Ce fichier
 ```
 
-Le client ouvrira une fenêtre SFML où vous pourrez:
-1. Entrer l'adresse IP du serveur (par défaut: 127.0.0.1)
-2. Cliquer sur "Connecter" pour se connecter au serveur
-3. Une fois connecté, vous verrez l'écran de jeu affichant votre ID client
+## 🛠️ Développement
 
-## Architecture
+### Technologies utilisées
 
-### Serveur UDP
-- Écoute sur le port spécifié
-- Gère les connexions clients via UDP
-- Envoie "HELLO\r\n" à chaque nouveau client
-- Attribue un ID unique à chaque client
-- Affiche les messages reçus et envoyés dans la console
+| Composant | Technologie | Version |
+|-----------|-------------|---------|
+| **Graphics** | SFML | 2.6.1 |
+| **ECS** | EnTT | 3.13.2 |
+| **Network** | UDP (BSD Sockets / Winsock2) | - |
+| **Build** | CMake | 3.16+ |
+| **Langue** | C++ | 17 |
 
-### Client SFML
-- Fenêtre de connexion pour saisir l'IP du serveur
-- Connexion UDP au serveur
-- Réception du message "HELLO\r\n"
-- Fenêtre de jeu affichant les informations de connexion
-- Affiche les messages reçus et envoyés dans la console
+### Architecture logicielle
 
-## Protocole
+**Client** :
+- **Pattern MVC** : GameController (controller), Menus (view), ECS (model)
+- **ECS pur** : Pas d'héritage, composition via components et tags
+- **Callbacks réseau** : `std::function` pour découpler network et game logic
+- **Animations types** : Loop, PingPong
 
-Messages client -> serveur:
-- `CONNECT\r\n` : Demande de connexion
-- `PING\r\n` : Ping
+**Serveur** :
+- **Mono-thread** : Un seul thread pour tous les clients (simple, suffisant pour proto)
+- **Broadcast régulier** : SHIPS envoyé à 60Hz pour synchroniser positions
+- **État minimal** : Pas de gameloop côté serveur, seulement relay de positions
 
-Messages serveur -> client:
-- `HELLO\r\n` : Message de bienvenue
-- `ID:<id>\r\n` : Attribution d'un ID client
-- `PONG\r\n` : Réponse au ping
+## 👥 Auteurs
+
+Projet EPITECH R-Type - 2024
+
+---
+
+**Références utiles** :
+- [SFML Documentation](https://www.sfml-dev.org/documentation/2.6.1/)
+- [EnTT Documentation](https://github.com/skypjack/entt/wiki)
+- [CMake Documentation](https://cmake.org/documentation/)
+
