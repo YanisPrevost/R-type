@@ -57,7 +57,12 @@ if(NOT SFML_FOUND)
     
     # Configure SFML build options
     set(BUILD_SHARED_LIBS FALSE)
-    set(SFML_BUILD_AUDIO TRUE)
+    # Disable audio on Windows with MinGW due to incompatible prebuilt libraries
+    if(WIN32 AND MINGW)
+        set(SFML_BUILD_AUDIO FALSE)
+    else()
+        set(SFML_BUILD_AUDIO TRUE)
+    endif()
     set(SFML_BUILD_NETWORK FALSE)
     
     FetchContent_MakeAvailable(SFML)

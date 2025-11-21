@@ -9,21 +9,32 @@
 
 #include <string>
 #include <cstring>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <iostream>
 #include <thread>
 #include <atomic>
 #include <memory>
+
+#ifdef _WIN32
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    #pragma comment(lib, "ws2_32.lib")
+    typedef int socklen_t;
+    typedef SOCKET socket_t;
+#else
+    #include <unistd.h>
+    #include <arpa/inet.h>
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    typedef int socket_t;
+#endif
+
 #include "ManageData.hpp"
 
 #define BUFFER_SIZE 1024
 
 class ManageClient {
     private:
-        int _sock;
+        socket_t _sock;
         std::string _server_ip;
         int _server_port;
         struct sockaddr_in _server_addr;

@@ -9,7 +9,10 @@
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
-#include <SFML/Audio.hpp>
+#if !defined(_WIN32) || !defined(__MINGW64__)
+    #include <SFML/Audio.hpp>
+    #define AUDIO_ENABLED
+#endif
 #include <memory>
 #include <map>
 #include "../Network/ManageClient.hpp"
@@ -32,7 +35,9 @@ class GameController {
         ManageClient& _client;
         sf::RenderWindow _window;
         GameState _current_state;
+#ifdef AUDIO_ENABLED
         sf::Music _menu_music;
+#endif
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;

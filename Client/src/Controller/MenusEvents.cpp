@@ -19,9 +19,13 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
         } else if (action == 3) {
             _window.close();
         } else if (action == 4) {
+#ifdef AUDIO_ENABLED
             _menu_music.setVolume(std::min(_menu_music.getVolume() + 2.f, 100.f));
+#endif
         } else if (action == 5) {
+#ifdef AUDIO_ENABLED
             _menu_music.setVolume(std::max(_menu_music.getVolume() - 2.f, 0.f));
+#endif
         }
     }
     if (event.type == sf::Event::MouseMoved) {

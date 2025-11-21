@@ -38,12 +38,14 @@ set_target_properties(r-type_server PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
 
-# Copy executable to project root after build
-add_custom_command(TARGET r-type_server POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy
-    $<TARGET_FILE:r-type_server>
-    ${CMAKE_SOURCE_DIR}/r-type_server
-    COMMENT "Copying server executable to project root..."
-)
+# Copy executable to project root after build (Linux/macOS only)
+if(UNIX)
+    add_custom_command(TARGET r-type_server POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy
+        $<TARGET_FILE:r-type_server>
+        ${CMAKE_SOURCE_DIR}/r-type_server
+        COMMENT "Copying server executable to project root..."
+    )
+endif()
 
 message(STATUS "Server target configured: r-type_server")

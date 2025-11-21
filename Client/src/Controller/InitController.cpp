@@ -12,6 +12,7 @@
 
 void GameController::initMusic()
 {
+#ifdef AUDIO_ENABLED
     if (!_menu_music.openFromFile("assets/sound/lobby.ogg")) {
         std::cerr << "Erreur: Impossible de charger lobby.ogg" << std::endl;
     } else {
@@ -19,6 +20,7 @@ void GameController::initMusic()
         _menu_music.setVolume(10.f);
         _menu_music.play();
     }
+#endif
 }
 
 void GameController::setupNetworkCallbacks()

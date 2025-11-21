@@ -24,6 +24,11 @@ set(CLIENT_SOURCES
     src/ECS/ECSManager.cpp
 )
 
+# Add stub for MinGW compatibility
+if(WIN32 AND MINGW)
+    list(APPEND CLIENT_SOURCES src/setjmp_stub.cpp)
+endif()
+
 add_executable(r-type_client ${CLIENT_SOURCES})
 
 target_include_directories(r-type_client PRIVATE
@@ -37,8 +42,12 @@ target_link_libraries(r-type_client PRIVATE
     sfml-graphics
     sfml-window
     sfml-system
-    sfml-audio
 )
+
+# Link audio only if available (not on Windows MinGW)
+if(TARGET sfml-audio)
+    target_link_libraries(r-type_client PRIVATE sfml-audio)
+endif()
 
 if(WIN32)
     # Windows: link with Winsock
@@ -72,13 +81,15 @@ set_target_properties(r-type_client PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
 
-# Copy executable to project root after build
-add_custom_command(TARGET r-type_client POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy
-    $<TARGET_FILE:r-type_client>
-    ${CMAKE_SOURCE_DIR}/r-type_client
-    COMMENT "Copying client executable to project root..."
-)
+# Copy executable to project root after build (Linux/macOS only)
+if(UNIX)
+    add_custom_command(TARGET r-type_client POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy
+        $<TARGET_FILE:r-type_client>
+        ${CMAKE_SOURCE_DIR}/r-type_client
+        COMMENT "Copying client executable to project root..."
+    )
+endif()
 
 # On macOS, fix the rpath in the copied executable
 # if(APPLE)

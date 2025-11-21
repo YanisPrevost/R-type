@@ -9,17 +9,27 @@
 
 #include <string>
 #include <cstring>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <iostream>
+
+#ifdef _WIN32
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+    #pragma comment(lib, "ws2_32.lib")
+    typedef int socklen_t;
+    typedef SOCKET socket_t;
+#else
+    #include <unistd.h>
+    #include <arpa/inet.h>
+    #include <sys/socket.h>
+    #include <netinet/in.h>
+    typedef int socket_t;
+#endif
 
 #define BUFFER_SIZE 1024
 
 class UdpSocket {
     private:
-        int _socket;
+        socket_t _socket;
         struct sockaddr_in _address;
         int _port;
         bool _is_debug_mode;
