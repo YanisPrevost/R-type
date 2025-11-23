@@ -1,5 +1,5 @@
 # R-Type
-
+[![Build](https://github.com/EpitechPGE3-2025/G-CPP-500-MAR-5-2-rtype-1/actions/workflows/build.yml/badge.svg)](https://github.com/EpitechPGE3-2025/G-CPP-500-MAR-5-2-rtype-1/actions/workflows/build.yml)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-blue)]()
 [![C++](https://img.shields.io/badge/C%2B%2B-17-orange)]()
 [![SFML](https://img.shields.io/badge/SFML-2.6.1-green)]()
