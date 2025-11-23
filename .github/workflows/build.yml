@@ -1,4 +1,4 @@
-name: Manual Build
+name: R-Type Build
 
 on:
   workflow_dispatch: {}
