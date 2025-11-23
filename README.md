@@ -356,7 +356,7 @@ R-type/
 
 ## 👥 Auteurs
 
-Projet EPITECH R-Type - 2024
+Projet EPITECH R-Type - 2025
 
 ---
 
