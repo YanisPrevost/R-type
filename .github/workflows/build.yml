@@ -1,43 +1,72 @@
 name: R-Type Build
 
 on:
-  workflow_dispatch: {}
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: self-hosted
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install Linux Dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          # Add X11 / cursor / input / font dev packages required by SFML
-          # Also install SFML dev and audio-related system libs so linking succeeds
-          sudo apt-get install -y cmake build-essential pkg-config git \
-            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxss-dev \
-            libgl1-mesa-dev xvfb libudev-dev libfreetype6-dev libsndfile1-dev \
-            libsfml-dev libopenal-dev libasound2-dev libflac-dev libvorbis-dev libogg-dev libpulse-dev || true
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            libx11-dev \
+            libxrandr-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libudev-dev \
+            libgl1-mesa-dev \
+            libfreetype6-dev \
+            libopenal-dev \
+            libflac-dev \
+            libvorbis-dev \
+            libogg-dev \
+            pkg-config
 
-      - name: Configure and build
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: List Build Output (Unix)
+        if: runner.os != 'Windows'
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel
+          echo "Checking build/bin directory:"
+          ls -la build/bin/
+          echo "Checking root directory (if copied):"
+          ls -la .
 
-      - name: List build output
+      - name: List Build Output (Windows)
+        if: runner.os == 'Windows'
         run: |
-          echo "Binary files in repo root:"
-          ls -la ./r-type_client || true
-          ls -la ./r-type_server || true
-          echo "Build folder contents:"
-          ls -la build/bin || true
+          echo "Checking build/bin/Release directory:"
+          dir build\bin\Release
 
-      - name: Upload artifacts
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: rtype-binaries
+          name: rtype-binaries-${{ matrix.os }}
           path: |
-            ./r-type_client
-            ./r-type_server
+            build/bin/r-type_client*
+            build/bin/r-type_server*
+            build/bin/Release/r-type_client.exe
+            build/bin/Release/r-type_server.exe
+          if-no-files-found: warn
