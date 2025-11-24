@@ -30,6 +30,9 @@ class MessageHandler {
         void processMessage(const uint8_t* data, size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
         void sendToClient(const std::vector<uint8_t>& data, int client_id);
 
+        void handleSetName(const uint8_t* data, size_t length, int client_id);
+        void handleInput(const uint8_t* data, size_t length, int client_id);
+
         // Broadcasting methods
         void broadcastToAll(const std::vector<uint8_t>& data);
         void broadcastPlayerCount();

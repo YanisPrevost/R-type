@@ -43,9 +43,24 @@ void MessageHandler::handleDisconnect(int client_id)
     broadcastPlayerNames();
 }
 
+void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id)
+{
+    std::string player_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
+    ClientInfo* client = _client_manager.getClient(client_id);
+
+    if (client) {
+        client->name = player_name;
+        if (_is_debug_mode) {
+            std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
+        }
+        broadcastPlayerNames();
+    }
+}
+
 void MessageHandler::processMessage(const uint8_t* data, size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
-    if (length < 1) { return;  }
+    if (length < 1) { return; }
+
     try {
         BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
 
@@ -56,56 +71,12 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
             case BINARY::MessageType::DISCONNECT:
                 handleDisconnect(client_id);
                 break;
-            case BINARY::MessageType::SET_NAME: {
-                std::string player_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
-                ClientInfo* client = _client_manager.getClient(client_id);
-                if (client) {
-                    client->name = player_name;
-                    if (_is_debug_mode) {
-                        std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
-                    }
-                    broadcastPlayerNames();
-                }
+            case BINARY::MessageType::SET_NAME:
+                handleSetName(data, length, client_id);
                 break;
-            }
-            case BINARY::MessageType::INPUT: {
-                BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
-                ClientInfo* client = _client_manager.getClient(client_id);
-                if (client) {
-                    const float move_speed = 5.0f;  // Pixels par input
-                    switch (key) {
-                        case BINARY::InputKey::Z:
-                            client->ship_position.y -= move_speed;
-                            if (_is_debug_mode) {
-                                std::cout << "[SERVER] INPUT: player" << client_id << ",Z -> (" 
-                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
-                            }
-                            break;
-                        case BINARY::InputKey::S:
-                            client->ship_position.y += move_speed;
-                            if (_is_debug_mode) {
-                                std::cout << "[SERVER] INPUT: player" << client_id << ",S -> (" 
-                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
-                            }
-                            break;
-                        case BINARY::InputKey::Q:
-                            client->ship_position.x -= move_speed;
-                            if (_is_debug_mode) {
-                                std::cout << "[SERVER] INPUT: player" << client_id << ",Q -> (" 
-                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
-                            }
-                            break;
-                        case BINARY::InputKey::D:
-                            client->ship_position.x += move_speed;
-                            if (_is_debug_mode) {
-                                std::cout << "[SERVER] INPUT: player" << client_id << ",D -> (" 
-                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
-                            }
-                            break;
-                    }
-                }
+            case BINARY::MessageType::INPUT:
+                handleInput(data, length, client_id);
                 break;
-            }
             default:
                 if (_is_debug_mode) {
                     std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
