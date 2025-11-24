@@ -21,6 +21,11 @@ void MessageHandler::broadcastPlayerCount()
 {
     size_t player_count = _client_manager.getClientCount();
     auto data = BINARY::BinaryProtocol::serializePlayerCount(static_cast<int32_t>(player_count));
+
+    if (_is_debug_mode) {
+        std::cout << "[SERVER] PLAYER_COUNT: " << player_count << " joueurs connectés" << std::endl;
+    }
+
     broadcastToAll(data);
 }
 
@@ -39,6 +44,14 @@ void MessageHandler::broadcastShipPositions()
         }
     }
 
+    if (_is_debug_mode && !ships.empty()) {
+        std::cout << "[SERVER] SHIPS: ";
+        for (const auto& ship : ships) {
+            std::cout << "player" << ship.client_id << ":(" << ship.x << "," << ship.y << ") ";
+        }
+        std::cout << std::endl;
+    }
+
     auto data = BINARY::BinaryProtocol::serializeShips(ships);
     broadcastToAll(data);
 }
@@ -55,6 +68,14 @@ void MessageHandler::broadcastPlayerNames()
             player.name = client.name;
             players.push_back(player);
         }
+    }
+
+    if (_is_debug_mode && !players.empty()) {
+        std::cout << "[SERVER] PLAYER_NAMES: ";
+        for (const auto& player : players) {
+            std::cout << "player" << player.client_id << ":\"" << player.name << "\" ";
+        }
+        std::cout << std::endl;
     }
 
     auto data = BINARY::BinaryProtocol::serializePlayerNames(players);

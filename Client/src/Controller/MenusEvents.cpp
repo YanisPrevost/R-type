@@ -64,7 +64,6 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                         _client.sendBinaryMessage(set_name_data);
                     }
                     _current_state = LOBBY;
-                    std::cout << "Connexion réussie !" << std::endl;
                 }
             } catch (const std::exception& e) {
                 std::cerr << "Erreur de connexion: " << e.what() << std::endl;

@@ -15,6 +15,7 @@ set(CLIENT_SOURCES
     src/Network/ManageData.cpp
     src/Network/BinaryProtocol.cpp
     src/Network/CallBacks.cpp
+    src/Network/ProcessData.cpp
     src/Gameplay/Menus/BaseMenu.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp
     src/Gameplay/Menus/Home/SettingsMenu.cpp
