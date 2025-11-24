@@ -53,7 +53,5 @@ void UdpSocket::sendTo(const std::string& message, const struct sockaddr_in& cli
     ssize_t bytes_sent = sendto(_socket, message.c_str(), message.length(), 0, (struct sockaddr*)&client_addr, addr_len);
     if (bytes_sent < 0) {
         std::cerr << "[SERVER] Erreur lors de l'envoi: " << NetworkSocket::getLastErrorMessage() << std::endl;
-    } else if (_is_debug_mode) {
-        std::cout << "[SERVER] Message envoyé: " << message;
     }
 }

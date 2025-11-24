@@ -50,8 +50,6 @@ void ManageClient::sendMessage(const std::string& message)
         (struct sockaddr*)&_server_addr, _server_addr_len);
     if (bytes_sent < 0) {
         std::cerr << "[CLIENT] Erreur lors de l'envoi: " << NetworkSocket::getLastErrorMessage() << std::endl;
-    } else if (_is_debug_mode) {
-        std::cout << "[CLIENT] Message envoyé: " << message;
     }
 }
 

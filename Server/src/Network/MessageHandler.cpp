@@ -6,6 +6,7 @@
 */
 
 #include "../../include/Network/MessageHandler.hpp"
+#include <algorithm>
 
 MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, bool debug_mode)
     : _client_manager(client_manager), _socket(socket), _is_debug_mode(debug_mode)
@@ -46,6 +47,9 @@ void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& c
 void MessageHandler::handleSetName(const std::string& message, int client_id)
 {
     std::string player_name = message.substr(9);
+    player_name.erase(std::remove(player_name.begin(), player_name.end(), '\n'), player_name.end());
+    player_name.erase(std::remove(player_name.begin(), player_name.end(), '\r'), player_name.end());
+
     ClientInfo* client = _client_manager.getClient(client_id);
     if (client) {
         client->name = player_name;
