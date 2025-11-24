@@ -7,6 +7,7 @@
 
 #include "../../include/ECS/EntityFactory.hpp"
 #include "../../include/ECS/Components.hpp"
+#include <iostream>
 
 namespace EntityFactory {
 
@@ -42,6 +43,29 @@ namespace EntityFactory {
         registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::PlayerShip>(entity);
+
+        return entity;
+    }
+
+    entt::entity createShop(entt::registry& registry, float x, float y, const sf::Texture& texture)
+    {
+        auto entity = registry.create();
+
+        registry.emplace<Components::Position>(entity, x, y);
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = &texture;
+        sprite.sprite.setTexture(*sprite.texture);
+        sprite.current_frame = 0;
+        sprite.total_frames = 1;  // Pas d'animation pour l'instant
+        sprite.frame_width = static_cast<int>(texture.getSize().x);
+        sprite.frame_height = static_cast<int>(texture.getSize().y);
+        sprite.color_offset_y = 0;
+        sprite.scale = 0.6f;
+        sprite.sprite.setScale(sprite.scale, sprite.scale);
+        sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+
+        registry.emplace<Components::ShopEntity>(entity);
 
         return entity;
     }

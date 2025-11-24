@@ -21,13 +21,14 @@ class ECSManager {
         entt::registry& getRegistry();
         // Création d'entités
         entt::entity createPlayerShip(int client_id, float x, float y, const sf::Texture& texture);
+        entt::entity createShop(float x, float y, const sf::Texture& texture);
         // Gestion des entités réseau
         entt::entity getEntityByClientId(int client_id);
         void updatePlayerPosition(int client_id, float x, float y);
         void removePlayerShip(int client_id);
 
         // Mise à jour des systèmes
-        void update(float dt);
+        void update(float dt, float window_width = 0, float window_height = 0);
         void render(sf::RenderWindow& window);
         void clear();
         // Compte le nombre de vaisseaux joueurs

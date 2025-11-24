@@ -42,7 +42,15 @@ void GameController::initWindow()
 
 void GameController::loadSharedResources()
 {
-    _ship_texture.loadFromFile("assets/spaceship/Default/default.png");
+    if (!_ship_texture.loadFromFile("assets/spaceship/Default/default.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/Default/default.png" << std::endl;
+    }
+    if (!_shop_texture.loadFromFile("assets/button/arriere.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/button/arriere.png" << std::endl;
+    } else {
+        std::cout << "[DEBUG] Shop texture chargée: " << _shop_texture.getSize().x 
+                  << "x" << _shop_texture.getSize().y << std::endl;
+    }
 }
 
 void GameController::initMenus()
@@ -98,7 +106,7 @@ void GameController::update()
         handlePlayerInput();
 
         float dt = 1.0f / 60.0f; // 60 FPS
-        _ecs_manager.update(dt);
+        _ecs_manager.update(dt, static_cast<float>(_window_width), static_cast<float>(_window_height));
     }
 }
 
@@ -138,6 +146,7 @@ void GameController::render()
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names);
+            _ecs_manager.render(_window);  // Rendre les entités ECS (vaisseaux + shop)
             break;
     }
     _window.display();

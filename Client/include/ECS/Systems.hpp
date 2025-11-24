@@ -22,4 +22,14 @@ namespace Systems {
             static void update(entt::registry& registry, sf::RenderWindow& window);
     };
 
+    class ShopMovementSystem {
+        public:
+            static void update(entt::registry& registry, float dt, float window_width, float window_height);
+    };
+
+    class BoundarySystem {
+        public:
+            static void update(entt::registry& registry, float window_width, float window_height);
+    };
+
 } // namespace Systems

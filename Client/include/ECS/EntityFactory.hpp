@@ -15,6 +15,9 @@ namespace EntityFactory {
     // Crée un vaisseau joueur
     entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, float y, const sf::Texture& texture);
 
+    // Crée le shop dans le lobby
+    entt::entity createShop(entt::registry& registry, float x, float y, const sf::Texture& texture);
+
     // entt::entity createEnemyShip(entt::registry& registry, float x, float y, const sf::Texture& texture);
 
 } // namespace EntityFactory

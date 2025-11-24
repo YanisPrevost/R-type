@@ -23,6 +23,11 @@ entt::entity ECSManager::createPlayerShip(int client_id, float x, float y, const
     return entity;
 }
 
+entt::entity ECSManager::createShop(float x, float y, const sf::Texture& texture)
+{
+    return EntityFactory::createShop(_registry, x, y, texture);
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);
@@ -54,10 +59,14 @@ void ECSManager::removePlayerShip(int client_id)
     }
 }
 
-void ECSManager::update(float dt)
+void ECSManager::update(float dt, float window_width, float window_height)
 {
-    (void)dt;
     Systems::AnimationSystem::update(_registry);
+
+    if (window_width > 0 && window_height > 0) {
+        Systems::ShopMovementSystem::update(_registry, dt, window_width, window_height);
+        Systems::BoundarySystem::update(_registry, window_width, window_height);
+    }
 }
 
 void ECSManager::render(sf::RenderWindow& window)

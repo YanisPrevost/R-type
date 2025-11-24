@@ -49,6 +49,7 @@ class GameController {
 
         // Gestion ECS centralisée
         sf::Texture _ship_texture;
+        sf::Texture _shop_texture;
         ECSManager _ecs_manager;
 
         std::unique_ptr<HomeMenu> _home_menu;

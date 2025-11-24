@@ -7,6 +7,8 @@
 
 #include "../../include/ECS/Systems.hpp"
 #include "../../include/ECS/Components.hpp"
+#include <cmath>
+#include <iostream>
 
 namespace Systems {
 
@@ -57,6 +59,39 @@ namespace Systems {
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
             window.draw(sprite_comp.sprite);
+        }
+    }
+
+    void ShopMovementSystem::update(entt::registry& registry, float dt, float window_width, float window_height)
+    {
+        auto view = registry.view<Components::Position, Components::ShopEntity>();
+
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            auto& shop = view.get<Components::ShopEntity>(entity);
+            shop.movement_time += dt;
+            float center_x = window_width * 0.7f;
+            float center_y = window_height * 0.5f;
+            float radius = 80.0f;
+            float speed = 0.3f;
+            pos.x = center_x + std::cos(shop.movement_time * speed) * radius;
+            pos.y = center_y + std::sin(shop.movement_time * speed) * radius;
+        }
+    }
+
+    void BoundarySystem::update(entt::registry& registry, float window_width, float window_height)
+    {
+        auto view = registry.view<Components::Position, Components::Sprite>();
+
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            auto& sprite = view.get<Components::Sprite>(entity);
+            float sprite_width = sprite.frame_width * sprite.scale;
+            float sprite_height = sprite.frame_height * sprite.scale;
+            if (pos.x < 0) pos.x = 0;
+            if (pos.y < 0) pos.y = 0;
+            if (pos.x + sprite_width > window_width) pos.x = window_width - sprite_width;
+            if (pos.y + sprite_height > window_height) pos.y = window_height - sprite_height;
         }
     }
 

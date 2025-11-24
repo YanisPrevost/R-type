@@ -46,6 +46,17 @@ namespace Components {
     };
 
     struct PlayerShip {};
-    // struct EnemyShip {};
+    // struct EnemyShip {}
+
+    struct ShopEntity {
+        float movement_time;
+        ShopEntity() : movement_time(0.0f) {}
+    };
+
+    struct Velocity {
+        float vx;
+        float vy;
+        Velocity(float _vx = 0.0f, float _vy = 0.0f) : vx(_vx), vy(_vy) {}
+    };
 
 } // namespace Components
