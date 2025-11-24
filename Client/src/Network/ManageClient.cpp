@@ -96,9 +96,7 @@ void ManageClient::networkLoop()
 
 void ManageClient::stop()
 {
-    if (!_running) {
-        return;
-    }
+    if (!_running) { return; }
     if (_connected) {
         auto disconnect_data = BINARY::BinaryProtocol::serializeDisconnect();
         sendBinaryMessage(disconnect_data);
