@@ -72,6 +72,8 @@ class GameController {
         void update();
         void render();
 
+        void changeWindowRatio(float ratioX, float ratioY, unsigned int baseHeight);
+
     public:
         GameController(ManageClient& client);
         ~GameController();

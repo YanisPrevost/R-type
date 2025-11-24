@@ -8,6 +8,14 @@
 #include "../../include/Controller/GameController.hpp"
 #include "../../include/Network/BinaryProtocol.hpp"
 
+void GameController::changeWindowRatio(float ratioX, float ratioY, unsigned int baseHeight)
+{
+    unsigned int newWidth = static_cast<unsigned int>(baseHeight * ratioX / ratioY);
+    _window.create(sf::VideoMode(newWidth, baseHeight), "R-Type");
+    _window_width = newWidth;
+    _window_height = baseHeight;
+}
+
 void GameController::handleMainMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
@@ -22,10 +30,12 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
         } else if (action == 4) {
 #ifdef AUDIO_ENABLED
             _menu_music.setVolume(std::min(_menu_music.getVolume() + 2.f, 100.f));
+            _settings_menu->setVolumeText(_menu_music.getVolume());
 #endif
         } else if (action == 5) {
 #ifdef AUDIO_ENABLED
             _menu_music.setVolume(std::max(_menu_music.getVolume() - 2.f, 0.f));
+            _settings_menu->setVolumeText(_menu_music.getVolume());
 #endif
         }
     }
@@ -39,9 +49,29 @@ void GameController::handleSettingsMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
         sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        if (_settings_menu->handleClick(mouse_pos.x, mouse_pos.y)) {
+        int action = _settings_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        if (action == 1) {
             _current_state = MAIN_MENU;
+        } else if (action == 2) {
+#ifdef AUDIO_ENABLED
+            _menu_music.setVolume(std::min(_menu_music.getVolume() + 2.f, 100.f));
+            _settings_menu->setVolumeText(_menu_music.getVolume());
+#endif
+        } else if (action == 3) {
+#ifdef AUDIO_ENABLED
+            _menu_music.setVolume(std::max(_menu_music.getVolume() - 2.f, 0.f));
+            _settings_menu->setVolumeText(_menu_music.getVolume());
+#endif
+        } else if (action == 6) {
+            changeWindowRatio(16.f, 9.f, 768);
+        } else if (action == 7) {
+            changeWindowRatio(4.f, 3.f, 768);
         }
+    }
+
+    if (event.type == sf::Event::MouseMoved) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        _settings_menu->handleHover(mouse_pos.x, mouse_pos.y);
     }
 }
 

@@ -32,6 +32,8 @@ void HomeMenu::loadResources()
     _title_text.setFont(_font);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
+    _volume_down_button.setVisible(false);
+    _volume_up_button.setVisible(false);
 }
 
 void HomeMenu::updatePositions(unsigned int width, unsigned int height)

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include "../Elements/Button.hpp"
 
 class BaseMenu {
     protected:

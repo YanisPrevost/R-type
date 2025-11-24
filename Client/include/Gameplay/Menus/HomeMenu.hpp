@@ -9,7 +9,6 @@
 
 #include <SFML/Graphics.hpp>
 #include "BaseMenu.hpp"
-#include "../Elements/Button.hpp"
 #include <string>
 
 class HomeMenu : public BaseMenu {
