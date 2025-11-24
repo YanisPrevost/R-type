@@ -12,7 +12,7 @@ ManageClient::ManageClient(bool debug_mode)
 {
     NetworkSocket::initializeNetworking();
     _server_addr_len = sizeof(_server_addr);
-    _data_manager = std::make_unique<ManageData>(_network_buffer, _connected, _client_id, debug_mode);
+    _data_manager = std::make_unique<ManageData>(_connected, _client_id, debug_mode);
 }
 
 ManageClient::~ManageClient()
@@ -37,16 +37,17 @@ void ManageClient::connectToServer(const std::string& ip, int port)
     }
 
     std::cout << "[CLIENT] Tentative de connexion à " << ip << ":" << port << std::endl;
-    sendMessage("CONNECT\r\n");
+    auto hello_data = BINARY::BinaryProtocol::serializeHello();
+    sendBinaryMessage(hello_data);
 
     _running = true;
     _network_thread = std::thread(&ManageClient::networkLoop, this);
     std::cout << "[CLIENT] Connexion en cours..." << std::endl;
 }
 
-void ManageClient::sendMessage(const std::string& message)
+void ManageClient::sendBinaryMessage(const std::vector<uint8_t>& data)
 {
-    ssize_t bytes_sent = sendto(_sock, message.c_str(), message.length(), 0,
+    ssize_t bytes_sent = sendto(_sock, reinterpret_cast<const char*>(data.data()), data.size(), 0,
         (struct sockaddr*)&_server_addr, _server_addr_len);
     if (bytes_sent < 0) {
         std::cerr << "[CLIENT] Erreur lors de l'envoi: " << NetworkSocket::getLastErrorMessage() << std::endl;
@@ -99,7 +100,8 @@ void ManageClient::stop()
         return;
     }
     if (_connected) {
-        sendMessage("DISCONNECT\r\n");
+        auto disconnect_data = BINARY::BinaryProtocol::serializeDisconnect();
+        sendBinaryMessage(disconnect_data);
         std::cout << "[CLIENT] Déconnexion..." << std::endl;
     }
     _running = false;
@@ -113,3 +115,4 @@ void ManageClient::stop()
     }
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }
+

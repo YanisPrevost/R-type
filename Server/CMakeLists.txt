@@ -13,6 +13,7 @@ set(SERVER_SOURCES
     src/Network/ClientManager.cpp
     src/Network/MessageHandler.cpp
     src/Network/BroadcastData.cpp
+    src/Network/BinaryProtocol.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
 )
 

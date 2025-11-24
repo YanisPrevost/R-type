@@ -39,10 +39,8 @@ void ServerCore::receiveAndProcess()
     socklen_t addr_len = sizeof(client_addr);
     ssize_t bytes_received = _socket->receiveFrom(buffer, BUFFER_SIZE, client_addr, addr_len);
     if (bytes_received > 0) {
-        buffer[bytes_received] = '\0';
-        std::string message(buffer);
         int client_id = _client_manager->findOrCreateClient(client_addr);
-        _message_handler->processMessage(message, client_id, client_addr, addr_len);
+        _message_handler->processMessage(reinterpret_cast<const uint8_t*>(buffer), bytes_received, client_id, client_addr, addr_len);
     }
 }
 

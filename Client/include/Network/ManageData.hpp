@@ -12,6 +12,9 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include <vector>
+#include <cstdint>
+#include "BinaryProtocol.hpp"
 
 struct ShipData {
     int client_id;
@@ -21,7 +24,7 @@ struct ShipData {
 
 class ManageData {
     private:
-        std::string& _network_buffer;
+        std::vector<uint8_t> _network_buffer;
         std::atomic<bool>& _connected;
         int& _client_id;
         bool _is_debug_mode;
@@ -32,13 +35,20 @@ class ManageData {
         std::function<void(const std::map<int, std::string>&)> _on_player_names_update;
 
         void parseMessages();
-        void processMessage(const std::string& message);
+        void processMessage(const uint8_t* data, size_t length);
 
     public:
-        ManageData(std::string& buffer, std::atomic<bool>& connected, int& client_id, bool debug_mode);
+        ManageData(std::atomic<bool>& connected, int& client_id, bool debug_mode);
         ~ManageData();
 
         void handleReceivedData(const char* data, size_t length);
+
+        void handleHello();
+        void handleID(const uint8_t* data, size_t length);
+        void handlePlayerCount(const uint8_t* data, size_t length);
+        void handlePlayerNames(const uint8_t* data, size_t length);
+        void handleShips(const uint8_t* data, size_t length);
+
         // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);
         void setShipPositionCallback(std::function<void(float, float)> callback);

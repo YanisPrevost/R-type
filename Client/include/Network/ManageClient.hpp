@@ -13,9 +13,12 @@
 #include <thread>
 #include <atomic>
 #include <memory>
+#include <vector>
+#include <cstdint>
 #include "NetworkSocket.hpp"
 
 #include "ManageData.hpp"
+#include "BinaryProtocol.hpp"
 
 #define BUFFER_SIZE 1024
 
@@ -30,7 +33,6 @@ class ManageClient {
         std::atomic<bool> _connected;
         std::thread _network_thread;
         int _client_id;
-        std::string _network_buffer;
         bool _is_debug_mode;
         std::unique_ptr<ManageData> _data_manager;
 
@@ -41,7 +43,7 @@ class ManageClient {
         ManageClient(bool debug_mode = false);
         ~ManageClient();
         void connectToServer(const std::string& ip, int port);
-        void sendMessage(const std::string& message);
+        void sendBinaryMessage(const std::vector<uint8_t>& data);
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }

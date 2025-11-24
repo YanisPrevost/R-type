@@ -41,16 +41,12 @@ ssize_t UdpSocket::receiveFrom(char* buffer, size_t buffer_size, struct sockaddr
         std::cerr << "[SERVER] Erreur lors de la réception: " << NetworkSocket::getLastErrorMessage() << std::endl;
         return -1;
     }
-    if (bytes_received > 0 && _is_debug_mode) {
-        buffer[bytes_received] = '\0';
-        std::cout << "[SERVER] Reçu " << bytes_received << " octets" << std::endl;
-    }
     return bytes_received;
 }
 
-void UdpSocket::sendTo(const std::string& message, const struct sockaddr_in& client_addr, socklen_t addr_len)
+void UdpSocket::sendTo(const char* data, size_t length, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
-    ssize_t bytes_sent = sendto(_socket, message.c_str(), message.length(), 0, (struct sockaddr*)&client_addr, addr_len);
+    ssize_t bytes_sent = sendto(_socket, data, length, 0, (struct sockaddr*)&client_addr, addr_len);
     if (bytes_sent < 0) {
         std::cerr << "[SERVER] Erreur lors de l'envoi: " << NetworkSocket::getLastErrorMessage() << std::endl;
     }

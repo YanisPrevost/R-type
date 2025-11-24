@@ -19,11 +19,13 @@ MessageHandler::~MessageHandler()
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
-    std::string response = "HELLO\r\n";
-    _socket.sendTo(response, client_addr, addr_len);
+    // Send HELLO
+    auto hello_data = BINARY::BinaryProtocol::serializeHello();
+    _socket.sendTo(reinterpret_cast<const char*>(hello_data.data()), hello_data.size(), client_addr, addr_len);
 
-    response = "ID:" + std::to_string(client_id) + "\r\n";
-    _socket.sendTo(response, client_addr, addr_len);
+    // Send ID
+    auto id_data = BINARY::BinaryProtocol::serializeID(client_id);
+    _socket.sendTo(reinterpret_cast<const char*>(id_data.data()), id_data.size(), client_addr, addr_len);
 
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
@@ -31,12 +33,9 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     broadcastPlayerNames();
 }
 
-void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
+void MessageHandler::handleDisconnect(int client_id)
 {
     std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
-
-    std::string response = "BYE\r\n";
-    _socket.sendTo(response, client_addr, addr_len);
 
     _client_manager.disconnectClient(client_id);
     broadcastPlayerCount();
@@ -44,41 +43,48 @@ void MessageHandler::handleDisconnect(int client_id, const struct sockaddr_in& c
     broadcastPlayerNames();
 }
 
-void MessageHandler::handleSetName(const std::string& message, int client_id)
+void MessageHandler::processMessage(const uint8_t* data, size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
-    std::string player_name = message.substr(9);
-    player_name.erase(std::remove(player_name.begin(), player_name.end(), '\n'), player_name.end());
-    player_name.erase(std::remove(player_name.begin(), player_name.end(), '\r'), player_name.end());
+    if (length < 1) { return;  }
+    try {
+        BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
 
-    ClientInfo* client = _client_manager.getClient(client_id);
-    if (client) {
-        client->name = player_name;
-        if (_is_debug_mode) {
-            std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
+        switch (msg_type) {
+            case BINARY::MessageType::HELLO:
+                handleConnect(client_id, client_addr, addr_len);
+                break;
+            case BINARY::MessageType::DISCONNECT:
+                handleDisconnect(client_id);
+                break;
+            case BINARY::MessageType::SET_NAME: {
+                std::string player_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
+                ClientInfo* client = _client_manager.getClient(client_id);
+                if (client) {
+                    client->name = player_name;
+                    if (_is_debug_mode) {
+                        std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
+                    }
+                    broadcastPlayerNames();
+                }
+                break;
+            }
+            default:
+                if (_is_debug_mode) {
+                    std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
+                }
+                break;
         }
-        broadcastPlayerNames();
+    } catch (const std::exception& e) {
+        if (_is_debug_mode) {
+            std::cerr << "[SERVER] Error processing message: " << e.what() << std::endl;
+        }
     }
 }
 
-void MessageHandler::processMessage(const std::string& message, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
-{
-    if (_is_debug_mode) {
-        std::cout << "[SERVER] Message de client " << client_id << ": " << message;
-    }
-    if (message.find("CONNECT") == 0) {
-        handleConnect(client_id, client_addr, addr_len);
-    } else if (message.find("DISCONNECT") == 0) {
-        handleDisconnect(client_id, client_addr, addr_len);
-    } else if (message.find("SET_NAME:") == 0) {
-        handleSetName(message, client_id);
-    }
-    // autres messages
-}
-
-void MessageHandler::sendToClient(const std::string& message, int client_id)
+void MessageHandler::sendToClient(const std::vector<uint8_t>& data, int client_id)
 {
     ClientInfo* client = _client_manager.getClient(client_id);
     if (client && client->connected) {
-        _socket.sendTo(message, client->address, client->addr_len);
+        _socket.sendTo(reinterpret_cast<const char*>(data.data()), data.size(), client->address, client->addr_len);
     }
 }
