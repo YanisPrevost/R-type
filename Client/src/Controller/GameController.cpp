@@ -22,6 +22,7 @@ GameController::GameController(ManageClient& client) : _client(client), _current
 
 GameController::~GameController()
 {
+    _client.stop();
     _window.close();
 }
 
@@ -57,6 +58,10 @@ void GameController::handleEvents()
     sf::Event event;
     while (_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
+            if (_client.isConnected()) {
+                auto disconnect_msg = BINARY::BinaryProtocol::serializeDisconnect();
+                _client.sendBinaryMessage(disconnect_msg);
+            }
             _window.close();
         }
         if (event.type == sf::Event::Resized) {
