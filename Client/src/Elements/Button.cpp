@@ -12,7 +12,9 @@ Button::Button(const std::string& textureFile,
     const std::string& hoverTextureFile,
     const std::string& buttonName,
     const sf::Vector2f& position,
-    const sf::Vector2f& size)
+    const sf::Vector2f& size,
+    const std::string& clickSoundFile,
+    const std::string& hoverSoundFile)
     : _position(position), _size(size), _name(buttonName)
 {
     if (!_texture.loadFromFile(textureFile)) {
@@ -29,6 +31,18 @@ Button::Button(const std::string& textureFile,
     if (_size.x > 0 && _size.y > 0) {
         _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
     }
+    if (!clickSoundFile.empty()) {
+        if (!_click_buffer.loadFromFile(clickSoundFile)) {
+            std::cerr << "Erreur: impossible de charger click sound " << clickSoundFile << std::endl;
+        }
+        _click_sound.setBuffer(_click_buffer);
+    }
+    if (!hoverSoundFile.empty()) {
+        if (!_hover_buffer.loadFromFile(hoverSoundFile)) {
+            std::cerr << "Erreur: impossible de charger hover sound " << hoverSoundFile << std::endl;
+        }
+        _hover_sound.setBuffer(_hover_buffer);
+    }
 }
 
 void Button::render(sf::RenderWindow& window)
@@ -38,6 +52,7 @@ void Button::render(sf::RenderWindow& window)
 
 bool Button::isClicked(int x, int y)
 {
+    _click_sound.play();
     return _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
 }
 
@@ -48,11 +63,19 @@ bool Button::isHovered(int x, int y)
 
 void Button::applyHover(bool hover)
 {
-    if (hover && _hover_texture.getSize().x > 0)
+    if (hover) {
+        if (!_is_hovered && _hover_texture.getSize().x > 0) {
+            _hover_sound.play();
+        }
+        _is_hovered = true;
         _sprite.setTexture(_hover_texture);
-    else
+    } 
+    else {
+        _is_hovered = false;
         _sprite.setTexture(_texture);
+    }
 }
+
 
 void Button::setPosition(const sf::Vector2f& position)
 {

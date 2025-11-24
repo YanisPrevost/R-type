@@ -75,6 +75,7 @@ void HomeMenu::render(sf::RenderWindow& window)
 
 int HomeMenu::handleClick(int x, int y)
 {
+    
     if (_play_button.isClicked(x, y)) return 1;
     if (_settings_button.isClicked(x, y)) return 2;
     if (_quit_button.isClicked(x, y)) return 3;

@@ -8,6 +8,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <string>
 
 class Button {
@@ -18,13 +19,20 @@ private:
     sf::Vector2f _position;
     sf::Vector2f _size;
     std::string _name;
+    sf::Sound _click_sound;
+    sf::Sound _hover_sound;
+    sf::SoundBuffer _click_buffer;
+    sf::SoundBuffer _hover_buffer;
+    bool _is_hovered{false};
 
 public:
     Button(const std::string& textureFile = "assets/button/play.png",
            const std::string& hoverTextureFile = "",
            const std::string& buttonName = "Button",
            const sf::Vector2f& position = sf::Vector2f(0,0),
-           const sf::Vector2f& size = sf::Vector2f(0,0));
+           const sf::Vector2f& size = sf::Vector2f(0,0),
+           const std::string& clickSoundFile = "assets/sound/button_click.ogg",
+           const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
 
     ~Button() = default;
 
