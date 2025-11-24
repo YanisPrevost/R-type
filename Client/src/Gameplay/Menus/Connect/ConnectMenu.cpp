@@ -9,7 +9,7 @@
 #include <iostream>
 
 ConnectMenu::ConnectMenu(unsigned int width, unsigned int height) : BaseMenu(width, height),
-      _pseudo_input(""), _ip_input("127.0.0.1"), _port_input("4242"),
+      _pseudo_input(""), _ip_input("10.79.216.25"), _port_input("4242"),
       _pseudo_input_active(false), _ip_input_active(false), _port_input_active(false)
 {
     loadResources();
