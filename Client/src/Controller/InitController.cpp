@@ -14,7 +14,7 @@ void GameController::initMusic()
 {
 #ifdef AUDIO_ENABLED
     if (!_menu_music.openFromFile("assets/sound/lobby.ogg")) {
-        std::cerr << "Erreur: Impossible de charger lobby.ogg" << std::endl;
+        std::cerr << "Erreur: Impossible de charger les fichiers audio" << std::endl;
     } else {
         _menu_music.setLoop(true);
         _menu_music.setVolume(10.f);

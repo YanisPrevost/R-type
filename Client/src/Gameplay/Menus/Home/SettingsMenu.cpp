@@ -18,8 +18,6 @@ SettingsMenu::SettingsMenu(unsigned int width, unsigned int height, sf::Music* m
     _4by3_button("assets/button/4_3.png", "assets/button/4_3_hover.png", "4:3"),
     _setting_button("assets/button/settings.png", "assets/button/settings_hover.png", "Settings")
 {
-    // _16by9_button.setVisible(false);
-    // _4by3_button.setVisible(false);
     loadResources();
     updatePositions(width, height);
 }
@@ -85,8 +83,6 @@ void SettingsMenu::updatePositions(unsigned int width, unsigned int height)
     _setting_button.setSize(sf::Vector2f(width * 0.25f, height * 0.083f));
     _setting_button.setPosition(sf::Vector2f(width * 0.37f, height * 0.2f));
 }
-
-
 
 void SettingsMenu::render(sf::RenderWindow& window)
 {

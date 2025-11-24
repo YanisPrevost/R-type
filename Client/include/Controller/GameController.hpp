@@ -37,6 +37,10 @@ class GameController {
         GameState _current_state;
 #ifdef AUDIO_ENABLED
         sf::Music _menu_music;
+        sf::SoundBuffer _menu_select_buffer;
+        sf::SoundBuffer _menu_hover_buffer;
+        sf::Sound _menu_select_sound;
+        sf::Sound _menu_hover_sound;
 #endif
         unsigned int _window_width;
         unsigned int _window_height;

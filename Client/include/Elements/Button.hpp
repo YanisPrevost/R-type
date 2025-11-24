@@ -12,40 +12,40 @@
 #include <string>
 
 class Button {
-private:
-    sf::Texture _texture;          // texture normale
-    sf::Texture _hover_texture;    // texture hover
-    sf::Sprite _sprite;
-    sf::Vector2f _position;
-    sf::Vector2f _size;
-    std::string _name;
-    sf::Sound _click_sound;
-    sf::Sound _hover_sound;
-    sf::SoundBuffer _click_buffer;
-    sf::SoundBuffer _hover_buffer;
-    bool _is_hovered{false};
-    bool _is_visible{true};
+    private:
+        sf::Texture _texture;          // texture normale
+        sf::Texture _hover_texture;    // texture hover
+        sf::Sprite _sprite;
+        sf::Vector2f _position;
+        sf::Vector2f _size;
+        std::string _name;
+        sf::Sound _click_sound;
+        sf::Sound _hover_sound;
+        sf::SoundBuffer _click_buffer;
+        sf::SoundBuffer _hover_buffer;
+        bool _is_hovered{false};
+        bool _is_visible{true};
 
-public:
-    Button(const std::string& textureFile = "assets/button/play.png",
-           const std::string& hoverTextureFile = "",
-           const std::string& buttonName = "Button",
-           const sf::Vector2f& position = sf::Vector2f(0,0),
-           const sf::Vector2f& size = sf::Vector2f(0,0),
-           const std::string& clickSoundFile = "assets/sound/button_click.ogg",
-           const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
+    public:
+        Button(const std::string& textureFile = "assets/button/play.png",
+            const std::string& hoverTextureFile = "",
+            const std::string& buttonName = "Button",
+            const sf::Vector2f& position = sf::Vector2f(0,0),
+            const sf::Vector2f& size = sf::Vector2f(0,0),
+            const std::string& clickSoundFile = "assets/sound/button_click.ogg",
+            const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
 
-    ~Button() = default;
+        ~Button() = default;
 
-    void render(sf::RenderWindow& window);
-    bool isClicked(int x, int y);
-    bool isHovered(int x, int y);
+        void render(sf::RenderWindow& window);
+        bool isClicked(int x, int y);
+        bool isHovered(int x, int y);
 
-    void applyHover(bool hover);
+        void applyHover(bool hover);
 
-    void setPosition(const sf::Vector2f& position);
-    void setSize(const sf::Vector2f& size);
-    void setVisible(bool visible) { _is_visible = visible; }
+        void setPosition(const sf::Vector2f& position);
+        void setSize(const sf::Vector2f& size);
+        void setVisible(bool visible) { _is_visible = visible; }
 
-    std::string getName() const { return _name; }
+        std::string getName() const { return _name; }
 };
