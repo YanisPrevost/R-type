@@ -47,9 +47,6 @@ void GameController::loadSharedResources()
     }
     if (!_shop_texture.loadFromFile("assets/button/arriere.png")) {
         std::cerr << "[ERROR] Impossible de charger assets/button/arriere.png" << std::endl;
-    } else {
-        std::cout << "[DEBUG] Shop texture chargée: " << _shop_texture.getSize().x 
-                  << "x" << _shop_texture.getSize().y << std::endl;
     }
 }
 
@@ -146,7 +143,7 @@ void GameController::render()
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names);
-            _ecs_manager.render(_window);  // Rendre les entités ECS (vaisseaux + shop)
+            _ecs_manager.render(_window);
             break;
     }
     _window.display();
