@@ -7,14 +7,12 @@
 
 #include "../../include/Network/MessageHandler.hpp"
 
-void MessageHandler::broadcastToAll(const std::string& message)
+void MessageHandler::broadcastToAll(const std::vector<uint8_t>& data)
 {
-    if (_is_debug_mode)
-        std::cout << "[SERVER] Send message to all clients: " << message;
     for (const auto& pair : _client_manager.getAllClients()) {
         const ClientInfo& client = pair.second;
         if (client.connected) {
-            _socket.sendTo(message, client.address, client.addr_len);
+            _socket.sendTo(reinterpret_cast<const char*>(data.data()), data.size(), client.address, client.addr_len);
         }
     }
 }
@@ -22,46 +20,43 @@ void MessageHandler::broadcastToAll(const std::string& message)
 void MessageHandler::broadcastPlayerCount()
 {
     size_t player_count = _client_manager.getClientCount();
-    std::string message = "PLAYER_COUNT:" + std::to_string(player_count) + "\r\n";
-
-    broadcastToAll(message);
+    auto data = BINARY::BinaryProtocol::serializePlayerCount(static_cast<int32_t>(player_count));
+    broadcastToAll(data);
 }
 
 void MessageHandler::broadcastShipPositions()
 {
-    std::string message = "SHIPS:";
-    bool first = true;
+    std::vector<BINARY::ShipPosition> ships;
 
     for (const auto& pair : _client_manager.getAllClients()) {
         const ClientInfo& client = pair.second;
         if (client.connected) {
-            if (!first) {
-                message += ";";
-            }
-            message += std::to_string(client.client_id) + ","
-                + std::to_string(client.ship_position.x) + ","
-                + std::to_string(client.ship_position.y);
-            first = false;
+            BINARY::ShipPosition ship;
+            ship.client_id = client.client_id;
+            ship.x = client.ship_position.x;
+            ship.y = client.ship_position.y;
+            ships.push_back(ship);
         }
     }
-    message += "\r\n";
-    broadcastToAll(message);
+
+    auto data = BINARY::BinaryProtocol::serializeShips(ships);
+    broadcastToAll(data);
 }
 
 void MessageHandler::broadcastPlayerNames()
 {
-    std::string message = "PLAYER_NAMES:";
-    bool first = true;
+    std::vector<BINARY::PlayerName> players;
 
     for (const auto& pair : _client_manager.getAllClients()) {
         const ClientInfo& client = pair.second;
         if (client.connected) {
-            if (!first)
-                message += ";";
-            message += std::to_string(client.client_id) + "," + client.name;
-            first = false;
+            BINARY::PlayerName player;
+            player.client_id = client.client_id;
+            player.name = client.name;
+            players.push_back(player);
         }
     }
-    message += "\r\n";
-    broadcastToAll(message);
+
+    auto data = BINARY::BinaryProtocol::serializePlayerNames(players);
+    broadcastToAll(data);
 }

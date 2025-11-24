@@ -26,7 +26,7 @@ class UdpSocket {
         ~UdpSocket();
         void bind();
         ssize_t receiveFrom(char* buffer, size_t buffer_size, struct sockaddr_in& client_addr, socklen_t& addr_len);
-        void sendTo(const std::string& message, const struct sockaddr_in& client_addr, socklen_t addr_len);
+        void sendTo(const char* data, size_t length, const struct sockaddr_in& client_addr, socklen_t addr_len);
 
         int getSocket() const { return _socket; }
         int getPort() const { return _port; }

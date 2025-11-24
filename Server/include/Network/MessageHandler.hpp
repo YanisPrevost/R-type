@@ -11,7 +11,10 @@
 #include <functional>
 #include "ClientManager.hpp"
 #include "UdpSocket.hpp"
+#include "BinaryProtocol.hpp"
 #include <iostream>
+#include <vector>
+#include <cstdint>
 
 class MessageHandler {
     private:
@@ -19,17 +22,16 @@ class MessageHandler {
         UdpSocket& _socket;
         bool _is_debug_mode;
         void handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
-        void handleDisconnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
-        void handleSetName(const std::string& message, int client_id);
+        void handleDisconnect(int client_id);
 
     public:
         MessageHandler(ClientManager& client_manager, UdpSocket& socket, bool debug_mode = false);
         ~MessageHandler();
-        void processMessage(const std::string& message, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
-        void sendToClient(const std::string& message, int client_id);
+        void processMessage(const uint8_t* data, size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
+        void sendToClient(const std::vector<uint8_t>& data, int client_id);
 
         // Broadcasting methods
-        void broadcastToAll(const std::string& message);
+        void broadcastToAll(const std::vector<uint8_t>& data);
         void broadcastPlayerCount();
         void broadcastShipPositions();
         void broadcastPlayerNames();

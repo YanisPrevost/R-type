@@ -1,0 +1,242 @@
+/*
+** EPITECH PROJECT, 2025
+** R-type
+** File description:
+** BinaryProtocol.cpp - Binary protocol implementation
+*/
+
+#include "../../include/Network/BinaryProtocol.hpp"
+#include <stdexcept>
+
+namespace BINARY {
+
+std::vector<uint8_t> BinaryProtocol::serializeHello()
+{
+    std::vector<uint8_t> buffer;
+
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::HELLO));
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeID(int32_t client_id)
+{
+    std::vector<uint8_t> buffer;
+
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ID));
+    writeInt32(buffer, client_id);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePlayerCount(int32_t count)
+{
+    std::vector<uint8_t> buffer;
+
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_COUNT));
+    writeInt32(buffer, count);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeShips(const std::vector<ShipPosition>& ships)
+{
+    std::vector<uint8_t> buffer;
+
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::SHIPS));
+    writeInt32(buffer, static_cast<int32_t>(ships.size()));
+    for (const auto& ship : ships) {
+        writeInt32(buffer, ship.client_id);
+        writeFloat(buffer, ship.x);
+        writeFloat(buffer, ship.y);
+    }
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePlayerNames(const std::vector<PlayerName>& players)
+{
+    std::vector<uint8_t> buffer;
+
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_NAMES));
+    writeInt32(buffer, static_cast<int32_t>(players.size()));
+    for (const auto& player : players) {
+        writeInt32(buffer, player.client_id);
+        writeString(buffer, player.name);
+    }
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeDisconnect()
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::DISCONNECT));
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeSetName(const std::string& name)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::SET_NAME));
+    writeString(buffer, name);
+    return buffer;
+}
+
+MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
+{
+    if (length < 1) {
+        throw std::runtime_error("Invalid message: too short");
+    }
+    return static_cast<MessageType>(data[0]);
+}
+
+int32_t BinaryProtocol::deserializeID(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes int32
+        throw std::runtime_error("Invalid ID message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readInt32(data, offset);
+}
+
+int32_t BinaryProtocol::deserializePlayerCount(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes int32
+        throw std::runtime_error("Invalid PLAYER_COUNT message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readInt32(data, offset);
+}
+
+std::vector<ShipPosition> BinaryProtocol::deserializeShips(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes count
+        throw std::runtime_error("Invalid SHIPS message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    int32_t ship_count = readInt32(data, offset);
+
+    std::vector<ShipPosition> ships;
+    ships.reserve(ship_count);
+
+    for (int32_t i = 0; i < ship_count; ++i) {
+        if (offset + 12 > length) {  // 4 + 4 + 4 bytes per ship
+            throw std::runtime_error("Invalid SHIPS message: incomplete ship data");
+        }
+        ShipPosition ship;
+        ship.client_id = readInt32(data, offset);
+        ship.x = readFloat(data, offset);
+        ship.y = readFloat(data, offset);
+        ships.push_back(ship);
+    }
+    return ships;
+}
+
+std::vector<PlayerName> BinaryProtocol::deserializePlayerNames(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes count
+        throw std::runtime_error("Invalid PLAYER_NAMES message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    int32_t player_count = readInt32(data, offset);
+    std::vector<PlayerName> players;
+    players.reserve(player_count);
+    for (int32_t i = 0; i < player_count; ++i) {
+        if (offset + 5 > length) {  // At least 4 bytes ID + 1 byte name_len
+            throw std::runtime_error("Invalid PLAYER_NAMES message: incomplete player data");
+        }
+        PlayerName player;
+        player.client_id = readInt32(data, offset);
+        player.name = readString(data, offset, length - offset);
+        players.push_back(player);
+    }
+    return players;
+}
+
+std::string BinaryProtocol::deserializeSetName(const uint8_t* data, size_t length)
+{
+    if (length < 2) {  // 1 byte type + at least 1 byte name_len
+        throw std::runtime_error("Invalid SET_NAME message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readString(data, offset, length - offset);
+}
+
+void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
+{
+    buffer.push_back(value);
+}
+
+void BinaryProtocol::writeInt32(std::vector<uint8_t>& buffer, int32_t value)
+{
+    buffer.push_back((value >> 24) & 0xFF);
+    buffer.push_back((value >> 16) & 0xFF);
+    buffer.push_back((value >> 8) & 0xFF);
+    buffer.push_back(value & 0xFF);
+}
+
+void BinaryProtocol::writeFloat(std::vector<uint8_t>& buffer, float value)
+{
+    // Convert float to bytes (IEEE 754)
+    uint32_t raw;
+
+    std::memcpy(&raw, &value, sizeof(float));
+    buffer.push_back((raw >> 24) & 0xFF);
+    buffer.push_back((raw >> 16) & 0xFF);
+    buffer.push_back((raw >> 8) & 0xFF);
+    buffer.push_back(raw & 0xFF);
+}
+
+void BinaryProtocol::writeString(std::vector<uint8_t>& buffer, const std::string& str)
+{
+    uint8_t length = static_cast<uint8_t>(std::min(str.length(), size_t(255)));
+
+    writeUint8(buffer, length);
+    for (uint8_t i = 0; i < length; ++i) {
+        buffer.push_back(static_cast<uint8_t>(str[i]));
+    }
+}
+
+uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
+{
+    return data[offset++];
+}
+
+int32_t BinaryProtocol::readInt32(const uint8_t* data, size_t& offset)
+{
+    // Read big-endian int32
+    int32_t value = (static_cast<int32_t>(data[offset]) << 24) |
+        (static_cast<int32_t>(data[offset + 1]) << 16) |
+        (static_cast<int32_t>(data[offset + 2]) << 8) |
+        static_cast<int32_t>(data[offset + 3]);
+    offset += 4;
+    return value;
+}
+
+float BinaryProtocol::readFloat(const uint8_t* data, size_t& offset)
+{
+    // Read big-endian float (IEEE 754)
+    uint32_t raw = (static_cast<uint32_t>(data[offset]) << 24) |
+        (static_cast<uint32_t>(data[offset + 1]) << 16) |
+        (static_cast<uint32_t>(data[offset + 2]) << 8) |
+        static_cast<uint32_t>(data[offset + 3]);
+    offset += 4;
+    float value;
+    std::memcpy(&value, &raw, sizeof(float));
+    return value;
+}
+
+std::string BinaryProtocol::readString(const uint8_t* data, size_t& offset, size_t max_length)
+{
+    if (max_length < 1) {
+        throw std::runtime_error("Invalid string: no length byte");
+    }
+    uint8_t length = readUint8(data, offset);
+    if (offset + length > offset + max_length - 1) {
+        throw std::runtime_error("Invalid string: length exceeds buffer");
+    }
+    std::string str;
+    str.reserve(length);
+    for (uint8_t i = 0; i < length; ++i) {
+        str.push_back(static_cast<char>(data[offset++]));
+    }
+    return str;
+}
+
+} // namespace BINARY

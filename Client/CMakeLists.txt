@@ -10,8 +10,10 @@ set(CLIENT_SOURCES
     src/Controller/GameController.cpp
     src/Controller/InitController.cpp
     src/Controller/MenusEvents.cpp
+    src/Controller/GameEvents.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
+    src/Network/BinaryProtocol.cpp
     src/Network/CallBacks.cpp
     src/Gameplay/Menus/BaseMenu.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp

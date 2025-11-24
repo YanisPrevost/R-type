@@ -6,6 +6,7 @@
 */
 
 #include "../../include/Controller/GameController.hpp"
+#include "../../include/Network/BinaryProtocol.hpp"
 
 void GameController::handleMainMenuEvents(const sf::Event& event)
 {
@@ -59,7 +60,8 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                 sf::sleep(sf::milliseconds(500));
                 if (_client.isConnected()) {
                     if (!pseudo.empty()) {
-                        _client.sendMessage("SET_NAME:" + pseudo + "\r\n");
+                        auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
+                        _client.sendBinaryMessage(set_name_data);
                     }
                     _current_state = LOBBY;
                     std::cout << "Connexion réussie !" << std::endl;
