@@ -7,6 +7,7 @@
 
 #include "../include/Controller/GameController.hpp"
 #include "../include/ECS/Components.hpp"
+#include "../include/Network/BinaryProtocol.hpp"
 #include <iostream>
 #include <set>
 
@@ -21,6 +22,7 @@ GameController::GameController(ManageClient& client) : _client(client), _current
 
 GameController::~GameController()
 {
+    _client.stop();
     _window.close();
 }
 
@@ -56,6 +58,10 @@ void GameController::handleEvents()
     sf::Event event;
     while (_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
+            if (_client.isConnected()) {
+                auto disconnect_msg = BINARY::BinaryProtocol::serializeDisconnect();
+                _client.sendBinaryMessage(disconnect_msg);
+            }
             _window.close();
         }
         if (event.type == sf::Event::Resized) {
@@ -89,8 +95,30 @@ void GameController::update()
     if (_current_state == LOBBY) {
         _lobby_menu->setPlayerCount(_player_count);
 
+        handlePlayerInput();
+
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt);
+    }
+}
+
+void GameController::handlePlayerInput()
+{
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::S);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Q);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::D);
+        _client.sendBinaryMessage(input_msg);
     }
 }
 

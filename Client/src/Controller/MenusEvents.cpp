@@ -113,17 +113,5 @@ void GameController::handleLobbyEvents(const sf::Event& event)
             _client.stop();
             _current_state = MAIN_MENU;
         }
-        if (event.key.code == sf::Keyboard::Z) {
-
-        }
-        if (event.key.code == sf::Keyboard::S) {
-
-        }
-        if (event.key.code == sf::Keyboard::Q) {
-
-        }
-        if (event.key.code == sf::Keyboard::D) {
-
-        }
     }
 }

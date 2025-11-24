@@ -78,6 +78,14 @@ std::vector<uint8_t> BinaryProtocol::serializeSetName(const std::string& name)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeInput(InputKey key)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::INPUT));
+    writeUint8(buffer, static_cast<uint8_t>(key));
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -154,6 +162,15 @@ std::string BinaryProtocol::deserializeSetName(const uint8_t* data, size_t lengt
     }
     size_t offset = 1;  // Skip message type
     return readString(data, offset, length - offset);
+}
+
+InputKey BinaryProtocol::deserializeInput(const uint8_t* data, size_t length)
+{
+    if (length < 2) {  // 1 byte type + 1 byte key
+        throw std::runtime_error("Invalid INPUT message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return static_cast<InputKey>(readUint8(data, offset));
 }
 
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)

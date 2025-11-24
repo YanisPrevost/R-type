@@ -12,7 +12,7 @@ namespace EntityFactory {
 
     static int getColorOffsetFromId(int client_id)
     {
-        const int color_offsets[] = {0, 18, 36, 54, 72};
+        const int color_offsets[] = {0, 18, 35, 52, 70};
         const int num_colors = 5;
 
         if (client_id < 1 || client_id > 7) {
