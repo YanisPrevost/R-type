@@ -52,7 +52,9 @@ void Button::render(sf::RenderWindow& window)
 
 bool Button::isClicked(int x, int y)
 {
-    _click_sound.play();
+    if (isHovered(x, y)) {
+        _click_sound.play();
+    }
     return _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
 }
 

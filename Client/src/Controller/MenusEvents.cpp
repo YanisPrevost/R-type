@@ -38,9 +38,23 @@ void GameController::handleSettingsMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
         sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        if (_settings_menu->handleClick(mouse_pos.x, mouse_pos.y)) {
+        int action = _settings_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        if (action == 1) {
             _current_state = MAIN_MENU;
+        } else if (action == 2) {
+#ifdef AUDIO_ENABLED
+            _menu_music.setVolume(std::min(_menu_music.getVolume() + 2.f, 100.f));
+#endif
+        } else if (action == 3) {
+#ifdef AUDIO_ENABLED
+            _menu_music.setVolume(std::max(_menu_music.getVolume() - 2.f, 0.f));
+#endif
         }
+    }
+
+    if (event.type == sf::Event::MouseMoved) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        _settings_menu->handleHover(mouse_pos.x, mouse_pos.y);
     }
 }
 

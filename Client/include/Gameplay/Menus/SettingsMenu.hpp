@@ -16,8 +16,11 @@ class SettingsMenu : public BaseMenu {
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
         sf::Text _title_text;
-        sf::RectangleShape _back_button;
-        sf::Text _back_button_text;
+        sf::Text _volume_text;
+
+        Button _back_button;
+        Button _volume_up_button;
+        Button _volume_down_button;
 
     public:
         SettingsMenu(unsigned int width, unsigned int height);
@@ -25,5 +28,6 @@ class SettingsMenu : public BaseMenu {
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height) override;
         void render(sf::RenderWindow& window) override;
-        bool handleClick(int x, int y);
+        int handleClick(int x, int y);
+        int handleHover(int x, int y);
 };
