@@ -42,6 +42,13 @@ class ManageData {
         ~ManageData();
 
         void handleReceivedData(const char* data, size_t length);
+
+        void handleHello();
+        void handleID(const uint8_t* data, size_t length);
+        void handlePlayerCount(const uint8_t* data, size_t length);
+        void handlePlayerNames(const uint8_t* data, size_t length);
+        void handleShips(const uint8_t* data, size_t length);
+
         // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);
         void setShipPositionCallback(std::function<void(float, float)> callback);
