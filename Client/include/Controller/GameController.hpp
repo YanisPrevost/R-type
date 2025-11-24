@@ -69,6 +69,9 @@ class GameController {
         // Game event handler (Level gameplay)
         void handleGameEvents(const sf::Event& event);
 
+        // Player input handling
+        void handlePlayerInput();
+
         void update();
         void render();
 

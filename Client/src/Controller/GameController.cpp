@@ -7,6 +7,7 @@
 
 #include "../include/Controller/GameController.hpp"
 #include "../include/ECS/Components.hpp"
+#include "../include/Network/BinaryProtocol.hpp"
 #include <iostream>
 #include <set>
 
@@ -89,8 +90,32 @@ void GameController::update()
     if (_current_state == LOBBY) {
         _lobby_menu->setPlayerCount(_player_count);
 
+        // Gérer les inputs du joueur
+        handlePlayerInput();
+
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt);
+    }
+}
+
+void GameController::handlePlayerInput()
+{
+    // Vérifier quelle touche est pressée et envoyer l'input au serveur
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::S);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Q);
+        _client.sendBinaryMessage(input_msg);
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::D);
+        _client.sendBinaryMessage(input_msg);
     }
 }
 

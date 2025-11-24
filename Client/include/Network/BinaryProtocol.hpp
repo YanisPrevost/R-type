@@ -29,6 +29,7 @@ namespace BINARY {
  * - PLAYER_NAMES (0x05): [4 bytes: player_count] + for each: [4 bytes: id][1 byte: name_len][name_len bytes: name]
  * - DISCONNECT (0x06): No payload
  * - SET_NAME (0x07): [1 byte: name_len][name_len bytes: name]
+ * - INPUT (0x08): [1 byte: key] (Z=0x01, Q=0x02, S=0x03, D=0x04)
  */
 
 enum class MessageType : uint8_t {
@@ -38,7 +39,15 @@ enum class MessageType : uint8_t {
     SHIPS = 0x04,
     PLAYER_NAMES = 0x05,
     DISCONNECT = 0x06,
-    SET_NAME = 0x07
+    SET_NAME = 0x07,
+    INPUT = 0x08
+};
+
+enum class InputKey : uint8_t {
+    Z = 0x01,  // Haut
+    Q = 0x02,  // Gauche
+    S = 0x03,  // Bas
+    D = 0x04   // Droite
 };
 
 struct ShipPosition {
@@ -62,6 +71,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializePlayerNames(const std::vector<PlayerName>& players);
         static std::vector<uint8_t> serializeDisconnect();
         static std::vector<uint8_t> serializeSetName(const std::string& name);
+        static std::vector<uint8_t> serializeInput(InputKey key);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -70,6 +80,7 @@ class BinaryProtocol {
         static std::vector<ShipPosition> deserializeShips(const uint8_t* data, size_t length);
         static std::vector<PlayerName> deserializePlayerNames(const uint8_t* data, size_t length);
         static std::string deserializeSetName(const uint8_t* data, size_t length);
+        static InputKey deserializeInput(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data

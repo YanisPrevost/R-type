@@ -68,6 +68,45 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 }
                 break;
             }
+            case BINARY::MessageType::INPUT: {
+                BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
+                ClientInfo* client = _client_manager.getClient(client_id);
+                if (client) {
+                    const float move_speed = 5.0f;  // Pixels par input
+                    switch (key) {
+                        case BINARY::InputKey::Z:
+                            client->ship_position.y -= move_speed;
+                            if (_is_debug_mode) {
+                                std::cout << "[SERVER] INPUT: player" << client_id << ",Z -> (" 
+                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
+                            }
+                            break;
+                        case BINARY::InputKey::S:
+                            client->ship_position.y += move_speed;
+                            if (_is_debug_mode) {
+                                std::cout << "[SERVER] INPUT: player" << client_id << ",S -> (" 
+                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
+                            }
+                            break;
+                        case BINARY::InputKey::Q:
+                            client->ship_position.x -= move_speed;
+                            if (_is_debug_mode) {
+                                std::cout << "[SERVER] INPUT: player" << client_id << ",Q -> (" 
+                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
+                            }
+                            break;
+                        case BINARY::InputKey::D:
+                            client->ship_position.x += move_speed;
+                            if (_is_debug_mode) {
+                                std::cout << "[SERVER] INPUT: player" << client_id << ",D -> (" 
+                                          << client->ship_position.x << "," << client->ship_position.y << ")" << std::endl;
+                            }
+                            break;
+                    }
+                    broadcastShipPositions();
+                }
+                break;
+            }
             default:
                 if (_is_debug_mode) {
                     std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
