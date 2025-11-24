@@ -90,7 +90,6 @@ void GameController::update()
     if (_current_state == LOBBY) {
         _lobby_menu->setPlayerCount(_player_count);
 
-        // Gérer les inputs du joueur
         handlePlayerInput();
 
         float dt = 1.0f / 60.0f; // 60 FPS
@@ -100,7 +99,6 @@ void GameController::update()
 
 void GameController::handlePlayerInput()
 {
-    // Vérifier quelle touche est pressée et envoyer l'input au serveur
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
         _client.sendBinaryMessage(input_msg);

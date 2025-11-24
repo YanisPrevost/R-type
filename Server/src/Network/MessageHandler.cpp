@@ -103,7 +103,6 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                             }
                             break;
                     }
-                    broadcastShipPositions();
                 }
                 break;
             }

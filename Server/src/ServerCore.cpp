@@ -58,14 +58,14 @@ void ServerCore::run()
 
 void ServerCore::broadcastLoop()
 {
-    const std::chrono::milliseconds interval(60); // (~16.67Hz)
+    const std::chrono::milliseconds interval(33); // (~30Hz)
 
     while (_running) {
         auto start = std::chrono::steady_clock::now();
-        // if (_client_manager->getClientCount() > 0) {
-        //     _message_handler->broadcastShipPositions();
-        //     // Autre broadcasts en boucle ici si nécessaire
-        // }
+        if (_client_manager->getClientCount() > 0) {
+            _message_handler->broadcastShipPositions();
+            // Autre broadcasts en boucle ici si nécessaire
+        }
         auto end = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
         if (elapsed < interval) {
