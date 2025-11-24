@@ -32,6 +32,8 @@ void HomeMenu::loadResources()
     _title_text.setFont(_font);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
+    _volume_down_button.setVisible(false);
+    _volume_up_button.setVisible(false);
 }
 
 void HomeMenu::updatePositions(unsigned int width, unsigned int height)
@@ -75,7 +77,6 @@ void HomeMenu::render(sf::RenderWindow& window)
 
 int HomeMenu::handleClick(int x, int y)
 {
-    
     if (_play_button.isClicked(x, y)) return 1;
     if (_settings_button.isClicked(x, y)) return 2;
     if (_quit_button.isClicked(x, y)) return 3;

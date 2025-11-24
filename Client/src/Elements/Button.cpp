@@ -47,12 +47,14 @@ Button::Button(const std::string& textureFile,
 
 void Button::render(sf::RenderWindow& window)
 {
-    window.draw(_sprite);
+    if (_is_visible) {
+        window.draw(_sprite);
+    }
 }
 
 bool Button::isClicked(int x, int y)
 {
-    if (isHovered(x, y)) {
+    if (_is_visible && isHovered(x, y)) {
         _click_sound.play();
     }
     return _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
@@ -60,7 +62,7 @@ bool Button::isClicked(int x, int y)
 
 bool Button::isHovered(int x, int y)
 {
-    return _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
+    return _is_visible && _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
 }
 
 void Button::applyHover(bool hover)

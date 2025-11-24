@@ -24,6 +24,7 @@ private:
     sf::SoundBuffer _click_buffer;
     sf::SoundBuffer _hover_buffer;
     bool _is_hovered{false};
+    bool _is_visible{true};
 
 public:
     Button(const std::string& textureFile = "assets/button/play.png",
@@ -44,6 +45,7 @@ public:
 
     void setPosition(const sf::Vector2f& position);
     void setSize(const sf::Vector2f& size);
+    void setVisible(bool visible) { _is_visible = visible; }
 
     std::string getName() const { return _name; }
 };
