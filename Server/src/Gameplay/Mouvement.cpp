@@ -15,7 +15,7 @@ void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_
 
     if (!client) return;
 
-    const float move_speed = 5.0f;
+    const float move_speed = 10.0f;
 
     switch (key) {
         case BINARY::InputKey::Z:
