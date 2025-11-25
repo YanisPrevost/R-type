@@ -22,6 +22,7 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
     src/Elements/Button.cpp
+    src/Elements/TextInputField.cpp
     src/ECS/Systems.cpp
     src/ECS/EntityFactory.cpp
     src/ECS/ECSManager.cpp

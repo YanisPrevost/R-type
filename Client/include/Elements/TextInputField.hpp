@@ -1,0 +1,45 @@
+#pragma once
+
+#include <SFML/Graphics.hpp>
+#include <string>
+
+class TextInputField {
+private:
+    sf::Texture _backgroundTexture;
+    sf::Sprite _backgroundSprite;
+
+    sf::Text _text;
+    std::string _value;
+
+    bool _active = false;
+    size_t _maxChars;
+
+public:
+    TextInputField(
+        const std::string& backgroundImagePath,
+        const sf::Font& font,
+        unsigned int characterSize,
+        size_t maxChars = 32
+    );
+
+    // Position & Size
+    void setPosition(sf::Vector2f pos);
+    void setSize(sf::Vector2f size);
+
+    // Input logic
+    void setActive(bool active);
+    bool isActive() const { return _active; }
+    void handleInput(sf::Uint32 unicode);
+
+    // Mouse interactions
+    bool isClicked(int x, int y);
+    bool isHovered(int x, int y);
+
+    void applyHover(bool hover);
+
+    // Rendering
+    void render(sf::RenderWindow& window);
+
+    // Getter
+    const std::string& getValue() const { return _value; }
+};
