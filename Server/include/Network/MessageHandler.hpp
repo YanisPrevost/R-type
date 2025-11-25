@@ -21,6 +21,8 @@ class MessageHandler {
         ClientManager& _client_manager;
         UdpSocket& _socket;
         bool _is_debug_mode;
+        uint32_t _sequence_id = 0;
+
         void handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
         void handleDisconnect(int client_id);
 

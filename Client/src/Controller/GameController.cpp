@@ -48,6 +48,14 @@ void GameController::loadSharedResources()
     if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png")) {
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/shop/ship_skin.png" << std::endl;
     }
+    if (!_font.loadFromFile("assets/font/arial.ttf")) {
+        std::cerr << "[ERROR] Impossible de charger assets/font/arial.ttf" << std::endl;
+    } else {
+        _debug_text.setFont(_font);
+        _debug_text.setCharacterSize(16);
+        _debug_text.setFillColor(sf::Color::White);
+        _debug_text.setPosition(10.0f, 10.0f);
+    }
 }
 
 void GameController::initMenus()
@@ -109,6 +117,14 @@ void GameController::update()
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt, static_cast<float>(_window_width), static_cast<float>(_window_height));
     }
+
+    // FPS Calculation
+    _frame_count++;
+    if (_fps_clock.getElapsedTime().asSeconds() >= 1.0f) {
+        _fps = static_cast<float>(_frame_count) / _fps_clock.getElapsedTime().asSeconds();
+        _frame_count = 0;
+        _fps_clock.restart();
+    }
 }
 
 void GameController::handlePlayerInput()
@@ -159,6 +175,15 @@ void GameController::render()
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names);
             _ecs_manager.render(_window);
+
+            // Draw Debug Info (FPS & Packet Loss)
+            {
+                float packet_loss = _client.getPacketLoss();
+                std::string debug_str = "FPS: " + std::to_string(static_cast<int>(_fps)) + 
+                                      "\nPacket Loss: " + std::to_string(static_cast<int>(packet_loss)) + "%";
+                _debug_text.setString(debug_str);
+                _window.draw(_debug_text);
+            }
             break;
     }
     _window.display();

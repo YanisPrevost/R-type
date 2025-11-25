@@ -72,7 +72,16 @@ void ManageData::handlePlayerCount(const uint8_t* data, size_t length)
 
 void ManageData::handleShips(const uint8_t* data, size_t length)
 {
-    std::vector<BINARY::ShipPosition> ships = BINARY::BinaryProtocol::deserializeShips(data, length);
+    auto result = BINARY::BinaryProtocol::deserializeShips(data, length);
+    uint32_t sequence_id = result.first;
+    std::vector<BINARY::ShipPosition>& ships = result.second;
+
+    if (_last_sequence_id != 0 && sequence_id > _last_sequence_id + 1) {
+        _packets_lost += (sequence_id - _last_sequence_id - 1);
+    }
+    _last_sequence_id = sequence_id;
+    _total_packets_received++;
+
     std::map<int, ShipData> ships_map;
 
     for (const auto& ship : ships) {
@@ -83,7 +92,7 @@ void ManageData::handleShips(const uint8_t* data, size_t length)
         ships_map[ship.client_id] = ship_data;
     }
     if (_is_debug_mode && !ships.empty()) {
-        std::cout << "[CLIENT] SHIPS: ";
+        std::cout << "[CLIENT] SHIPS (Seq: " << sequence_id << "): ";
         for (const auto& ship : ships) {
             std::cout << "player" << ship.client_id << ":(" << ship.x << "," << ship.y << ") ";
         }

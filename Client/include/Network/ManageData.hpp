@@ -34,6 +34,10 @@ class ManageData {
         std::function<void(const std::map<int, ShipData>&)> _on_ships_update;
         std::function<void(const std::map<int, std::string>&)> _on_player_names_update;
 
+        uint32_t _last_sequence_id = 0;
+        uint32_t _total_packets_received = 0;
+        uint32_t _packets_lost = 0;
+
         void parseMessages();
         void processMessage(const uint8_t* data, size_t length);
 
@@ -48,6 +52,8 @@ class ManageData {
         void handlePlayerCount(const uint8_t* data, size_t length);
         void handlePlayerNames(const uint8_t* data, size_t length);
         void handleShips(const uint8_t* data, size_t length);
+
+        float getPacketLoss() const;
 
         // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);

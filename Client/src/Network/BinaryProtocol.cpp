@@ -36,11 +36,12 @@ std::vector<uint8_t> BinaryProtocol::serializePlayerCount(int32_t count)
     return buffer;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeShips(const std::vector<ShipPosition>& ships)
+std::vector<uint8_t> BinaryProtocol::serializeShips(const std::vector<ShipPosition>& ships, uint32_t sequence_id)
 {
     std::vector<uint8_t> buffer;
 
     writeUint8(buffer, static_cast<uint8_t>(MessageType::SHIPS));
+    writeUint32(buffer, sequence_id);
     writeInt32(buffer, static_cast<int32_t>(ships.size()));
     for (const auto& ship : ships) {
         writeInt32(buffer, ship.client_id);
@@ -112,15 +113,18 @@ int32_t BinaryProtocol::deserializePlayerCount(const uint8_t* data, size_t lengt
     return readInt32(data, offset);
 }
 
-std::vector<ShipPosition> BinaryProtocol::deserializeShips(const uint8_t* data, size_t length)
+std::pair<uint32_t, std::vector<ShipPosition>> BinaryProtocol::deserializeShips(const uint8_t* data, size_t length)
 {
-    if (length < 5) {
+    if (length < 9) {  // 1 byte type + 4 bytes seq + 4 bytes count
         throw std::runtime_error("Invalid SHIPS message: too short");
     }
-    size_t offset = 1;
+    size_t offset = 1;  // Skip message type
+    uint32_t sequence_id = readUint32(data, offset);
     int32_t ship_count = readInt32(data, offset);
+
     std::vector<ShipPosition> ships;
     ships.reserve(ship_count);
+
     for (int32_t i = 0; i < ship_count; ++i) {
         if (offset + 12 > length) {  // 4 + 4 + 4 bytes per ship
             throw std::runtime_error("Invalid SHIPS message: incomplete ship data");
@@ -131,7 +135,7 @@ std::vector<ShipPosition> BinaryProtocol::deserializeShips(const uint8_t* data, 
         ship.y = readFloat(data, offset);
         ships.push_back(ship);
     }
-    return ships;
+    return {sequence_id, ships};
 }
 
 std::vector<PlayerName> BinaryProtocol::deserializePlayerNames(const uint8_t* data, size_t length)
@@ -208,6 +212,14 @@ void BinaryProtocol::writeString(std::vector<uint8_t>& buffer, const std::string
     }
 }
 
+void BinaryProtocol::writeUint32(std::vector<uint8_t>& buffer, uint32_t value)
+{
+    buffer.push_back((value >> 24) & 0xFF);
+    buffer.push_back((value >> 16) & 0xFF);
+    buffer.push_back((value >> 8) & 0xFF);
+    buffer.push_back(value & 0xFF);
+}
+
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
 {
     return data[offset++];
@@ -252,6 +264,16 @@ std::string BinaryProtocol::readString(const uint8_t* data, size_t& offset, size
         str.push_back(static_cast<char>(data[offset++]));
     }
     return str;
+}
+
+uint32_t BinaryProtocol::readUint32(const uint8_t* data, size_t& offset)
+{
+    uint32_t value = (static_cast<uint32_t>(data[offset]) << 24) |
+        (static_cast<uint32_t>(data[offset + 1]) << 16) |
+        (static_cast<uint32_t>(data[offset + 2]) << 8) |
+        static_cast<uint32_t>(data[offset + 3]);
+    offset += 4;
+    return value;
 }
 
 } // namespace BINARY

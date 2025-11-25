@@ -45,14 +45,14 @@ void MessageHandler::broadcastShipPositions()
     }
 
     if (_is_debug_mode && !ships.empty()) {
-        std::cout << "[SERVER] SHIPS: ";
+        std::cout << "[SERVER] SHIPS (Seq: " << _sequence_id << "): ";
         for (const auto& ship : ships) {
             std::cout << "player" << ship.client_id << ":(" << ship.x << "," << ship.y << ") ";
         }
         std::cout << std::endl;
     }
 
-    auto data = BINARY::BinaryProtocol::serializeShips(ships);
+    auto data = BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
     broadcastToAll(data);
 }
 
