@@ -109,24 +109,35 @@ void GameController::update()
 
 void GameController::handlePlayerInput()
 {
-    // Ne pas traiter les inputs ZQSD si le shop est ouvert
     if (_current_state == LOBBY && _lobby_menu->isShopOpen()) { return; }
+
+    if (_input_clock.getElapsedTime().asMilliseconds() < 30) {
+        return;
+    }
+
+    bool input_sent = false;
+
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
         _client.sendBinaryMessage(input_msg);
+        input_sent = true;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::S);
         _client.sendBinaryMessage(input_msg);
+        input_sent = true;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Q);
         _client.sendBinaryMessage(input_msg);
+        input_sent = true;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::D);
         _client.sendBinaryMessage(input_msg);
+        input_sent = true;
     }
+    if (input_sent) { _input_clock.restart(); }
 }
 
 void GameController::render()

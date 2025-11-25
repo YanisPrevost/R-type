@@ -34,6 +34,7 @@ class GameController {
     private:
         ManageClient& _client;
         sf::RenderWindow _window;
+        sf::Clock _input_clock;
         GameState _current_state;
 #ifdef AUDIO_ENABLED
         sf::Music _menu_music;
