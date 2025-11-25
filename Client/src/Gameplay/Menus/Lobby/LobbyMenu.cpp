@@ -45,12 +45,6 @@ void LobbyMenu::loadResources()
     _shop_ui_text.setCharacterSize(30);
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
-
-    _debug_text.setFont(_font);
-    _debug_text.setCharacterSize(16);
-    _debug_text.setFillColor(sf::Color::White);
-    _debug_text.setPosition(10.0f, 10.0f);
-
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
@@ -131,7 +125,7 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
     }
 }
 
-void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, float fps, float packet_loss, float ping, int local_client_id)
+void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id)
 {
     window.draw(_bg_sprite);
 
@@ -144,11 +138,6 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
         window.draw(_shop_ui_text);
     }
     _ready_button.render(window);
-    std::string debug_str = "FPS: " + std::to_string(static_cast<int>(fps)) +
-        "\nPacket Loss: " + std::to_string(static_cast<int>(packet_loss)) + "%" +
-        "\nPing: " + std::to_string(static_cast<int>(ping)) + "ms";
-    _debug_text.setString(debug_str);
-    window.draw(_debug_text);
 }
 
 void LobbyMenu::setPlayerCount(int count)

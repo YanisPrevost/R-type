@@ -28,7 +28,6 @@ class LobbyMenu : public BaseMenu {
         entt::entity _current_shop_entity;
         sf::RectangleShape _shop_ui_background;
         sf::Text _shop_ui_text;
-        sf::Text _debug_text;
 
         Button _ready_button;
 
@@ -40,7 +39,7 @@ class LobbyMenu : public BaseMenu {
         void checkCollisions(entt::registry& registry, int local_client_id);
         void displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);
         void render(sf::RenderWindow& window) override { (void)window; }
-        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, float fps, float packet_loss, float ping, int local_client_id);
+        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id);
         void setPlayerCount(int count);
         void updateInfo();
         void updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding);

@@ -21,6 +21,7 @@
 #include "../Gameplay/Menus/ConnectMenu.hpp"
 #include "../Gameplay/Menus/LobbyMenu.hpp"
 #include "../ECS/ECSManager.hpp"
+#include "../Utils/DebugHUD.hpp"
 
 class GameController {
     public:
@@ -62,6 +63,8 @@ class GameController {
         std::unique_ptr<SettingsMenu> _settings_menu;
         std::unique_ptr<ConnectMenu> _connect_menu;
         std::unique_ptr<LobbyMenu> _lobby_menu;
+
+        DebugHUD _debug_hud;
 
         void initWindow();
         void initMenus();
