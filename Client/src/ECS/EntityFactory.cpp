@@ -61,7 +61,7 @@ namespace EntityFactory {
         sprite.frame_width = static_cast<int>(texture.getSize().x);
         sprite.frame_height = static_cast<int>(texture.getSize().y);
         sprite.color_offset_y = 0;
-        sprite.scale = 0.6f;
+        sprite.scale = 0.4f;
         sprite.sprite.setScale(sprite.scale, sprite.scale);
         sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
 

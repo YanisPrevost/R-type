@@ -45,8 +45,8 @@ void GameController::loadSharedResources()
     if (!_ship_texture.loadFromFile("assets/spaceship/Default/default.png")) {
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Default/default.png" << std::endl;
     }
-    if (!_shop_texture.loadFromFile("assets/button/arriere.png")) {
-        std::cerr << "[ERROR] Impossible de charger assets/button/arriere.png" << std::endl;
+    if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/shop/ship_skin.png" << std::endl;
     }
 }
 

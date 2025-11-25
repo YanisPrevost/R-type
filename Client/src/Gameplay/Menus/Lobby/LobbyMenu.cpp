@@ -7,6 +7,7 @@
 
 #include "../../../../include/Gameplay/Menus/LobbyMenu.hpp"
 #include "../../../../include/ECS/Components.hpp"
+#include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height), _player_count(1)
@@ -27,6 +28,10 @@ void LobbyMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
+    if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png")) {
+        std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
+    }
+
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
 }
@@ -44,20 +49,33 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
 }
 
+void LobbyMenu::checkCollisions(entt::registry& registry) {
+    auto collision = CollisionUtils::check_collision<Components::PlayerShip, Components::ShopEntity>(
+        registry,
+        80.0f
+    );
+    if (collision.has_value()) {
+        auto [player_entity, shop_entity] = collision.value();
+        updateShopTexture(registry, shop_entity, true);
+    } else {
+        auto shop_view = registry.view<Components::ShopEntity>();
+        for (auto shop_entity : shop_view) {
+            updateShopTexture(registry, shop_entity, false);
+        }
+    }
+}
+
 void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
 {
     window.draw(_bg_sprite);
 
-    // view = les vaisseaux car TAG : Components::PlayerShip
     auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
 
     for (auto entity : view) {
         auto& pos = view.get<Components::Position>(entity);
         auto& sprite_comp = view.get<Components::Sprite>(entity);
-        // Dessiner le sprite
         sprite_comp.sprite.setPosition(pos.x, pos.y);
         window.draw(sprite_comp.sprite);
-        // Dessiner le pseudo au-dessus du ship
         if (registry.all_of<Components::NetworkId>(entity)) {
             auto& net_id = registry.get<Components::NetworkId>(entity);
             auto it = player_names.find(net_id.client_id);
@@ -76,7 +94,7 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
             }
         }
     }
-
+    checkCollisions(registry);
     window.draw(_info_text);
 }
 
@@ -90,4 +108,27 @@ void LobbyMenu::updateInfo()
 {
     std::string info = "Players connected: " + std::to_string(_player_count);
     _info_text.setString(info);
+}
+
+void LobbyMenu::updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding)
+{
+    if (!registry.all_of<Components::Sprite>(shop_entity)) {
+        return;
+    }
+
+    auto& sprite_comp = registry.get<Components::Sprite>(shop_entity);
+
+    if (is_colliding) {
+        if (_original_shop_textures.find(shop_entity) == _original_shop_textures.end()) {
+            _original_shop_textures[shop_entity] = sprite_comp.texture;
+        }
+        sprite_comp.texture = &_shop_hover_texture;
+        sprite_comp.sprite.setTexture(_shop_hover_texture);
+    } else {
+        auto it = _original_shop_textures.find(shop_entity);
+        if (it != _original_shop_textures.end() && it->second != nullptr) {
+            sprite_comp.texture = it->second;
+            sprite_comp.sprite.setTexture(*it->second);
+        }
+    }
 }
