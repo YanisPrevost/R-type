@@ -50,7 +50,9 @@ namespace Components {
 
     struct ShopEntity {
         float movement_time;
-        ShopEntity() : movement_time(0.0f) {}
+        float base_y;
+        float horizontal_speed;
+        ShopEntity() : movement_time(0.0f), base_y(0.0f), horizontal_speed(0.0f) {}
     };
 
     struct Velocity {

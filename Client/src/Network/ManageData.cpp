@@ -34,6 +34,7 @@ void ManageData::parseMessages()
                 case BINARY::MessageType::HELLO:
                     message_size = 1;
                     complete = true;
+                    std::cout << "[CLIENT] Connecté" << std::endl;
                     break;
                 case BINARY::MessageType::ID:
                 case BINARY::MessageType::PLAYER_COUNT:

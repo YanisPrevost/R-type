@@ -57,7 +57,7 @@ namespace EntityFactory {
         sprite.texture = &texture;
         sprite.sprite.setTexture(*sprite.texture);
         sprite.current_frame = 0;
-        sprite.total_frames = 1;  // Pas d'animation pour l'instant
+        sprite.total_frames = 1;
         sprite.frame_width = static_cast<int>(texture.getSize().x);
         sprite.frame_height = static_cast<int>(texture.getSize().y);
         sprite.color_offset_y = 0;
@@ -65,7 +65,9 @@ namespace EntityFactory {
         sprite.sprite.setScale(sprite.scale, sprite.scale);
         sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
 
-        registry.emplace<Components::ShopEntity>(entity);
+        auto& shop = registry.emplace<Components::ShopEntity>(entity);
+        shop.base_y = y;
+        shop.horizontal_speed = -50.0f;
 
         return entity;
     }

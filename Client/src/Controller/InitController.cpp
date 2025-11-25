@@ -53,10 +53,10 @@ void GameController::setupNetworkCallbacks()
             auto& net_id = registry.get<Components::NetworkId>(entity);
             _ecs_manager.removePlayerShip(net_id.client_id);
         }
-        // Créer le shop si ce n'est pas déjà fait (uniquement dans le lobby)
+        // Créer le shop si ce n'est pas déjà fait
         static bool shop_created = false;
         if (!shop_created && !ships.empty()) {
-            _ecs_manager.createShop(100.0f, 100.0f, _shop_texture);
+            _ecs_manager.createShop(_window_width, _window_height * 0.1f, _shop_texture);
             shop_created = true;
         }
         // Update or create ships
