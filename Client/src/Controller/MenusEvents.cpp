@@ -97,8 +97,6 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                         auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
                         _client.sendBinaryMessage(set_name_data);
                     }
-                    // Mettre à jour le client_id local dans le LobbyMenu
-                    _lobby_menu->setLocalClientId(_client.getClientId());
                     _current_state = LOBBY;
                 }
             } catch (const std::exception& e) {

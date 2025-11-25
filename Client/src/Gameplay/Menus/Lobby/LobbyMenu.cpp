@@ -10,8 +10,8 @@
 #include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
 
-LobbyMenu::LobbyMenu(unsigned int width, unsigned int height, int client_id)
-    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false), _local_client_id(client_id), _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
+LobbyMenu::LobbyMenu(unsigned int width, unsigned int height)
+    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false), _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 {
     loadResources();
     updatePositions(width, height);
@@ -68,7 +68,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.7f));
 }
 
-void LobbyMenu::checkCollisions(entt::registry& registry)
+void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 {
     auto player_view = registry.view<Components::PlayerShip, Components::Sprite, Components::NetworkId>();
     auto shop_view = registry.view<Components::ShopEntity, Components::Sprite>();
@@ -77,12 +77,7 @@ void LobbyMenu::checkCollisions(entt::registry& registry)
 
     for (auto player_entity : player_view) {
         auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
-        
-        // Debug: afficher la comparaison
-        std::cout << "[DEBUG] Checking player with NetworkId: " << player_net_id.client_id 
-                  << " against local_client_id: " << _local_client_id << std::endl;
-        
-        if (player_net_id.client_id != _local_client_id) { continue; }
+        if (player_net_id.client_id != local_client_id) { continue; }
         auto& player_sprite = player_view.get<Components::Sprite>(player_entity);
         for (auto shop_entity : shop_view) {
             auto& shop_sprite = shop_view.get<Components::Sprite>(shop_entity);
@@ -136,12 +131,12 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
     }
 }
 
-void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, float fps, float packet_loss, float ping)
+void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, float fps, float packet_loss, float ping, int local_client_id)
 {
     window.draw(_bg_sprite);
 
     displayEntities(window, registry, player_names);
-    checkCollisions(registry);
+    checkCollisions(registry, local_client_id);
 
     window.draw(_info_text);
     if (_is_shop_open) {

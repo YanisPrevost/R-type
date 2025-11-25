@@ -59,7 +59,7 @@ void GameController::initMenus()
     _settings_menu = std::make_unique<SettingsMenu>(_window_width, _window_height, nullptr);
 #endif
     _connect_menu = std::make_unique<ConnectMenu>(_window_width, _window_height);
-    _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height, _client.getClientId());
+    _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height);
 }
 
 void GameController::handleEvents()
@@ -171,7 +171,7 @@ void GameController::render()
             _connect_menu->render(_window);
             break;
         case LOBBY:
-            _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names, _fps, _client.getPacketLoss(), _client.getPing());
+            _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names, _fps, _client.getPacketLoss(), _client.getPing(), _client.getClientId());
             _ecs_manager.render(_window);
             break;
     }
