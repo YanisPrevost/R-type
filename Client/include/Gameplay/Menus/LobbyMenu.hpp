@@ -29,6 +29,8 @@ class LobbyMenu : public BaseMenu {
         sf::RectangleShape _shop_ui_background;
         sf::Text _shop_ui_text;
 
+        Button _ready_button;
+
     public:
         LobbyMenu(unsigned int width, unsigned int height);
         ~LobbyMenu() override;
@@ -44,4 +46,7 @@ class LobbyMenu : public BaseMenu {
         void handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key);
         bool isShopOpen() const { return _is_shop_open; }
         bool isHoveringShop() const { return _is_hovering_shop; }
+
+        int handleClick(int x, int y);
+        int handleHover(int x, int y);
 };

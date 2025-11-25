@@ -12,6 +12,7 @@ void GameController::changeWindowRatio(float ratioX, float ratioY, unsigned int 
 {
     unsigned int newWidth = static_cast<unsigned int>(baseHeight * ratioX / ratioY);
     _window.create(sf::VideoMode(newWidth, baseHeight), "R-Type");
+    _window.setFramerateLimit(60);
     _window_width = newWidth;
     _window_height = baseHeight;
 }
@@ -123,4 +124,18 @@ void GameController::handleLobbyEvents(const sf::Event& event)
             _current_state = MAIN_MENU;
         }
     }
+
+    if (event.type == sf::Event::MouseButtonPressed) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        int action = _lobby_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        if (action == 1) {
+            // READY ACTION TO IMPLEMENT
+        }
+    }
+
+    if (event.type == sf::Event::MouseMoved) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        _lobby_menu->handleHover(mouse_pos.x, mouse_pos.y);
+    }
+
 }

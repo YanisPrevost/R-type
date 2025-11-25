@@ -11,6 +11,7 @@
 #include <iostream>
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false)
+, _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 {
     loadResources();
     updatePositions(width, height);
@@ -45,6 +46,7 @@ void LobbyMenu::loadResources()
     _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
+
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
@@ -58,6 +60,8 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     );
     _info_text.setCharacterSize(static_cast<unsigned int>(height * 0.053f));
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
+    _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
+    _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.7f));
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry)
@@ -119,6 +123,8 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
     }
+
+    _ready_button.render(window);
 }
 
 void LobbyMenu::setPlayerCount(int count)
@@ -171,4 +177,20 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
             component.horizontal_speed = -50.0f; // restaure le deplacement
         }
     }
+}
+
+int LobbyMenu::handleClick(int x, int y)
+{
+    if (_ready_button.isClicked(x, y)) return 1;
+    return 0;
+}
+
+int LobbyMenu::handleHover(int x, int y)
+{
+    bool readyHover = _ready_button.isHovered(x, y);
+
+    _ready_button.applyHover(readyHover);
+
+    if (readyHover) return 1;
+    return 0;
 }
