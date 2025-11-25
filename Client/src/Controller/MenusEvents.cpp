@@ -80,8 +80,11 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseButtonPressed) {
         sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
 
-        _connect_menu->handleClick(mouse_pos.x, mouse_pos.y);
-        if (_connect_menu->isConnectButtonClicked(mouse_pos.x, mouse_pos.y)) {
+        int action = _connect_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        if (action == 1) {
+            _current_state = MAIN_MENU;
+            return;
+        } else if (action == 2) {
             try {
                 int port = std::stoi(_connect_menu->getPortInput());
                 std::string pseudo = _connect_menu->getPseudoInput();
@@ -99,6 +102,11 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                 std::cerr << "Erreur de connexion: " << e.what() << std::endl;
             }
         }
+    }
+
+    if (event.type == sf::Event::MouseMoved) {
+        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        _connect_menu->handleHover(mouse_pos.x, mouse_pos.y);
     }
 
     if (event.type == sf::Event::TextEntered) {
