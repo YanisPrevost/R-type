@@ -4,42 +4,35 @@
 #include <string>
 
 class TextInputField {
-private:
-    sf::Texture _backgroundTexture;
-    sf::Sprite _backgroundSprite;
+    private:
+        sf::Texture _backgroundTexture;
+        sf::Sprite _backgroundSprite;
+        sf::Text _text;
+        std::string _value;
+        std::string _placeholder;
+        bool _active = false;
+        size_t _maxChars;
 
-    sf::Text _text;
-    std::string _value;
+    public:
+        TextInputField(
+            const std::string& backgroundImagePath,
+            const sf::Font& font,
+            unsigned int characterSize,
+            size_t maxChars = 32
+        );
 
-    bool _active = false;
-    size_t _maxChars;
+        void setPosition(sf::Vector2f pos);
+        void setSize(sf::Vector2f size);
+        void setPlaceholder(const std::string& placeholder);
 
-public:
-    TextInputField(
-        const std::string& backgroundImagePath,
-        const sf::Font& font,
-        unsigned int characterSize,
-        size_t maxChars = 32
-    );
+        void setActive(bool active);
+        bool isActive() const { return _active; }
+        void handleInput(sf::Uint32 unicode);
 
-    // Position & Size
-    void setPosition(sf::Vector2f pos);
-    void setSize(sf::Vector2f size);
+        bool isClicked(int x, int y);
+        bool isHovered(int x, int y);
 
-    // Input logic
-    void setActive(bool active);
-    bool isActive() const { return _active; }
-    void handleInput(sf::Uint32 unicode);
-
-    // Mouse interactions
-    bool isClicked(int x, int y);
-    bool isHovered(int x, int y);
-
-    void applyHover(bool hover);
-
-    // Rendering
-    void render(sf::RenderWindow& window);
-
-    // Getter
-    const std::string& getValue() const { return _value; }
+        void applyHover(bool hover);
+        void render(sf::RenderWindow& window);
+        const std::string& getValue() const { return _value.empty() ? _placeholder : _value; }
 };

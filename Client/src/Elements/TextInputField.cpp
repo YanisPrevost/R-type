@@ -56,6 +56,15 @@ void TextInputField::setSize(sf::Vector2f size)
     );
 }
 
+void TextInputField::setPlaceholder(const std::string& placeholder)
+{
+    _placeholder = placeholder;
+    if (_value.empty()) {
+        _text.setString(_placeholder);
+        _text.setFillColor(sf::Color(150, 150, 150));
+    }
+}
+
 void TextInputField::setActive(bool active)
 {
     _active = active;
@@ -99,7 +108,13 @@ void TextInputField::handleInput(sf::Uint32 unicode)
         _value += static_cast<char>(unicode);
     }
 
-    _text.setString(_value);
+    if (_value.empty()) {
+        _text.setString(_placeholder);
+        _text.setFillColor(sf::Color(150, 150, 150));
+    } else {
+        _text.setString(_value);
+        _text.setFillColor(sf::Color::White);
+    }
 }
 
 void TextInputField::render(sf::RenderWindow& window)

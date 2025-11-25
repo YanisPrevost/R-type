@@ -74,9 +74,11 @@ void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
 
     _ipField->setSize({width * 0.375f, height * 0.067f});
     _ipField->setPosition({width * 0.25f, height * 0.38f});
+    _ipField->setPlaceholder("10.79.216.25");
 
     _portField->setSize({width * 0.1875f, height * 0.067f});
     _portField->setPosition({width * 0.25f, height * 0.52f});
+    _portField->setPlaceholder("4242");
 
     _connect_button.setSize({width * 0.2f, height * 0.1f});
     _connect_button.setPosition({width * 0.6f, height * 0.75f});
@@ -112,18 +114,15 @@ int ConnectMenu::handleClick(int x, int y)
         _pseudoField->setActive(!_pseudoField->isActive());
         _ipField->setActive(false);
         _portField->setActive(false);
-    }
-    else if (_ipField->isClicked(x, y)) {
+    } else if (_ipField->isClicked(x, y)) {
         _pseudoField->setActive(false);
         _ipField->setActive(!_ipField->isActive());
         _portField->setActive(false);
-    }
-    else if (_portField->isClicked(x, y)) {
+    } else if (_portField->isClicked(x, y)) {
         _pseudoField->setActive(false);
         _ipField->setActive(false);
         _portField->setActive(!_portField->isActive());
-    }
-    else {
+    } else {
         _pseudoField->setActive(false);
         _ipField->setActive(false);
         _portField->setActive(false);
