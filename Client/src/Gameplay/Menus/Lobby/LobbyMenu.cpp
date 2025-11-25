@@ -75,6 +75,13 @@ void LobbyMenu::checkCollisions(entt::registry& registry)
     bool local_player_colliding = false;
     entt::entity colliding_shop_entity = entt::null;
 
+    // Debug: afficher le client_id local
+    static bool debug_printed = false;
+    if (!debug_printed) {
+        std::cout << "[DEBUG] Local client_id dans LobbyMenu: " << _local_client_id << std::endl;
+        debug_printed = true;
+    }
+
     for (auto player_entity : player_view) {
         auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
         if (player_net_id.client_id != _local_client_id) { continue; }
