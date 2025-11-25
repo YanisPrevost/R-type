@@ -27,8 +27,6 @@ class ManageData {
         std::atomic<bool>& _connected;
         int& _client_id;
         bool _is_debug_mode;
-        uint32_t _last_ship_seq = 0;
-        std::vector<uint8_t> _network_buffer;
 
         std::function<void(int)> _on_player_count_update;
         std::function<void(float, float)> _on_ship_position;
@@ -40,7 +38,6 @@ class ManageData {
         uint32_t _packets_lost = 0;
         float _ping = 0.0f;
 
-        void parseMessages();
         void processMessage(const uint8_t* data, size_t length);
 
     public:

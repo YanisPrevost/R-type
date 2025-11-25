@@ -80,6 +80,8 @@ void ManageData::handleShips(const uint8_t* data, size_t length)
     uint32_t sequence_id = result.first;
     std::vector<BINARY::ShipPosition>& ships = result.second;
 
+    if (sequence_id < _last_sequence_id) { return; }
+
     if (_last_sequence_id != 0 && sequence_id > _last_sequence_id + 1) {
         _packets_lost += (sequence_id - _last_sequence_id - 1);
     }
