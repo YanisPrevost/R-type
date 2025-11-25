@@ -38,6 +38,7 @@ class ManageData {
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
         uint32_t _packets_lost = 0;
+        float _ping = 0.0f;
 
         void parseMessages();
         void processMessage(const uint8_t* data, size_t length);
@@ -53,8 +54,10 @@ class ManageData {
         void handlePlayerCount(const uint8_t* data, size_t length);
         void handlePlayerNames(const uint8_t* data, size_t length);
         void handleShips(const uint8_t* data, size_t length);
+        void handlePong(const uint8_t* data, size_t length);
 
         float getPacketLoss() const;
+        float getPing() const { return _ping; }
 
         // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);

@@ -77,6 +77,9 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
             case BINARY::MessageType::INPUT:
                 handleInput(data, length, client_id);
                 break;
+            case BINARY::MessageType::PING:
+                handlePing(data, length, client_id);
+                break;
             default:
                 if (_is_debug_mode) {
                     std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
@@ -96,4 +99,11 @@ void MessageHandler::sendToClient(const std::vector<uint8_t>& data, int client_i
     if (client && client->connected) {
         _socket.sendTo(reinterpret_cast<const char*>(data.data()), data.size(), client->address, client->addr_len);
     }
+}
+
+void MessageHandler::handlePing(const uint8_t* data, size_t length, int client_id)
+{
+    uint64_t timestamp = BINARY::BinaryProtocol::deserializePingPong(data, length);
+    auto pong_msg = BINARY::BinaryProtocol::serializePong(timestamp);
+    sendToClient(pong_msg, client_id);
 }

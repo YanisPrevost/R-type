@@ -40,7 +40,9 @@ enum class MessageType : uint8_t {
     PLAYER_NAMES = 0x05,
     DISCONNECT = 0x06,
     SET_NAME = 0x07,
-    INPUT = 0x08
+    INPUT = 0x08,
+    PING = 0x09,
+    PONG = 0x0A
 };
 
 enum class InputKey : uint8_t {
@@ -72,6 +74,8 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeDisconnect();
         static std::vector<uint8_t> serializeSetName(const std::string& name);
         static std::vector<uint8_t> serializeInput(InputKey key);
+        static std::vector<uint8_t> serializePing(uint64_t timestamp);
+        static std::vector<uint8_t> serializePong(uint64_t timestamp);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -81,12 +85,14 @@ class BinaryProtocol {
         static std::vector<PlayerName> deserializePlayerNames(const uint8_t* data, size_t length);
         static std::string deserializeSetName(const uint8_t* data, size_t length);
         static InputKey deserializeInput(const uint8_t* data, size_t length);
+        static uint64_t deserializePingPong(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data
         static void writeUint8(std::vector<uint8_t>& buffer, uint8_t value);
         static void writeInt32(std::vector<uint8_t>& buffer, int32_t value);
         static void writeUint32(std::vector<uint8_t>& buffer, uint32_t value);
+        static void writeUint64(std::vector<uint8_t>& buffer, uint64_t value);
         static void writeFloat(std::vector<uint8_t>& buffer, float value);
         static void writeString(std::vector<uint8_t>& buffer, const std::string& str);
 
@@ -94,6 +100,7 @@ class BinaryProtocol {
         static uint8_t readUint8(const uint8_t* data, size_t& offset);
         static int32_t readInt32(const uint8_t* data, size_t& offset);
         static uint32_t readUint32(const uint8_t* data, size_t& offset);
+        static uint64_t readUint64(const uint8_t* data, size_t& offset);
         static float readFloat(const uint8_t* data, size_t& offset);
         static std::string readString(const uint8_t* data, size_t& offset, size_t max_length);
     };

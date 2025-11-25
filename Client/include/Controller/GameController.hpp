@@ -53,9 +53,8 @@ class GameController {
         sf::Texture _shop_texture;
         ECSManager _ecs_manager;
 
-        sf::Font _font;
-        sf::Text _debug_text;
         sf::Clock _fps_clock;
+        sf::Clock _ping_clock;
         int _frame_count = 0;
         float _fps = 0.0f;
 

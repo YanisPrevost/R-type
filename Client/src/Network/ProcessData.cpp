@@ -9,6 +9,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
+#include <chrono>
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
 {
@@ -29,6 +30,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
                 break;
             case BINARY::MessageType::PLAYER_NAMES:
                 handlePlayerNames(data, length);
+                break;
+            case BINARY::MessageType::PONG:
+                handlePong(data, length);
                 break;
             default:
                 std::cout << "[CLIENT] Message inconnu" << std::endl;
@@ -120,5 +124,16 @@ void ManageData::handlePlayerNames(const uint8_t* data, size_t length)
     }
     if (_on_player_names_update) {
         _on_player_names_update(names_map);
+    }
+}
+
+void ManageData::handlePong(const uint8_t* data, size_t length)
+{
+    uint64_t timestamp = BINARY::BinaryProtocol::deserializePingPong(data, length);
+    auto now = std::chrono::system_clock::now().time_since_epoch();
+    uint64_t current_time = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+
+    if (current_time >= timestamp) {
+        _ping = static_cast<float>(current_time - timestamp);
     }
 }

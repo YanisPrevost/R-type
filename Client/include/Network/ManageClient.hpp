@@ -44,10 +44,12 @@ class ManageClient {
         ~ManageClient();
         void connectToServer(const std::string& ip, int port);
         void sendBinaryMessage(const std::vector<uint8_t>& data);
+        void sendPing();
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
         float getPacketLoss() const { return _data_manager->getPacketLoss(); }
+        float getPing() const { return _data_manager->getPing(); }
         // Callbacks for updating game state
         void setPlayerCountCallback(std::function<void(int)> callback);
         void setShipPositionCallback(std::function<void(float, float)> callback);

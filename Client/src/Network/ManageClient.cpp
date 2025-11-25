@@ -114,3 +114,12 @@ void ManageClient::stop()
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }
 
+void ManageClient::sendPing()
+{
+    if (!_connected) return;
+    auto now = std::chrono::system_clock::now().time_since_epoch();
+    uint64_t timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+    auto ping_msg = BINARY::BinaryProtocol::serializePing(timestamp);
+    sendBinaryMessage(ping_msg);
+}
+

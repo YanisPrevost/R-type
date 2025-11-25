@@ -87,6 +87,22 @@ std::vector<uint8_t> BinaryProtocol::serializeInput(InputKey key)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializePing(uint64_t timestamp)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PING));
+    writeUint64(buffer, timestamp);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePong(uint64_t timestamp)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PONG));
+    writeUint64(buffer, timestamp);
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -177,6 +193,15 @@ InputKey BinaryProtocol::deserializeInput(const uint8_t* data, size_t length)
     return static_cast<InputKey>(readUint8(data, offset));
 }
 
+uint64_t BinaryProtocol::deserializePingPong(const uint8_t* data, size_t length)
+{
+    if (length < 9) {  // 1 byte type + 8 bytes timestamp
+        throw std::runtime_error("Invalid PING/PONG message: too short");
+    }
+    size_t offset = 1;
+    return readUint64(data, offset);
+}
+
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
 {
     buffer.push_back(value);
@@ -214,6 +239,18 @@ void BinaryProtocol::writeString(std::vector<uint8_t>& buffer, const std::string
 
 void BinaryProtocol::writeUint32(std::vector<uint8_t>& buffer, uint32_t value)
 {
+    buffer.push_back((value >> 24) & 0xFF);
+    buffer.push_back((value >> 16) & 0xFF);
+    buffer.push_back((value >> 8) & 0xFF);
+    buffer.push_back(value & 0xFF);
+}
+
+void BinaryProtocol::writeUint64(std::vector<uint8_t>& buffer, uint64_t value)
+{
+    buffer.push_back((value >> 56) & 0xFF);
+    buffer.push_back((value >> 48) & 0xFF);
+    buffer.push_back((value >> 40) & 0xFF);
+    buffer.push_back((value >> 32) & 0xFF);
     buffer.push_back((value >> 24) & 0xFF);
     buffer.push_back((value >> 16) & 0xFF);
     buffer.push_back((value >> 8) & 0xFF);
@@ -273,6 +310,20 @@ uint32_t BinaryProtocol::readUint32(const uint8_t* data, size_t& offset)
         (static_cast<uint32_t>(data[offset + 2]) << 8) |
         static_cast<uint32_t>(data[offset + 3]);
     offset += 4;
+    return value;
+}
+
+uint64_t BinaryProtocol::readUint64(const uint8_t* data, size_t& offset)
+{
+    uint64_t value = (static_cast<uint64_t>(data[offset]) << 56) |
+        (static_cast<uint64_t>(data[offset + 1]) << 48) |
+        (static_cast<uint64_t>(data[offset + 2]) << 40) |
+        (static_cast<uint64_t>(data[offset + 3]) << 32) |
+        (static_cast<uint64_t>(data[offset + 4]) << 24) |
+        (static_cast<uint64_t>(data[offset + 5]) << 16) |
+        (static_cast<uint64_t>(data[offset + 6]) << 8) |
+        static_cast<uint64_t>(data[offset + 7]);
+    offset += 8;
     return value;
 }
 
