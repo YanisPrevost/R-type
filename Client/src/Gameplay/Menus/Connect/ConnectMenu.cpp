@@ -33,7 +33,7 @@ ConnectMenu::ConnectMenu(unsigned int width, unsigned int height)
 void ConnectMenu::loadResources()
 {
     _title_text.setFont(_font);
-    _title_text.setString("CONNECT TO SERVER");
+    _title_text.setString("JOIN A GAME");
     _title_text.setFillColor(sf::Color::White);
 
     _pseudo_label.setFont(_font);
@@ -47,6 +47,9 @@ void ConnectMenu::loadResources()
     _port_label.setFont(_font);
     _port_label.setString("Port:");
     _port_label.setFillColor(sf::Color::White);
+
+    _background_texture.loadFromFile("assets/background/connect_bg.png");
+    _background_sprite.setTexture(_background_texture);
 }
 
 void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
@@ -80,10 +83,16 @@ void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
 
     _back_button.setSize({width * 0.2f, height * 0.1f});
     _back_button.setPosition({width * 0.2f, height * 0.75f});
+
+    _background_sprite.setScale(
+        static_cast<float>(_window_width) / _background_texture.getSize().x,
+        static_cast<float>(_window_height) / _background_texture.getSize().y
+    );
 }
 
 void ConnectMenu::render(sf::RenderWindow& window)
 {
+    window.draw(_background_sprite);
     window.draw(_title_text);
     window.draw(_pseudo_label);
     window.draw(_ip_label);

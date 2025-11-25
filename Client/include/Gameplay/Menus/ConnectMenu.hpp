@@ -7,6 +7,8 @@
 
 class ConnectMenu : public BaseMenu {
 private:
+    sf::Sprite _background_sprite;
+    sf::Texture _background_texture;
     sf::Text _title_text;
     sf::Text _pseudo_label;
     sf::Text _ip_label;
