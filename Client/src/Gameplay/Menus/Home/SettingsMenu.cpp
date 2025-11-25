@@ -8,7 +8,16 @@
 #include "../../../../include/Gameplay/Menus/SettingsMenu.hpp"
 #include <iostream>
 
-SettingsMenu::SettingsMenu(unsigned int width, unsigned int height, sf::Music* menu_music) : BaseMenu(width, height), _menu_music(menu_music),
+SettingsMenu::SettingsMenu(unsigned int width, unsigned int height,
+#ifdef AUDIO_ENABLED
+    sf::Music* menu_music
+#else
+    void* menu_music
+#endif
+) : BaseMenu(width, height),
+#ifdef AUDIO_ENABLED
+    _menu_music(menu_music),
+#endif
     _back_button("assets/button/back.png", "assets/button/back_hover.png", "Back"),
     _volume_up_button("assets/button/plus.png", "assets/button/plus_hover.png", "Volume Up"),
     _volume_down_button("assets/button/minus.png", "assets/button/minus_hover.png", "Volume Down"),
@@ -34,7 +43,15 @@ void SettingsMenu::loadResources()
     _bg_sprite.setTexture(_bg_texture);
 
     _volume_text.setFont(_font);
-    setVolumeText(_menu_music->getVolume());
+#ifdef AUDIO_ENABLED
+    if (_menu_music) {
+        setVolumeText(_menu_music->getVolume());
+    } else {
+        setVolumeText(0.0f);
+    }
+#else
+    setVolumeText(0.0f);
+#endif
     _volume_text.setFillColor(sf::Color::White);
 }
 

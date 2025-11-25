@@ -8,7 +8,10 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <SFML/Audio.hpp>
+#if !defined(_WIN32) || !defined(__MINGW64__)
+    #include <SFML/Audio.hpp>
+    #define AUDIO_ENABLED
+#endif
 #include <string>
 
 class Button {
@@ -19,10 +22,12 @@ class Button {
         sf::Vector2f _position;
         sf::Vector2f _size;
         std::string _name;
+#ifdef AUDIO_ENABLED
         sf::Sound _click_sound;
         sf::Sound _hover_sound;
         sf::SoundBuffer _click_buffer;
         sf::SoundBuffer _hover_buffer;
+#endif
         bool _is_hovered{false};
         bool _is_visible{true};
 

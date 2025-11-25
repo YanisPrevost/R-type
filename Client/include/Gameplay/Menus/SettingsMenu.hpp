@@ -9,6 +9,10 @@
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#if !defined(_WIN32) || !defined(__MINGW64__)
+    #include <SFML/Audio.hpp>
+    #define AUDIO_ENABLED
+#endif
 #include "BaseMenu.hpp"
 
 class SettingsMenu : public BaseMenu {
@@ -17,7 +21,9 @@ class SettingsMenu : public BaseMenu {
         sf::Sprite _bg_sprite;
         sf::Text _volume_text;
 
+#ifdef AUDIO_ENABLED
         sf::Music* _menu_music;
+#endif
 
         Button _back_button;
         Button _volume_up_button;
@@ -29,7 +35,13 @@ class SettingsMenu : public BaseMenu {
         Button _setting_button;
 
     public:
-        SettingsMenu(unsigned int width, unsigned int height, sf::Music* menu_music);
+        SettingsMenu(unsigned int width, unsigned int height,
+#ifdef AUDIO_ENABLED
+            sf::Music* menu_music
+#else
+            void* menu_music = nullptr
+#endif
+        );
         ~SettingsMenu() override;
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height) override;
