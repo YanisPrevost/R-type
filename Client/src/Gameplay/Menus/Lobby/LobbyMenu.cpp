@@ -10,30 +10,12 @@
 #include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
 
-LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false)
-, _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
+LobbyMenu::LobbyMenu(unsigned int width, unsigned int height, int client_id)
+    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false), _local_client_id(client_id), _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 {
     loadResources();
     updatePositions(width, height);
     updateInfo();
-
-    // Configuration du rect du shop
-    _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
-    _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
-    _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
-    _shop_ui_background.setOutlineThickness(3.0f);
-    _shop_ui_background.setPosition(width / 2.0f - 300.0f, height / 2.0f - 200.0f);
-
-    _shop_ui_text.setFont(_font);
-    _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
-    _shop_ui_text.setCharacterSize(30);
-    _shop_ui_text.setFillColor(sf::Color::White);
-    _shop_ui_text.setPosition(width / 2.0f - 100.0f, height / 2.0f - 50.0f);
-
-    _debug_text.setFont(_font);
-    _debug_text.setCharacterSize(16);
-    _debug_text.setFillColor(sf::Color::White);
-    _debug_text.setPosition(10.0f, 10.0f);
 }
 
 LobbyMenu::~LobbyMenu()
@@ -51,6 +33,23 @@ void LobbyMenu::loadResources()
     _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
+        // Configuration du rect du shop
+    _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
+    _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
+    _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
+    _shop_ui_background.setOutlineThickness(3.0f);
+    _shop_ui_background.setPosition(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f);
+
+    _shop_ui_text.setFont(_font);
+    _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
+    _shop_ui_text.setCharacterSize(30);
+    _shop_ui_text.setFillColor(sf::Color::White);
+    _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
+
+    _debug_text.setFont(_font);
+    _debug_text.setCharacterSize(16);
+    _debug_text.setFillColor(sf::Color::White);
+    _debug_text.setPosition(10.0f, 10.0f);
 
 }
 
@@ -71,16 +70,32 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
 
 void LobbyMenu::checkCollisions(entt::registry& registry)
 {
-    auto collision = CollisionUtils::check_collision<Components::PlayerShip, Components::ShopEntity>( registry );
+    auto player_view = registry.view<Components::PlayerShip, Components::Sprite, Components::NetworkId>();
+    auto shop_view = registry.view<Components::ShopEntity, Components::Sprite>();
+    bool local_player_colliding = false;
+    entt::entity colliding_shop_entity = entt::null;
 
-    if (collision.has_value()) {
-        auto [player_entity, shop_entity] = collision.value();
+    for (auto player_entity : player_view) {
+        auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
+        if (player_net_id.client_id != _local_client_id) { continue; }
+        auto& player_sprite = player_view.get<Components::Sprite>(player_entity);
+        for (auto shop_entity : shop_view) {
+            auto& shop_sprite = shop_view.get<Components::Sprite>(shop_entity);
+            if (player_sprite.sprite.getGlobalBounds().intersects(shop_sprite.sprite.getGlobalBounds())) {
+                local_player_colliding = true;
+                colliding_shop_entity = shop_entity;
+                break;
+            }
+        }
+        if (local_player_colliding) { break; }
+    }
+
+    if (local_player_colliding && colliding_shop_entity != entt::null) {
         _is_hovering_shop = true;
-        _current_shop_entity = shop_entity;
-        updateShopTexture(registry, shop_entity, true);
+        _current_shop_entity = colliding_shop_entity;
+        updateShopTexture(registry, colliding_shop_entity, true);
     } else {
         _is_hovering_shop = false;
-        auto shop_view = registry.view<Components::ShopEntity>();
         for (auto shop_entity : shop_view) {
             updateShopTexture(registry, shop_entity, false);
         }
@@ -128,12 +143,10 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
     }
-
     _ready_button.render(window);
-
-    std::string debug_str = "FPS: " + std::to_string(static_cast<int>(fps)) + 
-                          "\nPacket Loss: " + std::to_string(static_cast<int>(packet_loss)) + "%" +
-                          "\nPing: " + std::to_string(static_cast<int>(ping)) + "ms";
+    std::string debug_str = "FPS: " + std::to_string(static_cast<int>(fps)) +
+        "\nPacket Loss: " + std::to_string(static_cast<int>(packet_loss)) + "%" +
+        "\nPing: " + std::to_string(static_cast<int>(ping)) + "ms";
     _debug_text.setString(debug_str);
     window.draw(_debug_text);
 }

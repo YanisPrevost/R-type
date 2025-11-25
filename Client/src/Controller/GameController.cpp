@@ -59,7 +59,7 @@ void GameController::initMenus()
     _settings_menu = std::make_unique<SettingsMenu>(_window_width, _window_height, nullptr);
 #endif
     _connect_menu = std::make_unique<ConnectMenu>(_window_width, _window_height);
-    _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height);
+    _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height, _client.getClientId());
 }
 
 void GameController::handleEvents()
