@@ -24,10 +24,11 @@ struct ShipData {
 
 class ManageData {
     private:
-        std::vector<uint8_t> _network_buffer;
         std::atomic<bool>& _connected;
         int& _client_id;
         bool _is_debug_mode;
+        uint32_t _last_ship_seq = 0;
+        std::vector<uint8_t> _network_buffer;
 
         std::function<void(int)> _on_player_count_update;
         std::function<void(float, float)> _on_ship_position;

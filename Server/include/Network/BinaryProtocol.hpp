@@ -67,7 +67,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeHello();
         static std::vector<uint8_t> serializeID(int32_t client_id);
         static std::vector<uint8_t> serializePlayerCount(int32_t count);
-        static std::vector<uint8_t> serializeShips(const std::vector<ShipPosition>& ships);
+        static std::vector<uint8_t> serializeShips(const std::vector<ShipPosition>& ships, uint32_t seq_id);
         static std::vector<uint8_t> serializePlayerNames(const std::vector<PlayerName>& players);
         static std::vector<uint8_t> serializeDisconnect();
         static std::vector<uint8_t> serializeSetName(const std::string& name);
@@ -77,7 +77,7 @@ class BinaryProtocol {
         static MessageType getMessageType(const uint8_t* data, size_t length);
         static int32_t deserializeID(const uint8_t* data, size_t length);
         static int32_t deserializePlayerCount(const uint8_t* data, size_t length);
-        static std::vector<ShipPosition> deserializeShips(const uint8_t* data, size_t length);
+        static std::pair<uint32_t, std::vector<ShipPosition>> deserializeShips(const uint8_t* data, size_t length);
         static std::vector<PlayerName> deserializePlayerNames(const uint8_t* data, size_t length);
         static std::string deserializeSetName(const uint8_t* data, size_t length);
         static InputKey deserializeInput(const uint8_t* data, size_t length);
@@ -86,12 +86,14 @@ class BinaryProtocol {
         // Helper functions for writing binary data
         static void writeUint8(std::vector<uint8_t>& buffer, uint8_t value);
         static void writeInt32(std::vector<uint8_t>& buffer, int32_t value);
+        static void writeUint32(std::vector<uint8_t>& buffer, uint32_t value);
         static void writeFloat(std::vector<uint8_t>& buffer, float value);
         static void writeString(std::vector<uint8_t>& buffer, const std::string& str);
 
         // Helper functions for reading binary data
         static uint8_t readUint8(const uint8_t* data, size_t& offset);
         static int32_t readInt32(const uint8_t* data, size_t& offset);
+        static uint32_t readUint32(const uint8_t* data, size_t& offset);
         static float readFloat(const uint8_t* data, size_t& offset);
         static std::string readString(const uint8_t* data, size_t& offset, size_t max_length);
     };

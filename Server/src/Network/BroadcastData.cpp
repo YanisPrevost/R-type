@@ -52,7 +52,7 @@ void MessageHandler::broadcastShipPositions()
         std::cout << std::endl;
     }
 
-    auto data = BINARY::BinaryProtocol::serializeShips(ships);
+    auto data = BINARY::BinaryProtocol::serializeShips(ships, _sequence_id ++);
     broadcastToAll(data);
 }
 
