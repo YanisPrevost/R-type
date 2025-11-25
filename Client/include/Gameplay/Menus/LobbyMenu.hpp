@@ -23,6 +23,11 @@ class LobbyMenu : public BaseMenu {
         int _player_count;
         sf::Texture _shop_hover_texture;
         std::map<entt::entity, const sf::Texture*> _original_shop_textures;
+        bool _is_shop_open;
+        bool _is_hovering_shop;
+        entt::entity _current_shop_entity;
+        sf::RectangleShape _shop_ui_background;
+        sf::Text _shop_ui_text;
 
     public:
         LobbyMenu(unsigned int width, unsigned int height);
@@ -30,9 +35,13 @@ class LobbyMenu : public BaseMenu {
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height) override;
         void checkCollisions(entt::registry& registry);
+        void displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);
         void render(sf::RenderWindow& window) override { (void)window; }
-        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);  // Surcharge
+        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);
         void setPlayerCount(int count);
         void updateInfo();
         void updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding);
+        void handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key);
+        bool isShopOpen() const { return _is_shop_open; }
+        bool isHoveringShop() const { return _is_hovering_shop; }
 };

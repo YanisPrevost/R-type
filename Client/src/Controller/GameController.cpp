@@ -109,6 +109,8 @@ void GameController::update()
 
 void GameController::handlePlayerInput()
 {
+    // Ne pas traiter les inputs ZQSD si le shop est ouvert
+    if (_current_state == LOBBY && _lobby_menu->isShopOpen()) { return; }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
         _client.sendBinaryMessage(input_msg);

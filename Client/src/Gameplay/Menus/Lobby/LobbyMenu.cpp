@@ -10,11 +10,24 @@
 #include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
 
-LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height), _player_count(1)
+LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false)
 {
     loadResources();
     updatePositions(width, height);
     updateInfo();
+
+    // Configuration du rect du shop
+    _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
+    _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
+    _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
+    _shop_ui_background.setOutlineThickness(3.0f);
+    _shop_ui_background.setPosition(width / 2.0f - 300.0f, height / 2.0f - 200.0f);
+
+    _shop_ui_text.setFont(_font);
+    _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
+    _shop_ui_text.setCharacterSize(30);
+    _shop_ui_text.setFillColor(sf::Color::White);
+    _shop_ui_text.setPosition(width / 2.0f - 100.0f, height / 2.0f - 50.0f);
 }
 
 LobbyMenu::~LobbyMenu()
@@ -26,12 +39,10 @@ void LobbyMenu::loadResources()
     if (!_bg_texture.loadFromFile("assets/background/lobby_bg.png")) {
         std::cerr << "Erreur: Impossible de charger lobby_bg.png" << std::endl;
     }
-    _bg_sprite.setTexture(_bg_texture);
-
     if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png")) {
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
     }
-
+    _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
 }
@@ -49,15 +60,17 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
 }
 
-void LobbyMenu::checkCollisions(entt::registry& registry) {
-    auto collision = CollisionUtils::check_collision<Components::PlayerShip, Components::ShopEntity>(
-        registry,
-        80.0f
-    );
+void LobbyMenu::checkCollisions(entt::registry& registry)
+{
+    auto collision = CollisionUtils::check_collision<Components::PlayerShip, Components::ShopEntity>( registry );
+
     if (collision.has_value()) {
         auto [player_entity, shop_entity] = collision.value();
+        _is_hovering_shop = true;
+        _current_shop_entity = shop_entity;
         updateShopTexture(registry, shop_entity, true);
     } else {
+        _is_hovering_shop = false;
         auto shop_view = registry.view<Components::ShopEntity>();
         for (auto shop_entity : shop_view) {
             updateShopTexture(registry, shop_entity, false);
@@ -65,10 +78,8 @@ void LobbyMenu::checkCollisions(entt::registry& registry) {
     }
 }
 
-void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
+void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
 {
-    window.draw(_bg_sprite);
-
     auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
 
     for (auto entity : view) {
@@ -94,8 +105,20 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
             }
         }
     }
+}
+
+void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
+{
+    window.draw(_bg_sprite);
+
+    displayEntities(window, registry, player_names);
     checkCollisions(registry);
+
     window.draw(_info_text);
+    if (_is_shop_open) {
+        window.draw(_shop_ui_background);
+        window.draw(_shop_ui_text);
+    }
 }
 
 void LobbyMenu::setPlayerCount(int count)
@@ -129,6 +152,23 @@ void LobbyMenu::updateShopTexture(entt::registry& registry, entt::entity shop_en
         if (it != _original_shop_textures.end() && it->second != nullptr) {
             sprite_comp.texture = it->second;
             sprite_comp.sprite.setTexture(*it->second);
+        }
+    }
+}
+
+void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key)
+{
+    // Touche E pour ouvrir/fermer le shop
+    if (key.code == sf::Keyboard::E) {
+        if (_is_hovering_shop && !_is_shop_open) {
+            _is_shop_open = true;
+            auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
+            component.horizontal_speed = 0.0f; // stop le deplacement du shop
+
+        } else if (_is_shop_open) {
+            _is_shop_open = false;
+            auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
+            component.horizontal_speed = -50.0f; // restaure le deplacement
         }
     }
 }

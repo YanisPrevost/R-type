@@ -17,19 +17,16 @@
 namespace CollisionUtils {
 
     template<typename Tag1, typename Tag2>
-    std::optional<std::pair<entt::entity, entt::entity>> check_collision( entt::registry& registry, float proximity_distance )
+    std::optional<std::pair<entt::entity, entt::entity>> check_collision( entt::registry& registry )
     {
-        auto view1 = registry.view<Tag1, Components::Position>();
-        auto view2 = registry.view<Tag2, Components::Position>();
+        auto view1 = registry.view<Tag1, Components::Sprite>();
+        auto view2 = registry.view<Tag2, Components::Sprite>();
 
         for (auto entity1 : view1) {
-            auto& pos1 = view1.template get<Components::Position>(entity1);
+            auto& sprite1 = view1.template get<Components::Sprite>(entity1);
             for (auto entity2 : view2) {
-                auto& pos2 = view2.template get<Components::Position>(entity2);
-                float dx = pos1.x - pos2.x;
-                float dy = pos1.y - pos2.y;
-                float distance = std::sqrt(dx * dx + dy * dy);
-                if (distance <= proximity_distance) {
+                auto& sprite2 = view2.template get<Components::Sprite>(entity2);
+                if (sprite1.sprite.getGlobalBounds().intersects(sprite2.sprite.getGlobalBounds())) {
                     return std::make_pair(entity1, entity2);
                 }
             }
@@ -38,20 +35,17 @@ namespace CollisionUtils {
     }
 
     template<typename Tag1, typename Tag2>
-    std::vector<std::pair<entt::entity, entt::entity>> get_all_collisions( entt::registry& registry, float proximity_distance )
-    {
+    std::vector<std::pair<entt::entity, entt::entity>> get_all_collisions( entt::registry& registry ) {
+
         std::vector<std::pair<entt::entity, entt::entity>> collisions;
-        auto view1 = registry.view<Tag1, Components::Position>();
-        auto view2 = registry.view<Tag2, Components::Position>();
+        auto view1 = registry.view<Tag1, Components::Sprite>();
+        auto view2 = registry.view<Tag2, Components::Sprite>();
 
         for (auto entity1 : view1) {
-            auto& pos1 = view1.template get<Components::Position>(entity1);
+            auto& sprite1 = view1.template get<Components::Sprite>(entity1);
             for (auto entity2 : view2) {
-                auto& pos2 = view2.template get<Components::Position>(entity2);
-                float dx = pos1.x - pos2.x;
-                float dy = pos1.y - pos2.y;
-                float distance = std::sqrt(dx * dx + dy * dy);
-                if (distance <= proximity_distance) {
+                auto& sprite2 = view2.template get<Components::Sprite>(entity2);
+                if (sprite1.sprite.getGlobalBounds().intersects(sprite2.sprite.getGlobalBounds())) {
                     collisions.emplace_back(entity1, entity2);
                 }
             }
@@ -60,9 +54,9 @@ namespace CollisionUtils {
     }
 
     template<typename Tag1, typename Tag2>
-    bool has_collision( entt::registry& registry, float proximity_distance )
+    bool has_collision( entt::registry& registry )
     {
-        return check_collision<Tag1, Tag2>(registry, proximity_distance).has_value();
+        return check_collision<Tag1, Tag2>(registry).has_value();
     }
 
 } // namespace CollisionUtils
