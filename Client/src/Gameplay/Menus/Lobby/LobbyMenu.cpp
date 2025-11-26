@@ -15,6 +15,7 @@ LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, 
     _player_count = 1;
     _is_shop_open = false;
     _is_hovering_shop = false;
+    _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     loadResources();
     updatePositions(width, height);
     updateInfo();
@@ -32,7 +33,6 @@ void LobbyMenu::loadResources()
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
     if (!_chat_bg_texture.loadFromFile("assets/background/chat_overlay.png"))
         std::cerr << "Erreur: Impossible de charger chat_overlay.png" << std::endl;
-    _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
@@ -48,7 +48,9 @@ void LobbyMenu::loadResources()
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
     _chat_bg.setTexture(_chat_bg_texture);
-    _chat_bg.setPosition(_window_width - _chat_bg_texture.getSize().x, _window_height - _chat_bg_texture.getSize().y);
+    _chat_bg.setScale(1.35f, 1.35f);
+    sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
+    _chat_bg.setOrigin(chatBounds.left + chatBounds.width, chatBounds.top + chatBounds.height);
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
@@ -63,8 +65,12 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setCharacterSize(static_cast<unsigned int>(height * 0.053f));
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
-    _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.7f));
-    // _chat_bg.setPosition(width * 0.833f, height * 0.833f);
+    _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
+    _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
+    sf::Vector2u chatTexSize = _chat_bg_texture.getSize();
+    float scaleX = (static_cast<float>(width) * 0.35f);
+    float scaleY = (static_cast<float>(height) * 0.40f);
+    _chat_bg.setScale(scaleX, scaleY);
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
@@ -153,6 +159,7 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
     checkCollisions(registry, local_client_id);
     _ready_button.render(window);
     window.draw(_chat_bg);
+    renderChatMessages(window);
 }
 
 void LobbyMenu::setPlayerCount(int count)
@@ -221,4 +228,41 @@ int LobbyMenu::handleHover(int x, int y)
 
     if (readyHover) return 1;
     return 0;
+}
+
+void LobbyMenu::addChatMessage(const std::string& playerName, const std::string& message)
+{
+    // ChatMessage msg;
+    // msg.message = message;
+    // _chat_messages.push_back(msg);
+    // if (_chat_messages.size() > MAX_MESSAGES) {
+    //     _chat_messages.pop_front();
+    // }
+}
+
+void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
+{
+    // if (_chat_messages.empty()) {
+    //     return;
+    // }
+    // sf::FloatRect chatBounds = _chat_bg.getGlobalBounds();
+    // float startX = chatBounds.left + 20.0f;
+    // float startY = chatBounds.top + chatBounds.height - 30.0f;
+    // float lineHeight = 25.0f;
+    // int messageIndex = 0;
+    // for (auto it = _chat_messages.rbegin(); it != _chat_messages.rend(); ++it) {
+    //     sf::Text messageText;
+    //     messageText.setFont(_font);
+    //     messageText.setCharacterSize(16);
+    //     messageText.setFillColor(sf::Color::White);
+    //     messageText.setOutlineColor(sf::Color::Black);
+    //     messageText.setOutlineThickness(1);
+
+    //     std::string fullMessage = it->message;
+    //     messageText.setString(fullMessage);
+    //     float yPos = startY - (messageIndex * lineHeight);
+    //     messageText.setPosition(startX, yPos);
+    //     window.draw(messageText);
+    //     messageIndex++;
+    // }
 }

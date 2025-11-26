@@ -11,6 +11,7 @@
 #include <SFML/Window.hpp>
 #include <string>
 #include <map>
+#include <deque>
 #include <entt.hpp>
 #include "BaseMenu.hpp"
 #include "../../Utils/CollisionUtils.hpp"
@@ -28,6 +29,12 @@ class LobbyMenu : public BaseMenu {
         sf::Text _info_text;
         sf::Sprite _chat_bg;
         sf::Texture _chat_bg_texture;
+
+        struct ChatMessage {
+            std::string message;
+        };
+        std::deque<ChatMessage> _chat_messages;
+        static const int MAX_MESSAGES = 10;
 
         Button _ready_button;
 
@@ -50,6 +57,10 @@ class LobbyMenu : public BaseMenu {
         void handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key);
         bool isShopOpen() const { return _is_shop_open; }
         bool isHoveringShop() const { return _is_hovering_shop; }
+
+        // Chat methods
+        void addChatMessage(const std::string& playerName, const std::string& message);
+        void renderChatMessages(sf::RenderWindow& window);
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);
