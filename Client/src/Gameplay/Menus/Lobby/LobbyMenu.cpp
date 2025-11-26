@@ -98,7 +98,8 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 
 void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
 {
-    auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
+    // Players
+    auto view = registry.view<Components::PlayerShip,Components::ShopEntity, Components::Position, Components::Sprite>();
 
     for (auto entity : view) {
         auto& pos = view.get<Components::Position>(entity);
@@ -106,6 +107,7 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
         sprite_comp.sprite.setPosition(pos.x, pos.y);
         window.draw(sprite_comp.sprite);
         if (registry.all_of<Components::NetworkId>(entity)) {
+            // Players Names
             auto& net_id = registry.get<Components::NetworkId>(entity);
             auto it = player_names.find(net_id.client_id);
             if (it != player_names.end()) {
@@ -123,21 +125,28 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
             }
         }
     }
+    // Shop
+    auto shop_view = registry.view<Components::ShopEntity, Components::Position, Components::Sprite>();
+
+    for (auto shop_entity : shop_view) {
+        auto& pos = shop_view.get<Components::Position>(shop_entity);
+        auto& sprite_comp = shop_view.get<Components::Sprite>(shop_entity);
+        sprite_comp.sprite.setPosition(pos.x, pos.y);
+        window.draw(sprite_comp.sprite);
+    }
 }
 
 void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id)
 {
     window.draw(_bg_sprite);
-
-    displayEntities(window, registry, player_names);
-    checkCollisions(registry, local_client_id);
-
     window.draw(_info_text);
     if (_is_shop_open) {
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
     }
     _ready_button.render(window);
+    displayEntities(window, registry, player_names);
+    checkCollisions(registry, local_client_id);
 }
 
 void LobbyMenu::setPlayerCount(int count)

@@ -172,7 +172,6 @@ void GameController::render()
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names, _client.getClientId());
-            _ecs_manager.render(_window);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;
