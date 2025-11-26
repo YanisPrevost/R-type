@@ -9,12 +9,16 @@
 #include "../../../../include/ECS/Components.hpp"
 #include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
+#include <algorithm>
 
-LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height)
+LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
+    BaseMenu(width, height),
+    _chat_input("assets/button/chat_input.png", _font, 16, 15)
 {
     _player_count = 1;
     _is_shop_open = false;
     _is_hovering_shop = false;
+    _is_sending_message = false;
     _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     loadResources();
     updatePositions(width, height);
@@ -48,9 +52,11 @@ void LobbyMenu::loadResources()
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
     _chat_bg.setTexture(_chat_bg_texture);
-    _chat_bg.setScale(1.35f, 1.35f);
+    _chat_bg.setScale(1.3f, 1.3f);
     sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
     _chat_bg.setOrigin(chatBounds.left + chatBounds.width, chatBounds.top + chatBounds.height);
+    _chat_input.setSpriteScale(sf::Vector2f(0.2f, 0.2f));
+    _chat_input.setPlaceholder("Type message...");
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
@@ -67,10 +73,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
     _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
-    sf::Vector2u chatTexSize = _chat_bg_texture.getSize();
-    float scaleX = (static_cast<float>(width) * 0.35f);
-    float scaleY = (static_cast<float>(height) * 0.40f);
-    _chat_bg.setScale(scaleX, scaleY);
+    _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 400, _chat_bg.getPosition().y - 100});
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
@@ -159,7 +162,8 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
     checkCollisions(registry, local_client_id);
     _ready_button.render(window);
     window.draw(_chat_bg);
-    renderChatMessages(window);
+    //renderChatMessages(window);
+    _chat_input.render(window);
 }
 
 void LobbyMenu::setPlayerCount(int count)
@@ -201,15 +205,14 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
 {
     // Touche E pour ouvrir/fermer le shop
     if (key.code == sf::Keyboard::E) {
+        auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
         if (_is_hovering_shop && !_is_shop_open) {
             _is_shop_open = true;
-            auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
-            component.horizontal_speed = 0.0f; // stop le deplacement du shop
+            component.horizontal_speed = 0.0f;
 
         } else if (_is_shop_open) {
             _is_shop_open = false;
-            auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
-            component.horizontal_speed = -50.0f; // restaure le deplacement
+            component.horizontal_speed = -50.0f;
         }
     }
 }
@@ -233,8 +236,10 @@ int LobbyMenu::handleHover(int x, int y)
 void LobbyMenu::addChatMessage(const std::string& playerName, const std::string& message)
 {
     // ChatMessage msg;
-    // msg.message = message;
+    // msg.message = playerName + ": " + message;
     // _chat_messages.push_back(msg);
+
+    // // Limite à 10 messages - supprime le plus ancien si dépassé
     // if (_chat_messages.size() > MAX_MESSAGES) {
     //     _chat_messages.pop_front();
     // }
@@ -245,24 +250,61 @@ void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
     // if (_chat_messages.empty()) {
     //     return;
     // }
+
     // sf::FloatRect chatBounds = _chat_bg.getGlobalBounds();
     // float startX = chatBounds.left + 20.0f;
-    // float startY = chatBounds.top + chatBounds.height - 30.0f;
-    // float lineHeight = 25.0f;
+    // float startY = chatBounds.top + chatBounds.height - 60.0f;  // Au-dessus du champ de saisie
+    // float lineHeight = 22.0f;
+
+    // // Afficher les messages du plus récent (en bas) au plus ancien (en haut)
     // int messageIndex = 0;
     // for (auto it = _chat_messages.rbegin(); it != _chat_messages.rend(); ++it) {
     //     sf::Text messageText;
     //     messageText.setFont(_font);
-    //     messageText.setCharacterSize(16);
+    //     messageText.setCharacterSize(14);
     //     messageText.setFillColor(sf::Color::White);
     //     messageText.setOutlineColor(sf::Color::Black);
     //     messageText.setOutlineThickness(1);
-
-    //     std::string fullMessage = it->message;
-    //     messageText.setString(fullMessage);
+    //     messageText.setString(it->message);
     //     float yPos = startY - (messageIndex * lineHeight);
     //     messageText.setPosition(startX, yPos);
     //     window.draw(messageText);
     //     messageIndex++;
     // }
+}
+
+void LobbyMenu::handleChatInput(sf::Uint32 unicode)
+{
+    if (_chat_input.isActive()) {
+        if (unicode == 13) {  // Enter key
+            sendChatMessage();
+        } else {
+            _chat_input.handleInput(unicode);
+        }
+    }
+}
+
+void LobbyMenu::handleChatClick(int x, int y)
+{
+    if (_chat_input.isClicked(x, y)) {
+        _chat_input.setActive(true);
+        _is_sending_message = true;
+    } else {
+        _chat_input.setActive(false);
+        _is_sending_message = false;
+    }
+}
+
+void LobbyMenu::sendChatMessage()
+{
+    std::string message = _chat_input.getValue();
+
+    if (message.empty() || message == "Type message...") {
+        return;
+    }
+    std::cout << "[CHAT] Message to send: " << message << std::endl;
+    addChatMessage("YOU", message);
+    _chat_input.clear();
+    _chat_input.setActive(false);
+    _is_sending_message = false;
 }

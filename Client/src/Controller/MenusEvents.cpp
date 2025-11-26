@@ -131,6 +131,11 @@ void GameController::handleLobbyEvents(const sf::Event& event)
         if (action == 1) {
             // READY ACTION TO IMPLEMENT
         }
+        _lobby_menu->handleChatClick(mouse_pos.x, mouse_pos.y);
+    }
+
+    if (event.type == sf::Event::TextEntered) {
+        _lobby_menu->handleChatInput(event.text.unicode);
     }
 
     if (event.type == sf::Event::MouseMoved) {

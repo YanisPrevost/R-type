@@ -15,6 +15,7 @@
 #include <entt.hpp>
 #include "BaseMenu.hpp"
 #include "../../Utils/CollisionUtils.hpp"
+#include "../../Elements/TextInputField.hpp"
 
 class LobbyMenu : public BaseMenu {
     private:
@@ -35,11 +36,13 @@ class LobbyMenu : public BaseMenu {
         };
         std::deque<ChatMessage> _chat_messages;
         static const int MAX_MESSAGES = 10;
+        TextInputField _chat_input;
 
         Button _ready_button;
 
         bool _is_shop_open;
         bool _is_hovering_shop;
+        bool _is_sending_message;
         int _player_count;
 
     public:
@@ -56,11 +59,15 @@ class LobbyMenu : public BaseMenu {
         void updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding);
         void handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key);
         bool isShopOpen() const { return _is_shop_open; }
+        bool isSendingMessage() const { return _is_sending_message; }
         bool isHoveringShop() const { return _is_hovering_shop; }
 
         // Chat methods
         void addChatMessage(const std::string& playerName, const std::string& message);
         void renderChatMessages(sf::RenderWindow& window);
+        void handleChatInput(sf::Uint32 unicode);
+        void handleChatClick(int x, int y);
+        void sendChatMessage();
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);

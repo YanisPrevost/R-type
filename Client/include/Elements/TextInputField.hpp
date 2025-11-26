@@ -24,6 +24,7 @@ class TextInputField {
         void setPosition(sf::Vector2f pos);
         void setSize(sf::Vector2f size);
         void setPlaceholder(const std::string& placeholder);
+        void setSpriteScale(sf::Vector2f scale);
 
         void setActive(bool active);
         bool isActive() const { return _active; }
@@ -35,4 +36,5 @@ class TextInputField {
         void applyHover(bool hover);
         void render(sf::RenderWindow& window);
         const std::string& getValue() const { return _value.empty() ? _placeholder : _value; }
+        void clear();
 };

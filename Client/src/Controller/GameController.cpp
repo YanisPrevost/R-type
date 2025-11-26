@@ -127,7 +127,7 @@ void GameController::update()
 
 void GameController::handlePlayerInput()
 {
-    if (_current_state == LOBBY && _lobby_menu->isShopOpen()) { return; }
+    if (_current_state == LOBBY && (_lobby_menu->isShopOpen() || _lobby_menu->isSendingMessage())) { return; }
 
     if (_input_clock.getElapsedTime().asMilliseconds() < 30) { return; }
 

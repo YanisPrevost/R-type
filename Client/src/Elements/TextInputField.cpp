@@ -65,14 +65,24 @@ void TextInputField::setPlaceholder(const std::string& placeholder)
     }
 }
 
+void TextInputField::setSpriteScale(sf::Vector2f scale)
+{
+    _backgroundSprite.setScale(scale);
+}
+
 void TextInputField::setActive(bool active)
 {
     _active = active;
 
-    // Visual feedback
     _backgroundSprite.setColor(
         _active ? sf::Color(255,255,255) : sf::Color(200,200,200)
     );
+
+    if (_value.empty()) {
+        _text.setFillColor(_active ? sf::Color::White : sf::Color(150, 150, 150));
+    } else {
+        _text.setFillColor(sf::Color::White);
+    }
 }
 
 bool TextInputField::isClicked(int x, int y)
@@ -103,8 +113,7 @@ void TextInputField::handleInput(sf::Uint32 unicode)
     if (unicode == 8) {
         if (!_value.empty())
             _value.pop_back();
-    }
-    else if (unicode >= 32 && unicode < 128 && _value.size() < _maxChars) {
+    } else if (unicode >= 32 && unicode < 128 && _value.size() < _maxChars) {
         _value += static_cast<char>(unicode);
     }
 
@@ -121,4 +130,11 @@ void TextInputField::render(sf::RenderWindow& window)
 {
     window.draw(_backgroundSprite);
     window.draw(_text);
+}
+
+void TextInputField::clear()
+{
+    _value.clear();
+    _text.setString(_placeholder);
+    _text.setFillColor(sf::Color(150, 150, 150));
 }
