@@ -17,6 +17,8 @@
 #include "../../Utils/CollisionUtils.hpp"
 #include "../../Elements/TextInputField.hpp"
 
+class ManageClient;  // Forward declaration
+
 class LobbyMenu : public BaseMenu {
     private:
         std::map<entt::entity, const sf::Texture*> _original_shop_textures;
@@ -44,6 +46,7 @@ class LobbyMenu : public BaseMenu {
         bool _is_hovering_shop;
         bool _is_sending_message;
         int _player_count;
+        ManageClient* _client;
 
     public:
         LobbyMenu(unsigned int width, unsigned int height);
@@ -68,6 +71,7 @@ class LobbyMenu : public BaseMenu {
         void handleChatInput(sf::Uint32 unicode);
         void handleChatClick(int x, int y);
         void sendChatMessage();
+        void setClient(ManageClient* client) { _client = client; }
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);

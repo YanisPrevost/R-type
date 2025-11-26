@@ -33,6 +33,12 @@ void GameController::setupNetworkCallbacks()
         _player_names = names;
     });
 
+    _client.setChatMessageCallback([this](const std::string& message) {
+        if (_lobby_menu) {
+            _lobby_menu->addChatMessage(message);
+        }
+    });
+
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
         // Collect current player IDs
         std::set<int> current_ids;

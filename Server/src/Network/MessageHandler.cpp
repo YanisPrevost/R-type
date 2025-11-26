@@ -80,6 +80,9 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
             case BINARY::MessageType::PING:
                 handlePing(data, length, client_id);
                 break;
+            case BINARY::MessageType::CHAT_MESSAGE:
+                handleChatMessage(data, length, client_id);
+                break;
             default:
                 if (_is_debug_mode) {
                     std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
@@ -106,4 +109,21 @@ void MessageHandler::handlePing(const uint8_t* data, size_t length, int client_i
     uint64_t timestamp = BINARY::BinaryProtocol::deserializePingPong(data, length);
     auto pong_msg = BINARY::BinaryProtocol::serializePong(timestamp);
     sendToClient(pong_msg, client_id);
+}
+
+void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int client_id)
+{
+    std::string message_content = BINARY::BinaryProtocol::deserializeChatMessage(data, length);
+    ClientInfo* client = _client_manager.getClient(client_id);
+
+    if (client) {
+        std::string sender_name = client->name.empty() ? "Player" + std::to_string(client_id) : client->name;
+        // Formatter le message complet : "Pseudo: message"
+        std::string formatted_message = sender_name + ": " + message_content;
+        if (_is_debug_mode) {
+            std::cout << "[SERVER] Chat message from " << sender_name << ": " << message_content << std::endl;
+        }
+        auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(formatted_message);
+        broadcastToAll(chat_data);
+    }
 }

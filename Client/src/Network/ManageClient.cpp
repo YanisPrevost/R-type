@@ -123,3 +123,16 @@ void ManageClient::sendPing()
     sendBinaryMessage(ping_msg);
 }
 
+void ManageClient::sendChatMessage(const std::string& message)
+{
+    if (!_connected) {
+        std::cerr << "[CLIENT] Impossible d'envoyer le message : non connecté" << std::endl;
+        return;
+    }
+    if (message.empty()) {
+        return;
+    }
+    auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(message);
+    sendBinaryMessage(chat_data);
+}
+

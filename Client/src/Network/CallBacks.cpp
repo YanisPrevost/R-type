@@ -30,6 +30,11 @@ void ManageData::setPlayerNamesCallback(std::function<void(const std::map<int, s
     _on_player_names_update = callback;
 }
 
+void ManageData::setChatMessageCallback(std::function<void(const std::string&)> callback)
+{
+    _on_chat_message = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -50,4 +55,9 @@ void ManageClient::setShipsUpdateCallback(std::function<void(const std::map<int,
 void ManageClient::setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback)
 {
     _data_manager->setPlayerNamesCallback(callback);
+}
+
+void ManageClient::setChatMessageCallback(std::function<void(const std::string&)> callback)
+{
+    _data_manager->setChatMessageCallback(callback);
 }

@@ -75,7 +75,7 @@ void TextInputField::setActive(bool active)
     _active = active;
 
     _backgroundSprite.setColor(
-        _active ? sf::Color(255,255,255) : sf::Color(200,200,200)
+        _active ? sf::Color(255,255,255) : sf::Color(200, 200, 200)
     );
 
     if (_value.empty()) {

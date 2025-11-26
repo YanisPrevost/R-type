@@ -45,6 +45,7 @@ class ManageClient {
         void connectToServer(const std::string& ip, int port);
         void sendBinaryMessage(const std::vector<uint8_t>& data);
         void sendPing();
+        void sendChatMessage(const std::string& message);
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
@@ -55,4 +56,5 @@ class ManageClient {
         void setShipPositionCallback(std::function<void(float, float)> callback);
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
+        void setChatMessageCallback(std::function<void(const std::string&)> callback);
 };

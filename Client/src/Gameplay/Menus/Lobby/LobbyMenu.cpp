@@ -8,17 +8,20 @@
 #include "../../../../include/Gameplay/Menus/LobbyMenu.hpp"
 #include "../../../../include/ECS/Components.hpp"
 #include "../../../../include/Utils/CollisionUtils.hpp"
+#include "../../../../include/Network/ManageClient.hpp"
 #include <iostream>
 #include <algorithm>
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
-    _chat_input("assets/button/chat_input.png", _font, 16, 15)
+    _chat_input("assets/button/chat_input.png", _font, 16, 32)
 {
     _player_count = 1;
     _is_shop_open = false;
     _is_hovering_shop = false;
     _is_sending_message = false;
+    _client = nullptr;
+    _current_shop_entity = entt::null;
     _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     loadResources();
     updatePositions(width, height);
@@ -55,7 +58,7 @@ void LobbyMenu::loadResources()
     _chat_bg.setScale(1.3f, 1.3f);
     sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
     _chat_bg.setOrigin(chatBounds.left + chatBounds.width, chatBounds.top + chatBounds.height);
-    _chat_input.setSpriteScale(sf::Vector2f(0.2f, 0.2f));
+    _chat_input.setSpriteScale(sf::Vector2f(0.3f, 0.2f));
     _chat_input.setPlaceholder("Type message...");
 }
 
@@ -162,7 +165,7 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
     checkCollisions(registry, local_client_id);
     _ready_button.render(window);
     window.draw(_chat_bg);
-    //renderChatMessages(window);
+    renderChatMessages(window);
     _chat_input.render(window);
 }
 
@@ -205,6 +208,9 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
 {
     // Touche E pour ouvrir/fermer le shop
     if (key.code == sf::Keyboard::E) {
+        if (_current_shop_entity == entt::null || !registry.valid(_current_shop_entity)) {
+            return;
+        }
         auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
         if (_is_hovering_shop && !_is_shop_open) {
             _is_shop_open = true;
@@ -233,10 +239,10 @@ int LobbyMenu::handleHover(int x, int y)
     return 0;
 }
 
-void LobbyMenu::addChatMessage(const std::string& data)
+void LobbyMenu::addChatMessage(const std::string& message)
 {
     ChatMessage msg;
-    msg.message = data;
+    msg.message = message;
     _chat_messages.push_back(msg);
 
     if (_chat_messages.size() > MAX_MESSAGES) {
@@ -246,7 +252,25 @@ void LobbyMenu::addChatMessage(const std::string& data)
 
 void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 {
+    float start_x = _chat_bg.getPosition().x - 380.0f;
+    float start_y = _chat_bg.getPosition().y - 120.0f;
+    float line_height = 25.0f;
 
+    int message_index = 0;
+    for (const auto& chat_msg : _chat_messages) {
+        sf::Text message_text;
+        message_text.setFont(_font);
+        message_text.setString(chat_msg.message);
+        message_text.setCharacterSize(16);
+        message_text.setFillColor(sf::Color::White);
+        message_text.setOutlineColor(sf::Color::Black);
+        message_text.setOutlineThickness(1);
+
+        float y_position = start_y - ((_chat_messages.size() - 1 - message_index) * line_height);
+        message_text.setPosition(start_x, y_position);
+        window.draw(message_text);
+        message_index++;
+    }
 }
 
 void LobbyMenu::handleChatInput(sf::Uint32 unicode)
@@ -279,7 +303,12 @@ void LobbyMenu::sendChatMessage()
         return;
     }
 
-    // addChatMessage(message);
+    if (_client) {
+        _client->sendChatMessage(message);
+    } else {
+        std::cerr << "[ERROR] Client non initialisé pour l'envoi de messages" << std::endl;
+    }
+
     _chat_input.clear();
     _chat_input.setActive(false);
     _is_sending_message = false;

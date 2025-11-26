@@ -35,6 +35,7 @@ class MessageHandler {
         void handleSetName(const uint8_t* data, size_t length, int client_id);
         void handleInput(const uint8_t* data, size_t length, int client_id);
         void handlePing(const uint8_t* data, size_t length, int client_id);
+        void handleChatMessage(const uint8_t* data, size_t length, int client_id);
 
         // Broadcasting methods
         void broadcastToAll(const std::vector<uint8_t>& data);

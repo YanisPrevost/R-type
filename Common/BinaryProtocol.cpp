@@ -103,6 +103,14 @@ std::vector<uint8_t> BinaryProtocol::serializePong(uint64_t timestamp)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeChatMessage(const std::string& message)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::CHAT_MESSAGE));
+    writeString16(buffer, message);
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -202,6 +210,15 @@ uint64_t BinaryProtocol::deserializePingPong(const uint8_t* data, size_t length)
     return readUint64(data, offset);
 }
 
+std::string BinaryProtocol::deserializeChatMessage(const uint8_t* data, size_t length)
+{
+    if (length < 3) {  // 1 byte type + at least 2 bytes msg_len
+        throw std::runtime_error("Invalid CHAT_MESSAGE: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readString16(data, offset, length - offset);
+}
+
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
 {
     buffer.push_back(value);
@@ -233,6 +250,19 @@ void BinaryProtocol::writeString(std::vector<uint8_t>& buffer, const std::string
     writeUint8(buffer, length);
 
     for (uint8_t i = 0; i < length; ++i) {
+        buffer.push_back(static_cast<uint8_t>(str[i]));
+    }
+}
+
+void BinaryProtocol::writeString16(std::vector<uint8_t>& buffer, const std::string& str)
+{
+    // Limit message to 65535 characters (2 bytes length)
+    uint16_t length = static_cast<uint16_t>(std::min(str.length(), size_t(65535)));
+    // Write length as big-endian uint16
+    buffer.push_back((length >> 8) & 0xFF);
+    buffer.push_back(length & 0xFF);
+
+    for (uint16_t i = 0; i < length; ++i) {
         buffer.push_back(static_cast<uint8_t>(str[i]));
     }
 }
@@ -325,6 +355,26 @@ uint64_t BinaryProtocol::readUint64(const uint8_t* data, size_t& offset)
         static_cast<uint64_t>(data[offset + 7]);
     offset += 8;
     return value;
+}
+
+std::string BinaryProtocol::readString16(const uint8_t* data, size_t& offset, size_t max_length)
+{
+    if (max_length < 2) {
+        throw std::runtime_error("Invalid string16: no length bytes");
+    }
+    // Read big-endian uint16
+    uint16_t length = (static_cast<uint16_t>(data[offset]) << 8) | static_cast<uint16_t>(data[offset + 1]);
+    offset += 2;
+
+    if (offset + length > offset + max_length - 2) {
+        throw std::runtime_error("Invalid string16: length exceeds buffer");
+    }
+    std::string str;
+    str.reserve(length);
+    for (uint16_t i = 0; i < length; ++i) {
+        str.push_back(static_cast<char>(data[offset++]));
+    }
+    return str;
 }
 
 } // namespace BINARY

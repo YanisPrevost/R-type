@@ -34,6 +34,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
             case BINARY::MessageType::PONG:
                 handlePong(data, length);
                 break;
+            case BINARY::MessageType::CHAT_MESSAGE:
+                handleChatMessage(data, length);
+                break;
             default:
                 std::cout << "[CLIENT] Message inconnu" << std::endl;
                 break;
@@ -137,5 +140,19 @@ void ManageData::handlePong(const uint8_t* data, size_t length)
 
     if (current_time >= timestamp) {
         _ping = static_cast<float>(current_time - timestamp);
+    }
+}
+
+void ManageData::handleChatMessage(const uint8_t* data, size_t length)
+{
+    std::string message = BINARY::BinaryProtocol::deserializeChatMessage(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CHAT] " << message << std::endl;
+    }
+
+    // Appeler le callback pour afficher dans l'interface graphique
+    if (_on_chat_message) {
+        _on_chat_message(message);
     }
 }

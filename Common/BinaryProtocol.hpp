@@ -30,6 +30,7 @@ namespace BINARY {
  * - DISCONNECT (0x06): No payload
  * - SET_NAME (0x07): [1 byte: name_len][name_len bytes: name]
  * - INPUT (0x08): [1 byte: key] (Z=0x01, Q=0x02, S=0x03, D=0x04)
+ * - CHAT_MESSAGE (0x0B): [2 bytes: msg_len][msg_len bytes: message]
  */
 
 enum class MessageType : uint8_t {
@@ -42,7 +43,8 @@ enum class MessageType : uint8_t {
     SET_NAME = 0x07,
     INPUT = 0x08,
     PING = 0x09,
-    PONG = 0x0A
+    PONG = 0x0A,
+    CHAT_MESSAGE = 0x0B
 };
 
 enum class InputKey : uint8_t {
@@ -76,6 +78,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeInput(InputKey key);
         static std::vector<uint8_t> serializePing(uint64_t timestamp);
         static std::vector<uint8_t> serializePong(uint64_t timestamp);
+        static std::vector<uint8_t> serializeChatMessage(const std::string& message);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -86,6 +89,7 @@ class BinaryProtocol {
         static std::string deserializeSetName(const uint8_t* data, size_t length);
         static InputKey deserializeInput(const uint8_t* data, size_t length);
         static uint64_t deserializePingPong(const uint8_t* data, size_t length);
+        static std::string deserializeChatMessage(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data
@@ -95,6 +99,7 @@ class BinaryProtocol {
         static void writeUint64(std::vector<uint8_t>& buffer, uint64_t value);
         static void writeFloat(std::vector<uint8_t>& buffer, float value);
         static void writeString(std::vector<uint8_t>& buffer, const std::string& str);
+        static void writeString16(std::vector<uint8_t>& buffer, const std::string& str);
 
         // Helper functions for reading binary data
         static uint8_t readUint8(const uint8_t* data, size_t& offset);
@@ -103,6 +108,7 @@ class BinaryProtocol {
         static uint64_t readUint64(const uint8_t* data, size_t& offset);
         static float readFloat(const uint8_t* data, size_t& offset);
         static std::string readString(const uint8_t* data, size_t& offset, size_t max_length);
+        static std::string readString16(const uint8_t* data, size_t& offset, size_t max_length);
     };
 
 } // namespace BINARY
