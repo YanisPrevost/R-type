@@ -13,7 +13,6 @@ set(CLIENT_SOURCES
     src/Controller/GameEvents.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
-    src/Network/BinaryProtocol.cpp
     src/Network/CallBacks.cpp
     src/Network/ProcessData.cpp
     src/Gameplay/Menus/BaseMenu.cpp
@@ -28,6 +27,7 @@ set(CLIENT_SOURCES
     src/ECS/ECSManager.cpp
     src/Utils/DebugHUD.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
+    ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
 )
 
 # Add stub for MinGW compatibility
@@ -42,6 +42,7 @@ target_include_directories(r-type_client PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Network
     ${CMAKE_CURRENT_SOURCE_DIR}/include/Gameplay/Menus
     ${CMAKE_SOURCE_DIR}/External/
+    ${CMAKE_SOURCE_DIR}/Common
 )
 
 target_link_libraries(r-type_client PRIVATE
