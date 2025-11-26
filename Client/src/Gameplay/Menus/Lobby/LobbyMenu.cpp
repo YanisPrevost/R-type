@@ -233,44 +233,20 @@ int LobbyMenu::handleHover(int x, int y)
     return 0;
 }
 
-void LobbyMenu::addChatMessage(const std::string& playerName, const std::string& message)
+void LobbyMenu::addChatMessage(const std::string& data)
 {
-    // ChatMessage msg;
-    // msg.message = playerName + ": " + message;
-    // _chat_messages.push_back(msg);
+    ChatMessage msg;
+    msg.message = data;
+    _chat_messages.push_back(msg);
 
-    // // Limite à 10 messages - supprime le plus ancien si dépassé
-    // if (_chat_messages.size() > MAX_MESSAGES) {
-    //     _chat_messages.pop_front();
-    // }
+    if (_chat_messages.size() > MAX_MESSAGES) {
+        _chat_messages.pop_front();
+    }
 }
 
 void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 {
-    // if (_chat_messages.empty()) {
-    //     return;
-    // }
 
-    // sf::FloatRect chatBounds = _chat_bg.getGlobalBounds();
-    // float startX = chatBounds.left + 20.0f;
-    // float startY = chatBounds.top + chatBounds.height - 60.0f;  // Au-dessus du champ de saisie
-    // float lineHeight = 22.0f;
-
-    // // Afficher les messages du plus récent (en bas) au plus ancien (en haut)
-    // int messageIndex = 0;
-    // for (auto it = _chat_messages.rbegin(); it != _chat_messages.rend(); ++it) {
-    //     sf::Text messageText;
-    //     messageText.setFont(_font);
-    //     messageText.setCharacterSize(14);
-    //     messageText.setFillColor(sf::Color::White);
-    //     messageText.setOutlineColor(sf::Color::Black);
-    //     messageText.setOutlineThickness(1);
-    //     messageText.setString(it->message);
-    //     float yPos = startY - (messageIndex * lineHeight);
-    //     messageText.setPosition(startX, yPos);
-    //     window.draw(messageText);
-    //     messageIndex++;
-    // }
 }
 
 void LobbyMenu::handleChatInput(sf::Uint32 unicode)
@@ -302,8 +278,8 @@ void LobbyMenu::sendChatMessage()
     if (message.empty() || message == "Type message...") {
         return;
     }
-    std::cout << "[CHAT] Message to send: " << message << std::endl;
-    addChatMessage("YOU", message);
+
+    // addChatMessage(message);
     _chat_input.clear();
     _chat_input.setActive(false);
     _is_sending_message = false;

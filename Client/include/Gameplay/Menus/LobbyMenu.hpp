@@ -63,7 +63,7 @@ class LobbyMenu : public BaseMenu {
         bool isHoveringShop() const { return _is_hovering_shop; }
 
         // Chat methods
-        void addChatMessage(const std::string& playerName, const std::string& message);
+        void addChatMessage(const std::string& message);
         void renderChatMessages(sf::RenderWindow& window);
         void handleChatInput(sf::Uint32 unicode);
         void handleChatClick(int x, int y);
