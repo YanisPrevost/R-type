@@ -6,7 +6,7 @@
 */
 
 #include "../../include/Controller/GameController.hpp"
-#include "../../include/Network/BinaryProtocol.hpp"
+#include "../../Common/BinaryProtocol.hpp"
 
 void GameController::changeWindowRatio(float ratioX, float ratioY, unsigned int baseHeight)
 {

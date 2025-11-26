@@ -5,7 +5,7 @@
 ** BinaryProtocol.cpp - Binary protocol implementation
 */
 
-#include "../../include/Network/BinaryProtocol.hpp"
+#include "BinaryProtocol.hpp"
 #include <stdexcept>
 
 namespace BINARY {

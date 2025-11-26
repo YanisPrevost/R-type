@@ -7,7 +7,7 @@
 
 #include "../include/Controller/GameController.hpp"
 #include "../include/ECS/Components.hpp"
-#include "../include/Network/BinaryProtocol.hpp"
+#include "../Common/BinaryProtocol.hpp"
 #include <iostream>
 #include <set>
 

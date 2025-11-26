@@ -6,7 +6,7 @@
 */
 
 #include "../../include/Network/MessageHandler.hpp"
-#include "../../include/Network/BinaryProtocol.hpp"
+#include "../../Common/BinaryProtocol.hpp"
 
 void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_id)
 {
