@@ -18,7 +18,6 @@
 #include "NetworkSocket.hpp"
 
 #include "ManageData.hpp"
-#include "BinaryProtocol.hpp"
 
 #define BUFFER_SIZE 1024
 
