@@ -11,7 +11,7 @@
 #include <iostream>
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height)
-    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false), _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
+    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false)
 {
     loadResources();
     updatePositions(width, height);
@@ -30,6 +30,7 @@ void LobbyMenu::loadResources()
     if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png")) {
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
     }
+    _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
@@ -99,7 +100,7 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
 {
     // Players
-    auto view = registry.view<Components::PlayerShip,Components::ShopEntity, Components::Position, Components::Sprite>();
+    auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
 
     for (auto entity : view) {
         auto& pos = view.get<Components::Position>(entity);
@@ -144,9 +145,9 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
     }
-    _ready_button.render(window);
     displayEntities(window, registry, player_names);
     checkCollisions(registry, local_client_id);
+    _ready_button.render(window);
 }
 
 void LobbyMenu::setPlayerCount(int count)
