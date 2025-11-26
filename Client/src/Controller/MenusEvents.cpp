@@ -93,10 +93,9 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                 _client.connectToServer(_connect_menu->getIpInput(), port);
                 sf::sleep(sf::milliseconds(500));
                 if (_client.isConnected()) {
-                    if (!pseudo.empty()) {
-                        auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
-                        _client.sendBinaryMessage(set_name_data);
-                    }
+                    if (pseudo.empty()) { pseudo = ""; }
+                    auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
+                    _client.sendBinaryMessage(set_name_data);
                     _current_state = LOBBY;
                 }
             } catch (const std::exception& e) {

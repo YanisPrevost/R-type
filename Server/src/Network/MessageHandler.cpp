@@ -29,7 +29,6 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
 
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
-    broadcastShipPositions();
     broadcastPlayerNames();
 }
 
@@ -37,10 +36,19 @@ void MessageHandler::handleDisconnect(int client_id)
 {
     std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
 
+    ClientInfo* client = _client_manager.getClient(client_id);
+    std::string player_name;
+    if (client) {
+        player_name = client->name.empty() ? "Player" + std::to_string(client_id) : client->name;
+    } else {
+        player_name = "Player" + std::to_string(client_id);
+    }
     _client_manager.disconnectClient(client_id);
     broadcastPlayerCount();
-    broadcastShipPositions();
     broadcastPlayerNames();
+    std::string leave_message = player_name + " est parti.";
+    auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(leave_message);
+    broadcastToAll(chat_data);
 }
 
 void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id)
@@ -49,11 +57,19 @@ void MessageHandler::handleSetName(const uint8_t* data, size_t length, int clien
     ClientInfo* client = _client_manager.getClient(client_id);
 
     if (client) {
-        client->name = player_name;
+        if (!player_name.empty()) {
+            client->name = player_name;
+        }
         if (_is_debug_mode) {
-            std::cout << "[SERVER] Client " << client_id << " changed name to: " << player_name << std::endl;
+            std::cout << "[SERVER] Client " << client_id << " name: " << client->name << std::endl;
         }
         broadcastPlayerNames();
+        if (!client->has_joined) {
+            client->has_joined = true;
+            std::string join_message = client->name + " a rejoint.";
+            auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(join_message);
+            broadcastToAll(chat_data);
+        }
     }
 }
 
@@ -84,9 +100,6 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 handleChatMessage(data, length, client_id);
                 break;
             default:
-                if (_is_debug_mode) {
-                    std::cout << "[SERVER] Unknown message type from client " << client_id << std::endl;
-                }
                 break;
         }
     } catch (const std::exception& e) {

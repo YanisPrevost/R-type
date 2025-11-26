@@ -28,6 +28,7 @@ struct ClientInfo {
     std::chrono::steady_clock::time_point last_activity;
     ShipPosition ship_position;
     std::string name;
+    bool has_joined = false;
 };
 
 class ClientManager {

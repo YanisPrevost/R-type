@@ -26,6 +26,8 @@ class TextInputField {
         void setPlaceholder(const std::string& placeholder);
         void setSpriteScale(sf::Vector2f scale);
 
+        sf::Vector2f getPosition() const { return _backgroundSprite.getPosition(); }
+
         void setActive(bool active);
         bool isActive() const { return _active; }
         void handleInput(sf::Uint32 unicode);

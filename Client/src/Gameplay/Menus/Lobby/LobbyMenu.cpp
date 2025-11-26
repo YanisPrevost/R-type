@@ -14,7 +14,9 @@
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
-    _chat_input("assets/button/chat_input.png", _font, 16, 32)
+    _chat_input("assets/button/chat_input.png", _font, 16, 32),
+    _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
+
 {
     _player_count = 1;
     _is_shop_open = false;
@@ -22,7 +24,6 @@ LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     _is_sending_message = false;
     _client = nullptr;
     _current_shop_entity = entt::null;
-    _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     loadResources();
     updatePositions(width, height);
     updateInfo();
@@ -76,7 +77,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
     _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
-    _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 400, _chat_bg.getPosition().y - 100});
+    _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 330, _chat_bg.getPosition().y - 60});
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
@@ -252,8 +253,8 @@ void LobbyMenu::addChatMessage(const std::string& message)
 
 void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 {
-    float start_x = _chat_bg.getPosition().x - 380.0f;
-    float start_y = _chat_bg.getPosition().y - 120.0f;
+    float start_x = _chat_input.getPosition().x;
+    float start_y = _chat_input.getPosition().y - 40.0f;
     float line_height = 25.0f;
 
     int message_index = 0;
