@@ -48,8 +48,7 @@ void LobbyMenu::loadResources()
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
     _chat_bg.setTexture(_chat_bg_texture);
-    // _chat_bg.setScale(f, 2.0f);
-    _chat_bg.setPosition(0.0f, _window_height - _chat_bg_texture.getSize().y);
+    _chat_bg.setPosition(_window_width - _chat_bg_texture.getSize().x, _window_height - _chat_bg_texture.getSize().y);
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
