@@ -17,19 +17,23 @@
 
 class LobbyMenu : public BaseMenu {
     private:
+        std::map<entt::entity, const sf::Texture*> _original_shop_textures;
+        entt::entity _current_shop_entity;
+
+        sf::Texture _shop_hover_texture;
+        sf::RectangleShape _shop_ui_background;
+        sf::Text _shop_ui_text;
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
         sf::Text _info_text;
-        int _player_count;
-        sf::Texture _shop_hover_texture;
-        std::map<entt::entity, const sf::Texture*> _original_shop_textures;
-        bool _is_shop_open;
-        bool _is_hovering_shop;
-        entt::entity _current_shop_entity;
-        sf::RectangleShape _shop_ui_background;
-        sf::Text _shop_ui_text;
+        sf::Sprite _chat_bg;
+        sf::Texture _chat_bg_texture;
 
         Button _ready_button;
+
+        bool _is_shop_open;
+        bool _is_hovering_shop;
+        int _player_count;
 
     public:
         LobbyMenu(unsigned int width, unsigned int height);

@@ -10,9 +10,11 @@
 #include "../../../../include/Utils/CollisionUtils.hpp"
 #include <iostream>
 
-LobbyMenu::LobbyMenu(unsigned int width, unsigned int height)
-    : BaseMenu(width, height), _player_count(1), _is_shop_open(false), _is_hovering_shop(false)
+LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) : BaseMenu(width, height)
 {
+    _player_count = 1;
+    _is_shop_open = false;
+    _is_hovering_shop = false;
     loadResources();
     updatePositions(width, height);
     updateInfo();
@@ -24,28 +26,30 @@ LobbyMenu::~LobbyMenu()
 
 void LobbyMenu::loadResources()
 {
-    if (!_bg_texture.loadFromFile("assets/background/lobby_bg.png")) {
+    if (!_bg_texture.loadFromFile("assets/background/lobby_bg.png"))
         std::cerr << "Erreur: Impossible de charger lobby_bg.png" << std::endl;
-    }
-    if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png")) {
+    if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png"))
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
-    }
+    if (!_chat_bg_texture.loadFromFile("assets/background/chat_overlay.png"))
+        std::cerr << "Erreur: Impossible de charger chat_overlay.png" << std::endl;
     _ready_button = Button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready");
     _bg_sprite.setTexture(_bg_texture);
     _info_text.setFont(_font);
     _info_text.setFillColor(sf::Color::White);
-        // Configuration du rect du shop
+
     _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
     _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
     _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
     _shop_ui_background.setOutlineThickness(3.0f);
     _shop_ui_background.setPosition(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f);
-
     _shop_ui_text.setFont(_font);
     _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
     _shop_ui_text.setCharacterSize(30);
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
+    _chat_bg.setTexture(_chat_bg_texture);
+    // _chat_bg.setScale(f, 2.0f);
+    _chat_bg.setPosition(0.0f, _window_height - _chat_bg_texture.getSize().y);
 }
 
 void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
@@ -61,6 +65,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.7f));
+    // _chat_bg.setPosition(width * 0.833f, height * 0.833f);
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
@@ -148,6 +153,7 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
     displayEntities(window, registry, player_names);
     checkCollisions(registry, local_client_id);
     _ready_button.render(window);
+    window.draw(_chat_bg);
 }
 
 void LobbyMenu::setPlayerCount(int count)
