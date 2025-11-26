@@ -10,8 +10,8 @@
 
 DebugHUD::DebugHUD() : _is_visible(true)
 {
-    if (!_font.loadFromFile("assets/font/arial.ttf")) {
-        std::cerr << "Erreur: Impossible de charger arial.ttf pour DebugHUD" << std::endl;
+    if (!_font.loadFromFile("assets/font/retro_gaming.ttf")) {
+        std::cerr << "Erreur: Impossible de charger retro_gaming.ttf pour DebugHUD" << std::endl;
     }
 
     _debug_text.setFont(_font);
