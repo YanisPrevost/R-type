@@ -8,8 +8,8 @@
 #include "../../include/Network/MessageHandler.hpp"
 #include <algorithm>
 
-MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, bool debug_mode)
-    : _client_manager(client_manager), _socket(socket), _is_debug_mode(debug_mode)
+MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode)
+    : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode)
 {
 }
 
@@ -32,7 +32,7 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     broadcastPlayerNames();
 }
 
-void MessageHandler::handleDisconnect(int client_id)
+void MessageHandler::handleDisconnect(int client_id, entt::registry& registry)
 {
     std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
 
@@ -51,7 +51,7 @@ void MessageHandler::handleDisconnect(int client_id)
     broadcastToAll(chat_data);
 }
 
-void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id)
+void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
 {
     std::string player_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);
@@ -85,19 +85,19 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 handleConnect(client_id, client_addr, addr_len);
                 break;
             case BINARY::MessageType::DISCONNECT:
-                handleDisconnect(client_id);
+                handleDisconnect(client_id, _registry);
                 break;
             case BINARY::MessageType::SET_NAME:
-                handleSetName(data, length, client_id);
+                handleSetName(data, length, client_id, _registry);
                 break;
             case BINARY::MessageType::INPUT:
-                handleInput(data, length, client_id);
+                handleInput(data, length, client_id, _registry);
                 break;
             case BINARY::MessageType::PING:
-                handlePing(data, length, client_id);
+                handlePing(data, length, client_id, _registry);
                 break;
             case BINARY::MessageType::CHAT_MESSAGE:
-                handleChatMessage(data, length, client_id);
+                handleChatMessage(data, length, client_id, _registry);
                 break;
             default:
                 break;
@@ -124,7 +124,7 @@ void MessageHandler::handlePing(const uint8_t* data, size_t length, int client_i
     sendToClient(pong_msg, client_id);
 }
 
-void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int client_id)
+void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
 {
     std::string message_content = BINARY::BinaryProtocol::deserializeChatMessage(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);

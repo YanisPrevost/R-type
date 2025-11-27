@@ -11,6 +11,8 @@
 #include <thread>
 #include <atomic>
 #include <chrono>
+#include "../../External/entt.hpp"
+#include "ECS/Components.hpp"
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
@@ -24,7 +26,12 @@ class ServerCore {
         std::unique_ptr<ClientManager> _client_manager;
         std::unique_ptr<MessageHandler> _message_handler;
         std::thread _broadcast_thread;
+        // ECS
+        entt::registry _registry;
+
         void initialize();
+        void initECS();
+        void updateSystems(float deltaTime);
         void receiveAndProcess();
         void broadcastLoop();
 

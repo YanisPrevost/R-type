@@ -27,9 +27,24 @@ void ServerCore::initialize()
     _socket = std::make_unique<UdpSocket>(_port, _is_debug_mode);
     _socket->bind();
 
-    _client_manager = std::make_unique<ClientManager>();
-    _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _is_debug_mode);
-    std::cout << "[SERVER] Serveur UDP initialisé sur le port " << _port << std::endl;
+    _client_manager = std::make_unique<ClientManager>(_registry);
+    _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _registry, _is_debug_mode);
+}
+
+void ServerCore::initECS()
+{
+    // Exemple : Création d'une entité de test (ex: un ennemi ou un obstacle)
+    // auto entity = _registry.create();
+    // _registry.emplace<Components::Position>(entity, 100.0f, 100.0f);
+    // _registry.emplace<Components::Velocity>(entity, 1.0f, 0.0f);
+    // _registry.emplace<Components::Enemy>(entity);
+
+    std::cout << "[SERVER] ECS Initialisé." << std::endl;
+}
+
+void ServerCore::updateSystems(float deltaTime)
+{
+    (void)deltaTime; // Pour éviter les warnings si non utilisé
 }
 
 void ServerCore::receiveAndProcess()
@@ -59,9 +74,19 @@ void ServerCore::run()
 void ServerCore::broadcastLoop()
 {
     const std::chrono::milliseconds interval(33); // (~30Hz)
+    auto lastTime = std::chrono::steady_clock::now();
 
     while (_running) {
         auto start = std::chrono::steady_clock::now();
+
+        // Calcul du Delta Time en secondes
+        std::chrono::duration<float> diff = start - lastTime;
+        float deltaTime = diff.count();
+        lastTime = start;
+
+        // Mise à jour de la logique ECS (Mouvement, Collisions, etc.)
+        updateSystems(deltaTime);
+
         if (_client_manager->getClientCount() > 0) {
             _message_handler->broadcastShipPositions();
             // Autre broadcasts en boucle ici si nécessaire

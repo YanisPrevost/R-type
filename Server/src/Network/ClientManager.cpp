@@ -8,7 +8,8 @@
 #include "../../include/Network/ClientManager.hpp"
 #include <iostream>
 
-ClientManager::ClientManager()
+ClientManager::ClientManager(entt::registry& registry)
+    : _registry(registry)
 {
     for (int i = 1; i <= MAX_CLIENTS; ++i) {
         _available_ids.insert(i);
@@ -39,6 +40,23 @@ bool ClientManager::isSameAddress(const struct sockaddr_in& addr1, const struct 
     return (addr1.sin_addr.s_addr == addr2.sin_addr.s_addr && addr1.sin_port == addr2.sin_port);
 }
 
+void ClientManager::PlayerInECS(ClientInfo& client, int new_id)
+{
+    float base_y = 300.0f;
+    float spacing_y = 100.0f;
+    float start_x = 100.0f;
+    float start_y = base_y + (new_id - 1) * spacing_y;
+
+    auto entity = _registry.create();
+    _registry.emplace<Components::Position>(entity, start_x, start_y);
+    _registry.emplace<Components::Hitbox>(entity, 33.0f, 18.0f);
+    _registry.emplace<Components::NetworkId>(entity, new_id);
+    _registry.emplace<Components::Name>(entity, "Player" + std::to_string(new_id));
+    _registry.emplace<Components::Player>(entity);
+
+    client.entity_id = entity;
+}
+
 int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
 {
     for (auto& pair : _clients) {
@@ -58,13 +76,7 @@ int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
     new_client.client_id = new_id;
     new_client.connected = true;
     new_client.last_activity = std::chrono::steady_clock::now();
-    new_client.name = "Player" + std::to_string(new_id);
-
-    float base_y = 300.0f;
-    float spacing_y = 100.0f;
-    new_client.ship_position.x = 100.0f;
-    new_client.ship_position.y = base_y + (new_id - 1) * spacing_y;
-
+    PlayerInECS(new_client, new_id);
     _clients[new_client.client_id] = new_client;
     return new_client.client_id;
 }
@@ -101,6 +113,11 @@ void ClientManager::disconnectClient(int client_id)
     auto it = _clients.find(client_id);
     if (it != _clients.end()) {
         std::cout << "[SERVER] Client " << client_id << " déconnecté" << std::endl;
+        // Destruction de l'entité ECS
+        if (_registry.valid(it->second.entity_id)) {
+            _registry.destroy(it->second.entity_id);
+        }
+
         releaseId(client_id);
         _clients.erase(it);
     }
