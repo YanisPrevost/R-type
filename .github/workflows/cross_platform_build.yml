@@ -9,12 +9,8 @@ on:
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: Build on Self-Hosted
+    runs-on: self-hosted
 
     steps:
     - uses: actions/checkout@v4
