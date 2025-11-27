@@ -63,13 +63,15 @@ jobs:
             \"username\": \"Laurent\",
             \"avatar_url\": \"https://www.artsenmouvement.fr/wp-content/uploads/2017/12/Laurent-Freund.jpg\",
             \"embeds\": [{
-              \"title\": \"\`\`\`$ESCAPED_MSG\`\`\`\",
               \"color\": $COLOR,
               \"author\": {
                 \"name\": \"$AUTHOR • $BRANCH\",
                 \"icon_url\": \"https://github.com/$AUTHOR.png\"
               },
-              \"description\": \"[Commit ↗]($URL)\",
+              \"description\": \"\`\`\`$ESCAPED_MSG\`\`\`\\n[Commit ↗]($URL)\",
+              \"footer\": {
+                \"text\": \"$FILES_CHANGED 📄\"
+              },
               \"timestamp\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ" --date=@$UNIX_TS)\"
             }]
           }" \
