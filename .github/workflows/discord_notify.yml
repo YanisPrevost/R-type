@@ -26,29 +26,23 @@ jobs:
 
           curl -H "Content-Type: application/json" \
           -d "{
-            \"username\": \"Town Crier\",
-            \"avatar_url\": \"https://cdn-icons-png.flaticon.com/512/1022/1022335.png\",
+            \"username\": \"Laurent\",
+            \"avatar_url\": \"https://www.artsenmouvement.fr/wp-content/uploads/2017/12/Laurent-Freund.jpg\",
             \"embeds\": [{
-              \"title\": \"📜 Oyez, Oyez ! New Code Arrived!\",
+              \"title\": \"Booonjour !\",
               \"description\": \"**$AUTHOR** has pushed new changes to the realm.\",
               \"color\": 5814783,
               \"fields\": [
                 {
-                  \"name\": \"Repository\",
-                  \"value\": \"$REPO\",
-                  \"inline\": true
-                },
-                {
-                  \"name\": \"Commit Message\",
+                  \"name\": \"**$AUTHOR**\",
                   \"value\": \"\`\`\`$ESCAPED_MSG\`\`\`\"
                 },
                 {
-                  \"name\": \"Inspect the Scroll\",
                   \"value\": \"[View Commit on GitHub]($URL)\"
                 }
               ],
               \"footer\": {
-                \"text\": \"R-Type Notification System • $(date)\"
+                \"text\": \"$(date)\"
               }
             }]
           }" \
