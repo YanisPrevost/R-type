@@ -1,0 +1,79 @@
+name: Cross-Platform Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # --- LINUX SETUP ---
+    - name: Install Dependencies (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          libx11-dev \
+          libxrandr-dev \
+          libxcursor-dev \
+          libxi-dev \
+          libudev-dev \
+          libgl1-mesa-dev \
+          libfreetype6-dev \
+          libopenal-dev \
+          libflac-dev \
+          libvorbis-dev \
+          libogg-dev \
+          pkg-config
+
+    # --- MACOS SETUP ---
+    - name: Install Dependencies (macOS)
+      if: runner.os == 'macOS'
+      run: |
+        brew install cmake
+        # On laisse CMake FetchContent gérer SFML ou on peut faire 'brew install sfml'
+
+    # --- WINDOWS SETUP ---
+    # Windows runners have CMake and MSVC pre-installed.
+
+    # --- BUILD ---
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release --parallel
+
+    # --- ARTIFACTS (Optional: Upload binaries to download them from Actions tab) ---
+    - name: Upload Artifacts (Unix)
+      if: runner.os != 'Windows'
+      uses: actions/upload-artifact@v4
+      with:
+        name: r-type-${{ runner.os }}
+        path: |
+          build/bin/r-type_client
+          build/bin/r-type_server
+          assets/
+
+    - name: Upload Artifacts (Windows)
+      if: runner.os == 'Windows'
+      uses: actions/upload-artifact@v4
+      with:
+        name: r-type-${{ runner.os }}
+        path: |
+          build/bin/Release/r-type_client.exe
+          build/bin/Release/r-type_server.exe
+          assets/
