@@ -14,8 +14,14 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
           AUTHOR: ${{ github.actor }}
+          AUTHOR_NAME: ${{ github.event.head_commit.author.username }}
+          AUTHOR_AVATAR: ${{ github.event.head_commit.author.avatar_url }}
           REPO: ${{ github.repository }}
           URL: ${{ github.event.head_commit.url }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          TIMESTAMP: ${{ github.event.head_commit.timestamp }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$DISCORD_WEBHOOK" ]; then
             echo "::warning::DISCORD_WEBHOOK_URL secret is not set. Notification skipped."
@@ -24,26 +30,54 @@ jobs:
 
           ESCAPED_MSG=$(echo "$COMMIT_MSG" | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
 
+          # Detect commit type
+          TYPE=$(echo "$COMMIT_MSG" | grep -oP '^\[\K[^\]]+')
+
+          case "$TYPE" in
+            ADD)
+              COLOR=3447003 ;; # blue
+            FIX)
+              COLOR=3066993 ;; # green
+            DEL|REMOVE)
+              COLOR=15158332 ;; # red
+            UPDATE)
+              COLOR=15844367 ;; # yellow
+            *)
+              COLOR=5814783 ;; # default purple
+          esac
+
+          # Fetch commit stats from GitHub API
+          COMMIT_JSON=$(curl -s -H "Authorization: token $GH_TOKEN" \
+            https://api.github.com/repos/$REPO/commits/$SHA)
+
+          FILES_CHANGED=$(echo "$COMMIT_JSON" | jq '.files | length')
+          ADDITIONS=$(echo "$COMMIT_JSON" | jq '.stats.additions')
+          DELETIONS=$(echo "$COMMIT_JSON" | jq '.stats.deletions')
+
+          # Convert timestamp to seconds
+          UNIX_TS=$(date -d "$TIMESTAMP" +%s)
+
+          # Construct JSON
           curl -H "Content-Type: application/json" \
           -d "{
             \"username\": \"Laurent\",
             \"avatar_url\": \"https://www.artsenmouvement.fr/wp-content/uploads/2017/12/Laurent-Freund.jpg\",
             \"embeds\": [{
-              \"title\": \"Booonjour !\",
-              \"description\": \"**$AUTHOR** has pushed new changes to the realm.\",
-              \"color\": 5814783,
+              \"color\": $COLOR,
+              \"author\": {
+                \"name\": \"$AUTHOR_NAME • $BRANCH\",
+                \"icon_url\": \"$AUTHOR_AVATAR\"
+              },
               \"fields\": [
                 {
-                  \"name\": \"**$AUTHOR**\",
+                  \"name\": \"${AUTHOR_NAME}\",
                   \"value\": \"\`\`\`$ESCAPED_MSG\`\`\`\"
-                },
-                {
-                  \"value\": \"[View Commit on GitHub]($URL)\"
                 }
               ],
               \"footer\": {
-                \"text\": \"$(date)\"
-              }
+                \"text\": \"$FILES_CHANGED 📄 • $ADDITIONS + • $DELETIONS -\"
+              },
+              \"timestamp\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ" --date=@$UNIX_TS)\"
             }]
           }" \
           $DISCORD_WEBHOOK
