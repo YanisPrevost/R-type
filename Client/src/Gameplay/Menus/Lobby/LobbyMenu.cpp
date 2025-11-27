@@ -87,6 +87,15 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
     bool local_player_colliding = false;
     entt::entity colliding_shop_entity = entt::null;
 
+    if (_is_sending_message) {
+        _is_hovering_shop = false;
+        _current_shop_entity = entt::null;
+        for (auto shop_entity : shop_view) {
+            updateShopTexture(registry, shop_entity, false);
+        }
+        return;
+    }
+
     for (auto player_entity : player_view) {
         auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
         if (player_net_id.client_id != local_client_id) { continue; }
