@@ -7,6 +7,11 @@
 
 #include "NetworkSocket.hpp"
 
+#ifndef _WIN32
+    #include <ifaddrs.h>
+    #include <netdb.h>
+#endif
+
 #ifdef _WIN32
     bool NetworkSocket::_winsock_initialized = false;
 #endif
@@ -80,4 +85,52 @@ std::string NetworkSocket::getLastErrorMessage()
     #else
         return strerror(errno);
     #endif
+}
+
+std::string NetworkSocket::getLocalIP()
+{
+    std::string ipAddress = "127.0.0.1";
+    #ifdef _WIN32
+        char hostname[256];
+        if (gethostname(hostname, sizeof(hostname)) != SOCKET_ERROR) {
+            struct hostent* host = gethostbyname(hostname);
+            if (host != nullptr) {
+                struct in_addr** addr_list = (struct in_addr**)host->h_addr_list;
+                for (int i = 0; addr_list[i] != nullptr; i++) {
+                    std::string ip = inet_ntoa(*addr_list[i]);
+                    if (ip != "127.0.0.1") {
+                        return ip;
+                    }
+                }
+            }
+        }
+    #else
+        struct ifaddrs *ifaddr, *ifa;
+        if (getifaddrs(&ifaddr) == -1) {
+            return ipAddress;
+        }
+
+        for (ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next) {
+            if (ifa->ifa_addr == NULL) continue;
+
+            if (ifa->ifa_addr->sa_family == AF_INET) { // IPv4
+                char host[NI_MAXHOST];
+                int s = getnameinfo(ifa->ifa_addr, sizeof(struct sockaddr_in),
+                                    host, NI_MAXHOST, NULL, 0, NI_NUMERICHOST);
+                if (s == 0) {
+                    std::string ip(host);
+                    if (ip != "127.0.0.1") {
+                        ipAddress = ip;
+                        // Prefer en0 (WiFi) or eth0 on unix-likes usually
+                        if (std::string(ifa->ifa_name) == "en0" || std::string(ifa->ifa_name) == "eth0") {
+                             freeifaddrs(ifaddr);
+                             return ipAddress;
+                        }
+                    }
+                }
+            }
+        }
+        freeifaddrs(ifaddr);
+    #endif
+    return ipAddress;
 }

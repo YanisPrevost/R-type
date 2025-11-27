@@ -6,6 +6,7 @@
 */
 
 #include "../../../../include/Gameplay/Menus/ConnectMenu.hpp"
+#include "NetworkSocket.hpp"
 #include <iostream>
 
 ConnectMenu::ConnectMenu(unsigned int width, unsigned int height)
@@ -74,7 +75,7 @@ void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
 
     _ipField->setSize({width * 0.375f, height * 0.067f});
     _ipField->setPosition({width * 0.25f, height * 0.38f});
-    _ipField->setPlaceholder("192.168.1.16");
+    _ipField->setPlaceholder(NetworkSocket::getLocalIP());
 
     _portField->setSize({width * 0.1875f, height * 0.067f});
     _portField->setPosition({width * 0.25f, height * 0.52f});

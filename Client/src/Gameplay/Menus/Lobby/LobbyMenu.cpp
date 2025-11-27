@@ -286,7 +286,7 @@ void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 void LobbyMenu::handleChatInput(sf::Uint32 unicode)
 {
     if (_chat_input.isActive()) {
-        if (unicode == 13) {  // Enter key
+        if (unicode == 13 || unicode == 10) {  // Enter key (CR or LF)
             sendChatMessage();
         } else {
             _chat_input.handleInput(unicode);

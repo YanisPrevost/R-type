@@ -40,6 +40,7 @@ class NetworkSocket {
         static bool isValid(socket_t sock);
         static int getLastError();
         static std::string getLastErrorMessage();
+        static std::string getLocalIP();
 
     private:
         #ifdef _WIN32
