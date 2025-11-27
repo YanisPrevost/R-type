@@ -1,0 +1,55 @@
+name: Discord
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  notify:
+    name: Announce Push
+    runs-on: self-hosted
+    steps:
+      - name: Send Discord Notification
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          AUTHOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          URL: ${{ github.event.head_commit.url }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL secret is not set. Notification skipped."
+            exit 0
+          fi
+
+          ESCAPED_MSG=$(echo "$COMMIT_MSG" | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+
+          curl -H "Content-Type: application/json" \
+          -d "{
+            \"username\": \"Town Crier\",
+            \"avatar_url\": \"https://cdn-icons-png.flaticon.com/512/1022/1022335.png\",
+            \"embeds\": [{
+              \"title\": \"📜 Oyez, Oyez ! New Code Arrived!\",
+              \"description\": \"**$AUTHOR** has pushed new changes to the realm.\",
+              \"color\": 5814783,
+              \"fields\": [
+                {
+                  \"name\": \"Repository\",
+                  \"value\": \"$REPO\",
+                  \"inline\": true
+                },
+                {
+                  \"name\": \"Commit Message\",
+                  \"value\": \"\`\`\`$ESCAPED_MSG\`\`\`\"
+                },
+                {
+                  \"name\": \"Inspect the Scroll\",
+                  \"value\": \"[View Commit on GitHub]($URL)\"
+                }
+              ],
+              \"footer\": {
+                \"text\": \"R-Type Notification System • $(date)\"
+              }
+            }]
+          }" \
+          $DISCORD_WEBHOOK
