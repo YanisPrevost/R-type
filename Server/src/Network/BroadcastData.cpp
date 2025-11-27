@@ -35,15 +35,19 @@ void MessageHandler::broadcastShipPositions()
 
     for (const auto& pair : _client_manager.getAllClients()) {
         const ClientInfo& client = pair.second;
-        if (client.connected) {
-            BINARY::ShipPosition ship;
-            ship.client_id = client.client_id;
-            ship.x = client.ship_position.x;
-            ship.y = client.ship_position.y;
-            ships.push_back(ship);
+        if (client.connected && client.entity_id != entt::null && _registry.valid(client.entity_id)) {
+
+            const auto* pos = _registry.try_get<Components::Position>(client.entity_id);
+
+            if (pos) {
+                BINARY::ShipPosition ship;
+                ship.client_id = client.client_id;
+                ship.x = pos->x;
+                ship.y = pos->y;
+                ships.push_back(ship);
+            }
         }
     }
-
     if (_is_debug_mode && !ships.empty()) {
         std::cout << "[SERVER] SHIPS (Seq: " << _sequence_id << "): ";
         for (const auto& ship : ships) {
@@ -62,14 +66,16 @@ void MessageHandler::broadcastPlayerNames()
 
     for (const auto& pair : _client_manager.getAllClients()) {
         const ClientInfo& client = pair.second;
-        if (client.connected) {
-            BINARY::PlayerName player;
-            player.client_id = client.client_id;
-            player.name = client.name;
-            players.push_back(player);
+        if (client.connected && client.entity_id != entt::null && _registry.valid(client.entity_id)) {
+            auto* name_comp = _registry.try_get<Components::Name>(client.entity_id);
+            if (name_comp) {
+                BINARY::PlayerName player;
+                player.client_id = client.client_id;
+                player.name = name_comp->value;
+                players.push_back(player);
+            }
         }
     }
-
     if (_is_debug_mode && !players.empty()) {
         std::cout << "[SERVER] PLAYER_NAMES: ";
         for (const auto& player : players) {
@@ -77,7 +83,6 @@ void MessageHandler::broadcastPlayerNames()
         }
         std::cout << std::endl;
     }
-
     auto data = BINARY::BinaryProtocol::serializePlayerNames(players);
     broadcastToAll(data);
 }

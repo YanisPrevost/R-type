@@ -151,7 +151,6 @@ void ManageData::handleChatMessage(const uint8_t* data, size_t length)
         std::cout << "[CHAT] " << message << std::endl;
     }
 
-    // Appeler le callback pour afficher dans l'interface graphique
     if (_on_chat_message) {
         _on_chat_message(message);
     }

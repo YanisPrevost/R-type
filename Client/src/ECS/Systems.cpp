@@ -86,21 +86,4 @@ namespace Systems {
         }
     }
 
-    void BoundarySystem::update(entt::registry& registry, float window_width, float window_height)
-    {
-        auto view = registry.view<Components::Position, Components::Sprite>();
-
-        for (auto entity : view) {
-            if (registry.any_of<Components::ShopEntity>(entity)) { continue; }
-            auto& pos = view.get<Components::Position>(entity);
-            auto& sprite = view.get<Components::Sprite>(entity);
-            float sprite_width = sprite.frame_width * sprite.scale;
-            float sprite_height = sprite.frame_height * sprite.scale;
-            if (pos.x < 0) pos.x = 0;
-            if (pos.y < 0) pos.y = 0;
-            if (pos.x + sprite_width > window_width) pos.x = window_width - sprite_width;
-            if (pos.y + sprite_height > window_height) pos.y = window_height - sprite_height;
-        }
-    }
-
 } // namespace Systems

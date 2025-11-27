@@ -65,7 +65,6 @@ void ECSManager::update(float dt, float window_width, float window_height)
 
     if (window_width > 0 && window_height > 0) {
         Systems::ShopMovementSystem::update(_registry, dt, window_width, window_height);
-        Systems::BoundarySystem::update(_registry, window_width, window_height);
     }
 }
 

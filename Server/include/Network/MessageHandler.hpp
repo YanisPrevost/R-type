@@ -37,7 +37,7 @@ class MessageHandler {
 
         void handleSetName(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
         void handleInput(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
-        void handlePing(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
+        void handlePing(const uint8_t* data, size_t length, int client_id);
         void handleChatMessage(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
 
         // Broadcasting methods

@@ -37,15 +37,19 @@ void MessageHandler::handleDisconnect(int client_id, entt::registry& registry)
     std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
 
     ClientInfo* client = _client_manager.getClient(client_id);
-    std::string player_name;
-    if (client) {
-        player_name = client->name.empty() ? "Player" + std::to_string(client_id) : client->name;
-    } else {
-        player_name = "Player" + std::to_string(client_id);
+    std::string player_name = "Player" + std::to_string(client_id);
+
+    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
+        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+        if (name_comp && !name_comp->value.empty()) {
+            player_name = name_comp->value;
+        }
     }
+
     _client_manager.disconnectClient(client_id);
     broadcastPlayerCount();
     broadcastPlayerNames();
+
     std::string leave_message = player_name + " est parti.";
     auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(leave_message);
     broadcastToAll(chat_data);
@@ -53,22 +57,24 @@ void MessageHandler::handleDisconnect(int client_id, entt::registry& registry)
 
 void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
 {
-    std::string player_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
+    std::string new_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);
 
-    if (client) {
-        if (!player_name.empty()) {
-            client->name = player_name;
-        }
-        if (_is_debug_mode) {
-            std::cout << "[SERVER] Client " << client_id << " name: " << client->name << std::endl;
-        }
-        broadcastPlayerNames();
-        if (!client->has_joined) {
-            client->has_joined = true;
-            std::string join_message = client->name + " a rejoint.";
-            auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(join_message);
-            broadcastToAll(chat_data);
+    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
+        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+
+        if (name_comp) {
+            if (!new_name.empty()) { name_comp->value = new_name; }
+            if (_is_debug_mode) { std::cout << "[SERVER] Client " << client_id << " set name to: " << name_comp->value << std::endl;}
+
+            broadcastPlayerNames();
+
+            if (!client->has_joined) {
+                client->has_joined = true;
+                std::string join_message = name_comp->value + " a rejoint.";
+                auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(join_message);
+                broadcastToAll(chat_data);
+            }
         }
     }
 }
@@ -94,7 +100,7 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 handleInput(data, length, client_id, _registry);
                 break;
             case BINARY::MessageType::PING:
-                handlePing(data, length, client_id, _registry);
+                handlePing(data, length, client_id);
                 break;
             case BINARY::MessageType::CHAT_MESSAGE:
                 handleChatMessage(data, length, client_id, _registry);
@@ -129,9 +135,12 @@ void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int c
     std::string message_content = BINARY::BinaryProtocol::deserializeChatMessage(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);
 
-    if (client) {
-        std::string sender_name = client->name.empty() ? "Player" + std::to_string(client_id) : client->name;
-        // Formatter le message complet : "Pseudo: message"
+    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
+        std::string sender_name = "Player" + std::to_string(client_id);
+        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+        if (name_comp && !name_comp->value.empty()) {
+            sender_name = name_comp->value;
+        }
         std::string formatted_message = sender_name + ": " + message_content;
         if (_is_debug_mode) {
             std::cout << "[SERVER] Chat message from " << sender_name << ": " << message_content << std::endl;

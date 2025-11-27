@@ -14,6 +14,7 @@
 #include <map>
 #include <vector>
 #include <cstdint>
+#include "../../Common/BinaryProtocol.hpp"
 
 struct ShipData {
     int client_id;
