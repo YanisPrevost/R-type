@@ -65,6 +65,11 @@ void TextInputField::setPlaceholder(const std::string& placeholder)
     }
 }
 
+void TextInputField::setThickness(float thickness)
+{
+    _text.setOutlineThickness(thickness);
+}
+
 void TextInputField::setSpriteScale(sf::Vector2f scale)
 {
     _backgroundSprite.setScale(scale);

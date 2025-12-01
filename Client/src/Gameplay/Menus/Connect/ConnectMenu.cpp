@@ -62,21 +62,25 @@ void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
     sf::FloatRect titleBounds = _title_text.getLocalBounds();
     _title_text.setOrigin(titleBounds.left + titleBounds.width / 2.0f, 0);
     _title_text.setPosition(width * 0.5f, height * 0.1f);
+    _title_text.setOutlineThickness(2.0f);
 
     _pseudo_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
     sf::FloatRect pseudoLabelBounds = _pseudo_label.getLocalBounds();
     _pseudo_label.setOrigin(pseudoLabelBounds.left + pseudoLabelBounds.width / 2.0f, 0);
     _pseudo_label.setPosition(width * 0.5f, height * 0.20f);
+    _pseudo_label.setOutlineThickness(2.0f);
 
     _ip_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
     sf::FloatRect ipLabelBounds = _ip_label.getLocalBounds();
     _ip_label.setOrigin(ipLabelBounds.left + ipLabelBounds.width / 2.0f, 0);
     _ip_label.setPosition(width * 0.5f, height * 0.34f);
+    _ip_label.setOutlineThickness(2.0f);
 
     _port_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
     sf::FloatRect portLabelBounds = _port_label.getLocalBounds();
     _port_label.setOrigin(portLabelBounds.left + portLabelBounds.width / 2.0f, 0);
     _port_label.setPosition(width * 0.5f, height * 0.48f);
+    _port_label.setOutlineThickness(2.0f);
 
     _pseudoField->setSize({width * 0.375f, height * 0.067f});
     _pseudoField->setPosition({width * 0.5f - (width * 0.375f) / 2.0f, height * 0.24f});

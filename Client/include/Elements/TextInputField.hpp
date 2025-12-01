@@ -25,6 +25,7 @@ class TextInputField {
         void setSize(sf::Vector2f size);
         void setPlaceholder(const std::string& placeholder);
         void setSpriteScale(sf::Vector2f scale);
+        void setThickness(float thickness);
 
         sf::Vector2f getPosition() const { return _backgroundSprite.getPosition(); }
 
