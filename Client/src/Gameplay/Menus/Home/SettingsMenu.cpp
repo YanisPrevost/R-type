@@ -42,7 +42,7 @@ void SettingsMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
-    _volume_text.setFont(_font);
+    _volume_text.setFont(_retro);
 #ifdef AUDIO_ENABLED
     if (_menu_music) {
         setVolumeText(_menu_music->getVolume());

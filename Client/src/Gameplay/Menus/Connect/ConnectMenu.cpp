@@ -19,13 +19,13 @@ ConnectMenu::ConnectMenu(unsigned int width, unsigned int height)
     loadResources();
 
     _pseudoField = std::make_unique<TextInputField>(
-        "assets/button/blank_button.png", _font, static_cast<unsigned int>(height * 0.033f), 16
+        "assets/button/blank_button.png", _retro, static_cast<unsigned int>(height * 0.033f), 16
     );
     _ipField = std::make_unique<TextInputField>(
-        "assets/button/blank_button.png", _font, static_cast<unsigned int>(height * 0.033f), 32
+        "assets/button/blank_button.png", _retro, static_cast<unsigned int>(height * 0.033f), 32
     );
     _portField = std::make_unique<TextInputField>(
-        "assets/button/blank_button.png", _font, static_cast<unsigned int>(height * 0.033f), 5
+        "assets/button/blank_button.png", _retro, static_cast<unsigned int>(height * 0.033f), 5
     );
 
     updatePositions(width, height);
@@ -33,19 +33,19 @@ ConnectMenu::ConnectMenu(unsigned int width, unsigned int height)
 
 void ConnectMenu::loadResources()
 {
-    _title_text.setFont(_font);
+    _title_text.setFont(_retro);
     _title_text.setString("JOIN A GAME");
     _title_text.setFillColor(sf::Color::White);
 
-    _pseudo_label.setFont(_font);
+    _pseudo_label.setFont(_retro);
     _pseudo_label.setString("Pseudo:");
     _pseudo_label.setFillColor(sf::Color::White);
 
-    _ip_label.setFont(_font);
+    _ip_label.setFont(_retro);
     _ip_label.setString("IP du serveur:");
     _ip_label.setFillColor(sf::Color::White);
 
-    _port_label.setFont(_font);
+    _port_label.setFont(_retro);
     _port_label.setString("Port:");
     _port_label.setFillColor(sf::Color::White);
 

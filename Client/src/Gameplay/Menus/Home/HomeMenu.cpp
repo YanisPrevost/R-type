@@ -29,7 +29,7 @@ void HomeMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
-    _title_text.setFont(_font);
+    _title_text.setFont(_arial);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
     _volume_down_button.setVisible(false);

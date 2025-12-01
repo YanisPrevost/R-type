@@ -14,7 +14,8 @@ class BaseMenu {
     protected:
         unsigned int _window_width;
         unsigned int _window_height;
-        sf::Font _font;
+        sf::Font _arial;
+        sf::Font _retro;
 
         void loadFont();
 

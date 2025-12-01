@@ -14,7 +14,7 @@
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
-    _chat_input("assets/button/chat_input.png", _font, 16, 32),
+    _chat_input("assets/button/chat_input.png", _arial, 16, 32),
     _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 
 {
@@ -42,7 +42,7 @@ void LobbyMenu::loadResources()
     if (!_chat_bg_texture.loadFromFile("assets/background/chat_overlay.png"))
         std::cerr << "Erreur: Impossible de charger chat_overlay.png" << std::endl;
     _bg_sprite.setTexture(_bg_texture);
-    _info_text.setFont(_font);
+    _info_text.setFont(_arial);
     _info_text.setFillColor(sf::Color::White);
 
     _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
@@ -50,7 +50,7 @@ void LobbyMenu::loadResources()
     _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
     _shop_ui_background.setOutlineThickness(3.0f);
     _shop_ui_background.setPosition(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f);
-    _shop_ui_text.setFont(_font);
+    _shop_ui_text.setFont(_arial);
     _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
     _shop_ui_text.setCharacterSize(30);
     _shop_ui_text.setFillColor(sf::Color::White);
@@ -139,7 +139,7 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
             auto it = player_names.find(net_id.id);
             if (it != player_names.end()) {
                 sf::Text name_text;
-                name_text.setFont(_font);
+                name_text.setFont(_arial);
                 name_text.setString(it->second);
                 name_text.setCharacterSize(20);
                 name_text.setFillColor(sf::Color::White);
@@ -269,7 +269,7 @@ void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
     int message_index = 0;
     for (const auto& chat_msg : _chat_messages) {
         sf::Text message_text;
-        message_text.setFont(_font);
+        message_text.setFont(_arial);
         message_text.setString(chat_msg.message);
         message_text.setCharacterSize(16);
         message_text.setFillColor(sf::Color::White);
