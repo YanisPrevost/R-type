@@ -14,7 +14,7 @@
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
-    _chat_input("assets/button/chat_input.png", _arial, 18, 32),
+    _chat_input("assets/button/chat_input.png", _arial, 18, 28),
     _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 
 {
@@ -322,4 +322,10 @@ void LobbyMenu::sendChatMessage()
     _chat_input.clear();
     _chat_input.setActive(false);
     _is_sending_message = false;
+}
+
+void LobbyMenu::activateChat()
+{
+    _chat_input.setActive(true);
+    _is_sending_message = true;
 }

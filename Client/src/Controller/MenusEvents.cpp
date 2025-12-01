@@ -128,6 +128,9 @@ void GameController::handleLobbyEvents(const sf::Event& event)
             _client.stop();
             _current_state = MAIN_MENU;
         }
+        if (event.key.code == sf::Keyboard::Space) {
+            _lobby_menu->activateChat();
+        }
     }
 
     if (event.type == sf::Event::MouseButtonPressed) {

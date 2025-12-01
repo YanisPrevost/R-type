@@ -72,6 +72,7 @@ class LobbyMenu : public BaseMenu {
         void handleChatInput(sf::Uint32 unicode);
         void handleChatClick(int x, int y);
         void sendChatMessage();
+        void activateChat();
         void setClient(ManageClient* client) { _client = client; }
 
         int handleClick(int x, int y);
