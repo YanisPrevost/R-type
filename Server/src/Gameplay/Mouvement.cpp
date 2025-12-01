@@ -22,7 +22,6 @@ namespace Systems {
             pos.x += vel.vx * deltaTime;
             pos.y += vel.vy * deltaTime;
 
-            // Gestion des limites de la map pour les Joueurs uniquement
             if (registry.all_of<Components::Player>(entity) && registry.all_of<Components::Hitbox>(entity)) {
                 const auto& hitbox = registry.get<Components::Hitbox>(entity);
                 if (pos.x < 0.0f) pos.x = 0.0f;
