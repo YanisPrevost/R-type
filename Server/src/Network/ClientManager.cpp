@@ -52,6 +52,7 @@ void ClientManager::PlayerInECS(ClientInfo& client, int new_id)
     _registry.emplace<Components::NetworkId>(entity, new_id);        // ID Réseau
     _registry.emplace<Components::Name>(entity, "Player" + std::to_string(new_id));
     _registry.emplace<Components::Player>(entity); // Tag
+    _registry.emplace<Components::IsReady>(entity, false);
 }
 
 int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)

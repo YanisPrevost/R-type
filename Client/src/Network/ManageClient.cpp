@@ -136,3 +136,16 @@ void ManageClient::sendChatMessage(const std::string& message)
     sendBinaryMessage(chat_data);
 }
 
+void ManageClient::sendReady(bool ready)
+{
+    if (!_connected) {
+        std::cerr << "[CLIENT] Impossible d'envoyer ready : non connecté" << std::endl;
+        return;
+    }
+    auto ready_data = BINARY::BinaryProtocol::serializeReady(ready);
+    sendBinaryMessage(ready_data);
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Ready envoyé : " << (ready ? "true" : "false") << std::endl;
+    }
+}
+

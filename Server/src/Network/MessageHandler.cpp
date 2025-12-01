@@ -30,6 +30,8 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
     broadcastPlayerNames();
+    broadcastShipPositions();  // Envoyer les positions des ships pour que le client crée les entités
+    broadcastReadyStates();    // Puis envoyer les états ready (maintenant les entités existent)
 }
 
 void MessageHandler::handleDisconnect(int client_id)
@@ -49,6 +51,7 @@ void MessageHandler::handleDisconnect(int client_id)
     _client_manager.disconnectClient(client_id);
     broadcastPlayerCount();
     broadcastPlayerNames();
+    broadcastReadyStates();
 
     std::string leave_message = player_name + " est parti.";
     auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(leave_message);
@@ -104,6 +107,9 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 break;
             case BINARY::MessageType::CHAT_MESSAGE:
                 handleChatMessage(data, length, client_id);
+                break;
+            case BINARY::MessageType::READY:
+                handleReady(data, length, client_id);
                 break;
             default:
                 break;
@@ -182,4 +188,25 @@ void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_
         default:
             break;
     }
+}
+
+void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_id)
+{
+    bool ready = BINARY::BinaryProtocol::deserializeReady(data, length);
+    ClientInfo* client = _client_manager.getClient(client_id);
+
+    if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id)) return;
+
+    auto* ready_comp = _registry.try_get<Components::IsReady>(client->entity_id);
+    if (!ready_comp) {
+        _registry.emplace<Components::IsReady>(client->entity_id, ready);
+    } else {
+        ready_comp->ready = ready;
+    }
+
+    if (_is_debug_mode) {
+        std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
+    }
+
+    broadcastReadyStates();
 }

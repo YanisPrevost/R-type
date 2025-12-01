@@ -111,6 +111,26 @@ std::vector<uint8_t> BinaryProtocol::serializeChatMessage(const std::string& mes
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeReady(bool ready)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::READY));
+    writeUint8(buffer, ready ? 1 : 0);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeReadyPlayers(const std::vector<PlayerReadyState>& players)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::READY_PLAYERS));
+    writeInt32(buffer, static_cast<int32_t>(players.size()));
+    for (const auto& player : players) {
+        writeInt32(buffer, player.client_id);
+        writeUint8(buffer, player.ready ? 1 : 0);
+    }
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -217,6 +237,36 @@ std::string BinaryProtocol::deserializeChatMessage(const uint8_t* data, size_t l
     }
     size_t offset = 1;  // Skip message type
     return readString16(data, offset, length - offset);
+}
+
+bool BinaryProtocol::deserializeReady(const uint8_t* data, size_t length)
+{
+    if (length < 2) {  // 1 byte type + 1 byte bool
+        throw std::runtime_error("Invalid READY message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readUint8(data, offset) != 0;
+}
+
+std::vector<PlayerReadyState> BinaryProtocol::deserializeReadyPlayers(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes count
+        throw std::runtime_error("Invalid READY_PLAYERS message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    int32_t player_count = readInt32(data, offset);
+    std::vector<PlayerReadyState> players;
+    players.reserve(player_count);
+    for (int32_t i = 0; i < player_count; ++i) {
+        if (offset + 5 > length) {  // 4 bytes ID + 1 byte ready
+            throw std::runtime_error("Invalid READY_PLAYERS message: incomplete player data");
+        }
+        PlayerReadyState player;
+        player.client_id = readInt32(data, offset);
+        player.ready = readUint8(data, offset) != 0;
+        players.push_back(player);
+    }
+    return players;
 }
 
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)

@@ -65,6 +65,7 @@ class GameController {
         std::unique_ptr<LobbyMenu> _lobby_menu;
 
         DebugHUD _debug_hud;
+        bool _is_ready;
 
         void initWindow();
         void initMenus();

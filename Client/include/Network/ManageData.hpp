@@ -33,6 +33,7 @@ class ManageData {
         std::function<void(const std::map<int, ShipData>&)> _on_ships_update;
         std::function<void(const std::map<int, std::string>&)> _on_player_names_update;
         std::function<void(const std::string&)> _on_chat_message;
+        std::function<void(const std::map<int, bool>&)> _on_ready_states_update;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -54,6 +55,7 @@ class ManageData {
         void handleShips(const uint8_t* data, size_t length);
         void handlePong(const uint8_t* data, size_t length);
         void handleChatMessage(const uint8_t* data, size_t length);
+        void handleReadyPlayers(const uint8_t* data, size_t length);
 
         float getPacketLoss() const;
         float getPing() const { return _ping; }
@@ -64,4 +66,5 @@ class ManageData {
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
+        void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
 };

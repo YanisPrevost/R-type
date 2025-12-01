@@ -35,6 +35,11 @@ void ManageData::setChatMessageCallback(std::function<void(const std::string&)> 
     _on_chat_message = callback;
 }
 
+void ManageData::setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback)
+{
+    _on_ready_states_update = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -60,4 +65,9 @@ void ManageClient::setPlayerNamesCallback(std::function<void(const std::map<int,
 void ManageClient::setChatMessageCallback(std::function<void(const std::string&)> callback)
 {
     _data_manager->setChatMessageCallback(callback);
+}
+
+void ManageClient::setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback)
+{
+    _data_manager->setReadyStatesCallback(callback);
 }

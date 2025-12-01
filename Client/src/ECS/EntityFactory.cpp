@@ -43,6 +43,7 @@ namespace EntityFactory {
         registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
+        registry.emplace<Components::IsReady>(entity, false);
 
         return entity;
     }

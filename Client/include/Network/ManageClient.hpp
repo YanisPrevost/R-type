@@ -45,6 +45,7 @@ class ManageClient {
         void sendBinaryMessage(const std::vector<uint8_t>& data);
         void sendPing();
         void sendChatMessage(const std::string& message);
+        void sendReady(bool ready);
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
@@ -56,4 +57,5 @@ class ManageClient {
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
+        void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
 };

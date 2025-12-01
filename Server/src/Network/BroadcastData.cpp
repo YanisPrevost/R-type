@@ -82,3 +82,28 @@ void MessageHandler::broadcastPlayerNames()
     auto data = BINARY::BinaryProtocol::serializePlayerNames(players);
     broadcastToAll(data);
 }
+
+void MessageHandler::broadcastReadyStates()
+{
+    std::vector<BINARY::PlayerReadyState> ready_states;
+
+    auto view = _registry.view<Components::IsReady, Components::NetworkId>();
+    for (auto entity : view) {
+        const auto& ready = view.get<Components::IsReady>(entity);
+        const auto& netId = view.get<Components::NetworkId>(entity);
+
+        BINARY::PlayerReadyState state;
+        state.client_id = netId.id;
+        state.ready = ready.ready;
+        ready_states.push_back(state);
+    }
+    if (_is_debug_mode && !ready_states.empty()) {
+        std::cout << "[SERVER] READY_PLAYERS: ";
+        for (const auto& state : ready_states) {
+            std::cout << "player" << state.client_id << ":" << (state.ready ? "ready" : "not_ready") << " ";
+        }
+        std::cout << std::endl;
+    }
+    auto data = BINARY::BinaryProtocol::serializeReadyPlayers(ready_states);
+    broadcastToAll(data);
+}

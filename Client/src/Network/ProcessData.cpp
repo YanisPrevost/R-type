@@ -37,6 +37,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
             case BINARY::MessageType::CHAT_MESSAGE:
                 handleChatMessage(data, length);
                 break;
+            case BINARY::MessageType::READY_PLAYERS:
+                handleReadyPlayers(data, length);
+                break;
             default:
                 std::cout << "[CLIENT] Message inconnu" << std::endl;
                 break;
@@ -153,5 +156,27 @@ void ManageData::handleChatMessage(const uint8_t* data, size_t length)
 
     if (_on_chat_message) {
         _on_chat_message(message);
+    }
+}
+
+void ManageData::handleReadyPlayers(const uint8_t* data, size_t length)
+{
+    std::vector<BINARY::PlayerReadyState> players = BINARY::BinaryProtocol::deserializeReadyPlayers(data, length);
+    std::map<int, bool> ready_states;
+
+    for (const auto& player : players) {
+        ready_states[player.client_id] = player.ready;
+    }
+
+    if (_is_debug_mode && !players.empty()) {
+        std::cout << "[CLIENT] READY_PLAYERS: ";
+        for (const auto& player : players) {
+            std::cout << "player" << player.client_id << ":" << (player.ready ? "ready" : "not_ready") << " ";
+        }
+        std::cout << std::endl;
+    }
+
+    if (_on_ready_states_update) {
+        _on_ready_states_update(ready_states);
     }
 }

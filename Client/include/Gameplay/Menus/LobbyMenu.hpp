@@ -65,6 +65,7 @@ class LobbyMenu : public BaseMenu {
         bool isShopOpen() const { return _is_shop_open; }
         bool isSendingMessage() const { return _is_sending_message; }
         bool isHoveringShop() const { return _is_hovering_shop; }
+        void setPlayerReadyStates(const std::map<int, bool>& ready_states);
 
         // Chat methods
         void addChatMessage(const std::string& message);

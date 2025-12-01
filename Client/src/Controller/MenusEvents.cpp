@@ -138,7 +138,8 @@ void GameController::handleLobbyEvents(const sf::Event& event)
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
         int action = _lobby_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
         if (action == 1) {
-            // READY ACTION TO IMPLEMENT
+            _is_ready = !_is_ready;
+            _client.sendReady(_is_ready);
         }
         _lobby_menu->handleChatClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }

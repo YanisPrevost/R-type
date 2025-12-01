@@ -142,7 +142,9 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
                 name_text.setFont(_arial);
                 name_text.setString(it->second);
                 name_text.setCharacterSize(20);
-                name_text.setFillColor(sf::Color::White);
+                auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+                if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
+                else name_text.setFillColor(sf::Color::Red);
                 name_text.setOutlineColor(sf::Color::Black);
                 name_text.setOutlineThickness(1);
                 sf::FloatRect text_bounds = name_text.getLocalBounds();

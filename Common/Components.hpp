@@ -40,6 +40,11 @@ namespace Components {
         Name(std::string v = "") : value(v) {}
     };
 
+    struct IsReady {
+        bool ready;
+        IsReady(bool r = false) : ready(r) {}
+    };
+
     // Tags partagés (utiles pour la logique commune)
     struct Player {};
     struct Projectile {};

@@ -44,7 +44,9 @@ enum class MessageType : uint8_t {
     INPUT = 0x08,
     PING = 0x09,
     PONG = 0x0A,
-    CHAT_MESSAGE = 0x0B
+    CHAT_MESSAGE = 0x0B,
+    READY = 0x0C,
+    READY_PLAYERS = 0x0D
 };
 
 enum class InputKey : uint8_t {
@@ -65,6 +67,11 @@ struct PlayerName {
     std::string name;
 };
 
+struct PlayerReadyState {
+    int32_t client_id;
+    bool ready;
+};
+
 class BinaryProtocol {
     public:
         // Serialization methods
@@ -79,6 +86,8 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializePing(uint64_t timestamp);
         static std::vector<uint8_t> serializePong(uint64_t timestamp);
         static std::vector<uint8_t> serializeChatMessage(const std::string& message);
+        static std::vector<uint8_t> serializeReady(bool ready);
+        static std::vector<uint8_t> serializeReadyPlayers(const std::vector<PlayerReadyState>& players);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -90,6 +99,8 @@ class BinaryProtocol {
         static InputKey deserializeInput(const uint8_t* data, size_t length);
         static uint64_t deserializePingPong(const uint8_t* data, size_t length);
         static std::string deserializeChatMessage(const uint8_t* data, size_t length);
+        static bool deserializeReady(const uint8_t* data, size_t length);
+        static std::vector<PlayerReadyState> deserializeReadyPlayers(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data
