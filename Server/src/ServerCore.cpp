@@ -81,7 +81,7 @@ void ServerCore::broadcastLoop()
         float deltaTime = diff.count();
         lastTime = start;
 
-        // Mise à jour de la logique ECS (Mouvement, Collisions, etc.)
+        // Mise à jour de la logique ECS
         updateSystems(deltaTime);
 
         if (_client_manager->getClientCount() > 0) {
