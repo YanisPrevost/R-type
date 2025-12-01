@@ -34,6 +34,10 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x05 | 5 | PLAYER_NAMES | Pseudos des joueurs |
 | 0x06 | 6 | DISCONNECT | Déconnexion |
 | 0x07 | 7 | SET_NAME | Définir le pseudo |
+| 0x08 | 8 | INPUT | Entrée utilisateur (Z, Q, S, D) |
+| 0x09 | 9 | PING | Mesure de latence (Aller) |
+| 0x0A | 10 | PONG | Mesure de latence (Retour) |
+| 0x0B | 11 | CHAT_MESSAGE | Message de chat |
 
 ## Messages Client → Serveur
 
@@ -153,18 +157,19 @@ ID = 256 :
 **Description** : Positions de tous les vaisseaux (broadcast régulier)  
 **Format binaire** :
 ```
-[0x04] [ship_count: int32] ([client_id: int32] [x: float] [y: float])*
+[0x04] [sequence_id: uint32] [ship_count: int32] ([client_id: int32] [x: float] [y: float])*
 ```
 
 **Structure** :
 - `0x04` : Type de message (1 octet)
+- `sequence_id` : ID de séquence pour l'ordre des paquets (4 octets, big-endian)
 - `ship_count` : Nombre de vaisseaux (4 octets, big-endian)
 - Pour chaque vaisseau (12 octets) :
   - `client_id` : ID du client (4 octets, big-endian)
   - `x` : Position X (4 octets, IEEE 754 float, big-endian)
   - `y` : Position Y (4 octets, IEEE 754 float, big-endian)
 
-**Taille** : 5 + (ship_count × 12) octets
+**Taille** : 9 + (ship_count × 12) octets
 
 **Exemple** :
 ```
@@ -213,6 +218,29 @@ ID = 256 :
 ```
 
 **Moment** : Envoyé après `SET_NAME` ou connexion d'un nouveau joueur
+
+### PING (0x09) / PONG (0x0A)
+**Description** : Mesure de la latence (RTT)
+**Format binaire** :
+```
+[0x09/0x0A] [timestamp: uint64]
+```
+**Structure** :
+- `0x09` (PING) ou `0x0A` (PONG) : Type de message (1 octet)
+- `timestamp` : Horodatage en millisecondes/microsecondes (8 octets, big-endian)
+
+---
+
+### CHAT_MESSAGE (0x0B)
+**Description** : Envoi/Réception de message de chat
+**Format binaire** :
+```
+[0x0B] [msg_len: uint16] [message: string]
+```
+**Structure** :
+- `0x0B` : Type de message (1 octet)
+- `msg_len` : Longueur du message (2 octets, big-endian)
+- `message` : Contenu du message (msg_len octets)
 
 ## Comparaison Texte vs Binaire
 

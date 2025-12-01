@@ -2,39 +2,53 @@
 
 ## Organisation des fichiers
 
+### Common (Common/)
+- **Components.hpp** : Composants partagés (Position, Velocity, Hitbox, NetworkId, Tags...)
+- **Systems/MovementSystem.hpp** : Système de mouvement partagé
+- **BinaryProtocol.hpp** : Protocole réseau partagé
+
 ### Headers (Client/include/ECS/)
-- **Components.hpp** : Définition des composants (Position, Sprite, Animation, NetworkId, PlayerShip, {BossShip}..)
-- **Systems.hpp** : Déclaration des systèmes (AnimationSystem, RenderSystem, {CollisionSystem}..)
+- **Components.hpp** : Composants spécifiques Client (Sprite, Animation, ShopEntity...)
+- **Systems.hpp** : Déclaration des systèmes Client (AnimationSystem, RenderSystem...)
 - **EntityFactory.hpp** : Déclaration de la factory
 - **ECSManager.hpp** : Déclaration du gestionnaire ECS
 
 ### Implémentation (Client/src/ECS/)
-- **Systems.cpp** : Implémentation des systèmes
+- **Systems.cpp** : Implémentation des systèmes Client
 - **EntityFactory.cpp** : Implémentation de la factory (ex: createPlayerShip)
 - **ECSManager.cpp** : Implémentation du gestionnaire ECS
 
 ## Composants utilisés
 
 ```cpp
+// Common/Components.hpp
 namespace Components {
     struct Position { float x, y; };
+    struct Velocity { float vx, vy; };
+    struct Hitbox { float width, height; };
+    struct NetworkId { int id; };
+    struct Player {}; // Tag
+    struct Enemy {}; // Tag
+    struct Projectile {}; // Tag
+}
+
+// Client/include/ECS/Components.hpp
+namespace Components {
     struct Sprite { /* texture, sprite, frames, animation data */ };
     struct Animation { sf::Clock clock; float animation_speed; };
-    struct NetworkId { int client_id; };
-    struct PlayerShip {}; // Tag
-    // future struct BossShip {}; // Tag
-    // furture struct EnemyShip {}; // Tag
+    struct ShopEntity { /* ... */ };
 }
 ```
 
 ## Systèmes actifs
 
-1. **AnimationSystem** : Gère l'animation des sprites (5 frames, 0.1s par frame)
-2. **RenderSystem** : Affiche toutes les entités avec Position + Sprite
+1. **MovementSystem** (Common) : Applique la vélocité à la position (Position += Velocity * dt)
+2. **AnimationSystem** (Client) : Gère l'animation des sprites (5 frames, 0.1s par frame)
+3. **RenderSystem** (Client) : Affiche toutes les entités avec Position + Sprite
 
 ## Entités créées
 
-- **PlayerShip** : Vaisseau joueur avec animation et couleur basée sur client_id
+- **Player** : Vaisseau joueur avec animation et couleur basée sur id
 
 ## Utilisation dans GameController
 

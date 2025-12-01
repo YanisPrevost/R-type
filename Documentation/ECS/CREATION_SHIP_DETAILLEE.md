@@ -191,13 +191,13 @@ void GameController::setupNetworkCallbacks()
         for (auto entity : view) {
             auto& net_id = view.get<Components::NetworkId>(entity);
             // Si le joueur n'est plus dans la liste du serveur
-            if (current_ids.find(net_id.client_id) == current_ids.end()) {
+            if (current_ids.find(net_id.id) == current_ids.end()) {
                 to_remove.push_back(entity);  // Marquer pour suppression
             }
         }
         for (auto entity : to_remove) {
             auto& net_id = registry.get<Components::NetworkId>(entity);
-            _ecs_manager.removePlayerShip(net_id.client_id);
+            _ecs_manager.removePlayerShip(net_id.id);
         }
         
         // ÉTAPE C : Mettre à jour ou créer les vaisseaux
@@ -319,11 +319,11 @@ entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, 
     // 5️⃣ AJOUTER LE COMPOSANT NETWORKID
     registry.emplace<Components::NetworkId>(entity, client_id);
     //                                              ↑
-    //                                      client_id = 2
+    //                                      id = 2
 
-    // 6️⃣ AJOUTER LE TAG PLAYERSHIP
-    registry.emplace<Components::PlayerShip>(entity);
-    //                                       ↑
+    // 6️⃣ AJOUTER LE TAG PLAYER
+    registry.emplace<Components::Player>(entity);
+    //                                   ↑
     //                  Tag vide pour filtrer "entités de type joueur"
 
     return entity;  // Retourne Entity#5
@@ -410,7 +410,7 @@ static int getColorOffsetFromId(int client_id)
 
 5. REGISTRY (État final)
    ┌──────────┬────────────┬──────────┬──────────┬───────────┬───────────┐
-   │ Entity#5 │ Position   │  Sprite  │Animation │ NetworkId │PlayerShip │
+   │ Entity#5 │ Position   │  Sprite  │Animation │ NetworkId │  Player   │
    │          │ x=100      │ texture  │ speed=0.1│ id=2      │    ✓      │
    │          │ y=400      │ frame=0  │          │           │           │
    │          │            │ color=18 │          │           │           │
