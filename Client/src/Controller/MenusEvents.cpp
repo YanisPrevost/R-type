@@ -20,8 +20,9 @@ void GameController::changeWindowRatio(float ratioX, float ratioY, unsigned int 
 void GameController::handleMainMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        int action = _home_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        int action = _home_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
         if (action == 1) {
             _current_state = CONNECTION_MENU;
         } else if (action == 2) {
@@ -41,16 +42,18 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
         }
     }
     if (event.type == sf::Event::MouseMoved) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        _home_menu->handleHover(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        _home_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }
 }
 
 void GameController::handleSettingsMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        int action = _settings_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        int action = _settings_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
         if (action == 1) {
             _current_state = MAIN_MENU;
         } else if (action == 2) {
@@ -71,17 +74,19 @@ void GameController::handleSettingsMenuEvents(const sf::Event& event)
     }
 
     if (event.type == sf::Event::MouseMoved) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        _settings_menu->handleHover(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        _settings_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }
 }
 
 void GameController::handleConnectionMenuEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::MouseButtonPressed) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
 
-        int action = _connect_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        int action = _connect_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
         if (action == 1) {
             _current_state = MAIN_MENU;
             return;
@@ -105,8 +110,9 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
     }
 
     if (event.type == sf::Event::MouseMoved) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        _connect_menu->handleHover(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        _connect_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }
 
     if (event.type == sf::Event::TextEntered) {
@@ -125,12 +131,13 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     }
 
     if (event.type == sf::Event::MouseButtonPressed) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        int action = _lobby_menu->handleClick(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        int action = _lobby_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
         if (action == 1) {
             // READY ACTION TO IMPLEMENT
         }
-        _lobby_menu->handleChatClick(mouse_pos.x, mouse_pos.y);
+        _lobby_menu->handleChatClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }
 
     if (event.type == sf::Event::TextEntered) {
@@ -138,8 +145,9 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     }
 
     if (event.type == sf::Event::MouseMoved) {
-        sf::Vector2i mouse_pos = sf::Mouse::getPosition(_window);
-        _lobby_menu->handleHover(mouse_pos.x, mouse_pos.y);
+        sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
+        sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
+        _lobby_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }
 
 }

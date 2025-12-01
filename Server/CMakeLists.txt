@@ -14,6 +14,7 @@ set(SERVER_SOURCES
     src/Network/MessageHandler.cpp
     src/Network/BroadcastData.cpp
     src/Gameplay/Mouvement.cpp
+    src/Gameplay/Collisions.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
 )

@@ -48,7 +48,7 @@ void ClientManager::PlayerInECS(ClientInfo& client, int new_id)
 
     _registry.emplace<Components::Position>(entity, 100.0f, 100.0f); // Position départ
     _registry.emplace<Components::Velocity>(entity, 0.0f, 0.0f);     // Vitesse nulle
-    _registry.emplace<Components::Hitbox>(entity, 32.0f, 32.0f);     // Taille ship
+    _registry.emplace<Components::Hitbox>(entity, 32.0f, 18.0f);     // Taille ship
     _registry.emplace<Components::NetworkId>(entity, new_id);        // ID Réseau
     _registry.emplace<Components::Name>(entity, "Player" + std::to_string(new_id));
     _registry.emplace<Components::Player>(entity); // Tag

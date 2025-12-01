@@ -17,6 +17,9 @@
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
 
+static const float MAP_WIDTH = 1920.0f;
+static const float MAP_HEIGHT = 1080.0f;
+
 class ServerCore {
     private:
         int _port;
