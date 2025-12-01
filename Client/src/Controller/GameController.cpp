@@ -38,6 +38,7 @@ void GameController::initWindow()
     }
     _window.create(sf::VideoMode(_window_width, _window_height), "R-Type");
     _window.setFramerateLimit(60);
+    _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
 }
 
 void GameController::loadSharedResources()
@@ -52,14 +53,14 @@ void GameController::loadSharedResources()
 
 void GameController::initMenus()
 {
-    _home_menu = std::make_unique<HomeMenu>(_window_width, _window_height);
+    _home_menu = std::make_unique<HomeMenu>(1920, 1080);
 #ifdef AUDIO_ENABLED
-    _settings_menu = std::make_unique<SettingsMenu>(_window_width, _window_height, &_menu_music);
+    _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, &_menu_music);
 #else
-    _settings_menu = std::make_unique<SettingsMenu>(_window_width, _window_height, nullptr);
+    _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, nullptr);
 #endif
-    _connect_menu = std::make_unique<ConnectMenu>(_window_width, _window_height);
-    _lobby_menu = std::make_unique<LobbyMenu>(_window_width, _window_height);
+    _connect_menu = std::make_unique<ConnectMenu>(1920, 1080);
+    _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);
     _lobby_menu->setClient(&_client);
 }
 
@@ -77,11 +78,11 @@ void GameController::handleEvents()
         if (event.type == sf::Event::Resized) {
             _window_width = event.size.width;
             _window_height = event.size.height;
-            _window.setView(sf::View(sf::FloatRect(0, 0, _window_width, _window_height)));
-            _home_menu->updatePositions(_window_width, _window_height);
-            _settings_menu->updatePositions(_window_width, _window_height);
-            _connect_menu->updatePositions(_window_width, _window_height);
-            _lobby_menu->updatePositions(_window_width, _window_height);
+            _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
+            _home_menu->updatePositions(1920, 1080);
+            _settings_menu->updatePositions(1920, 1080);
+            _connect_menu->updatePositions(1920, 1080);
+            _lobby_menu->updatePositions(1920, 1080);
         }
         switch (_current_state) {
             case MAIN_MENU:
@@ -108,7 +109,7 @@ void GameController::update()
         handlePlayerInput();
 
         float dt = 1.0f / 60.0f; // 60 FPS
-        _ecs_manager.update(dt, static_cast<float>(_window_width), static_cast<float>(_window_height));
+        _ecs_manager.update(dt, 1920.0f, 1080.0f);
     }
 
     // FPS Calculation
