@@ -37,7 +37,7 @@ class LobbyMenu : public BaseMenu {
             std::string message;
         };
         std::deque<ChatMessage> _chat_messages;
-        static const int MAX_MESSAGES = 14;
+        static const int MAX_MESSAGES = 13;
         TextInputField _chat_input;
 
         Button _ready_button;

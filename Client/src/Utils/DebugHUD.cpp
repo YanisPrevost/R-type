@@ -15,7 +15,7 @@ DebugHUD::DebugHUD() : _is_visible(true)
     }
 
     _debug_text.setFont(_font);
-    _debug_text.setCharacterSize(16);
+    _debug_text.setCharacterSize(24);
     _debug_text.setFillColor(sf::Color::White);
     _debug_text.setOutlineColor(sf::Color::Black);
     _debug_text.setOutlineThickness(1);

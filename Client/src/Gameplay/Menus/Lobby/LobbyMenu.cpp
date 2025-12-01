@@ -14,7 +14,7 @@
 
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
-    _chat_input("assets/button/chat_input.png", _arial, 16, 32),
+    _chat_input("assets/button/chat_input.png", _arial, 18, 32),
     _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
 
 {
@@ -56,10 +56,10 @@ void LobbyMenu::loadResources()
     _shop_ui_text.setFillColor(sf::Color::White);
     _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
     _chat_bg.setTexture(_chat_bg_texture);
-    _chat_bg.setScale(1.3f, 1.3f);
+    _chat_bg.setScale(1.5f, 1.5f);
     sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
     _chat_bg.setOrigin(chatBounds.left + chatBounds.width, chatBounds.top + chatBounds.height);
-    _chat_input.setSpriteScale(sf::Vector2f(0.3f, 0.2f));
+    _chat_input.setSpriteScale(sf::Vector2f(0.35f, 0.2f));
     _chat_input.setPlaceholder("Type message...");
 }
 
@@ -77,7 +77,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
     _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
-    _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 330, _chat_bg.getPosition().y - 60});
+    _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 390, _chat_bg.getPosition().y - 70});
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
@@ -263,15 +263,15 @@ void LobbyMenu::addChatMessage(const std::string& message)
 void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 {
     float start_x = _chat_input.getPosition().x;
-    float start_y = _chat_input.getPosition().y - 40.0f;
-    float line_height = 25.0f;
+    float start_y = _chat_input.getPosition().y - 45.0f;
+    float line_height = 28.0f;
 
     int message_index = 0;
     for (const auto& chat_msg : _chat_messages) {
         sf::Text message_text;
         message_text.setFont(_arial);
         message_text.setString(chat_msg.message);
-        message_text.setCharacterSize(16);
+        message_text.setCharacterSize(18);
         message_text.setFillColor(sf::Color::White);
         message_text.setOutlineColor(sf::Color::Black);
         message_text.setOutlineThickness(1);
