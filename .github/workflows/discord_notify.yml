@@ -31,8 +31,8 @@ jobs:
 
           ESCAPED_MSG=$(echo "$COMMIT_MSG" | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
 
-          # Detect commit type
-          TYPE=$(echo "$COMMIT_MSG" | grep -oP '^\[\K[^\]]+')
+          # Detect commit type (portable)
+          TYPE=$(echo "$COMMIT_MSG" | sed -n 's/^\[\([^]]*\)\].*/\1/p')
 
           case "$TYPE" in
             ADD)
