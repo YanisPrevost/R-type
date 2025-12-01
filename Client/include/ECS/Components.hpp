@@ -8,14 +8,9 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include "../../../Common/Components.hpp"
 
 namespace Components {
-
-    struct Position {
-        float x;
-        float y;
-        Position(float _x = 0.0f, float _y = 0.0f) : x(_x), y(_y) {}
-    };
 
     struct Sprite {
         const sf::Texture* texture;
@@ -30,7 +25,7 @@ namespace Components {
     };
 
     struct Animation {
-        enum class Type { Loop, PingPong};
+        enum class Type {Loop, PingPong};
 
         sf::Clock clock;
         float animation_speed;
@@ -39,14 +34,6 @@ namespace Components {
 
         Animation(float speed = 0.1f, Type t = Type::Loop): animation_speed(speed), animation_direction(1), type(t) {}
     };
-
-    struct NetworkId {
-        int client_id;
-        NetworkId(int id = -1) : client_id(id) {}
-    };
-
-    struct PlayerShip {};
-    // struct EnemyShip {}
 
     struct ShopEntity {
         float movement_time;

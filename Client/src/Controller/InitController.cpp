@@ -51,13 +51,13 @@ void GameController::setupNetworkCallbacks()
         std::vector<entt::entity> to_remove;
         for (auto entity : view) {
             auto& net_id = view.get<Components::NetworkId>(entity);
-            if (current_ids.find(net_id.client_id) == current_ids.end()) {
+            if (current_ids.find(net_id.id) == current_ids.end()) {
                 to_remove.push_back(entity);
             }
         }
         for (auto entity : to_remove) {
             auto& net_id = registry.get<Components::NetworkId>(entity);
-            _ecs_manager.removePlayerShip(net_id.client_id);
+            _ecs_manager.removePlayerShip(net_id.id);
         }
         // Créer le shop si ce n'est pas déjà fait
         static bool shop_created = false;

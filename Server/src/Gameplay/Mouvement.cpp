@@ -6,7 +6,7 @@
 */
 
 #include "../../include/ECS/Systems.hpp"
-#include "../../include/ECS/Components.hpp"
+#include "../../Common/Components.hpp"
 
 namespace Systems {
 

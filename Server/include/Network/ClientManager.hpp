@@ -13,7 +13,8 @@
 #include <iostream>
 #include "NetworkSocket.hpp"
 #include "../../External/entt.hpp"
-#include "../ECS/Components.hpp"
+#include "../ECS/Systems.hpp"
+#include "../../Common/Components.hpp"
 
 #define MAX_CLIENTS 5
 

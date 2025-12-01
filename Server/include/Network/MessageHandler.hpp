@@ -13,7 +13,7 @@
 #include "UdpSocket.hpp"
 #include "BinaryProtocol.hpp"
 #include "../../External/entt.hpp"
-#include "../ECS/Components.hpp"
+#include "../../Common/Components.hpp"
 #include <iostream>
 #include <vector>
 #include <cstdint>

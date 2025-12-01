@@ -9,6 +9,7 @@
 
 #include "../../External/entt.hpp"
 
-namespace Systems {
-    void Movement(entt::registry& registry, float deltaTime);
+namespace Systems
+{
+    void Movement(entt::registry& registry, float deltaTime); // Moved to Common/Systems/MovementSystem.hpp
 }

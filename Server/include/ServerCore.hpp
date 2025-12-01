@@ -12,7 +12,7 @@
 #include <atomic>
 #include <chrono>
 #include "../../External/entt.hpp"
-#include "ECS/Components.hpp"
+#include "../../Common/Components.hpp"
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"

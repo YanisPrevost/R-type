@@ -81,5 +81,5 @@ void ECSManager::clear()
 
 size_t ECSManager::getPlayerShipCount() const
 {
-    return _registry.view<Components::PlayerShip>().size();
+    return _registry.view<Components::Player>().size();
 }

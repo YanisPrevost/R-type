@@ -82,7 +82,7 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 {
-    auto player_view = registry.view<Components::PlayerShip, Components::Sprite, Components::NetworkId>();
+    auto player_view = registry.view<Components::Player, Components::Sprite, Components::NetworkId>();
     auto shop_view = registry.view<Components::ShopEntity, Components::Sprite>();
     bool local_player_colliding = false;
     entt::entity colliding_shop_entity = entt::null;
@@ -98,7 +98,7 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 
     for (auto player_entity : player_view) {
         auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
-        if (player_net_id.client_id != local_client_id) { continue; }
+        if (player_net_id.id != local_client_id) { continue; }
         auto& player_sprite = player_view.get<Components::Sprite>(player_entity);
         for (auto shop_entity : shop_view) {
             auto& shop_sprite = shop_view.get<Components::Sprite>(shop_entity);
@@ -126,7 +126,7 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
 void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
 {
     // Players
-    auto view = registry.view<Components::PlayerShip, Components::Position, Components::Sprite>();
+    auto view = registry.view<Components::Player, Components::Position, Components::Sprite>();
 
     for (auto entity : view) {
         auto& pos = view.get<Components::Position>(entity);
@@ -136,7 +136,7 @@ void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& regist
         if (registry.all_of<Components::NetworkId>(entity)) {
             // Players Names
             auto& net_id = registry.get<Components::NetworkId>(entity);
-            auto it = player_names.find(net_id.client_id);
+            auto it = player_names.find(net_id.id);
             if (it != player_names.end()) {
                 sf::Text name_text;
                 name_text.setFont(_font);

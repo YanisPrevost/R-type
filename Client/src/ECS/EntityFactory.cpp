@@ -42,7 +42,7 @@ namespace EntityFactory {
 
         registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         registry.emplace<Components::NetworkId>(entity, client_id);
-        registry.emplace<Components::PlayerShip>(entity);
+        registry.emplace<Components::Player>(entity);
 
         return entity;
     }
