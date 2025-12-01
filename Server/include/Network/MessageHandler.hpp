@@ -27,7 +27,7 @@ class MessageHandler {
         uint32_t _sequence_id = 0;
 
         void handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
-        void handleDisconnect(int client_id, entt::registry& registry);
+        void handleDisconnect(int client_id);
 
     public:
         MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode = false);
@@ -35,10 +35,10 @@ class MessageHandler {
         void processMessage(const uint8_t* data, size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
         void sendToClient(const std::vector<uint8_t>& data, int client_id);
 
-        void handleSetName(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
-        void handleInput(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
+        void handleSetName(const uint8_t* data, size_t length, int client_id);
+        void handleInput(const uint8_t* data, size_t length, int client_id);
         void handlePing(const uint8_t* data, size_t length, int client_id);
-        void handleChatMessage(const uint8_t* data, size_t length, int client_id, entt::registry& registry);
+        void handleChatMessage(const uint8_t* data, size_t length, int client_id);
 
         // Broadcasting methods
         void broadcastToAll(const std::vector<uint8_t>& data);

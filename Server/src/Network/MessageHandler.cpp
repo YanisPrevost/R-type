@@ -32,15 +32,15 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     broadcastPlayerNames();
 }
 
-void MessageHandler::handleDisconnect(int client_id, entt::registry& registry)
+void MessageHandler::handleDisconnect(int client_id)
 {
     std::cout << "[SERVER] Client " << client_id << " demande la déconnexion" << std::endl;
 
     ClientInfo* client = _client_manager.getClient(client_id);
     std::string player_name = "Player" + std::to_string(client_id);
 
-    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
-        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+    if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
+        auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
         if (name_comp && !name_comp->value.empty()) {
             player_name = name_comp->value;
         }
@@ -55,13 +55,13 @@ void MessageHandler::handleDisconnect(int client_id, entt::registry& registry)
     broadcastToAll(chat_data);
 }
 
-void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
+void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id)
 {
     std::string new_name = BINARY::BinaryProtocol::deserializeSetName(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);
 
-    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
-        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+    if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
+        auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
 
         if (name_comp) {
             if (!new_name.empty()) { name_comp->value = new_name; }
@@ -91,19 +91,19 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
                 handleConnect(client_id, client_addr, addr_len);
                 break;
             case BINARY::MessageType::DISCONNECT:
-                handleDisconnect(client_id, _registry);
+                handleDisconnect(client_id);
                 break;
             case BINARY::MessageType::SET_NAME:
-                handleSetName(data, length, client_id, _registry);
+                handleSetName(data, length, client_id);
                 break;
             case BINARY::MessageType::INPUT:
-                handleInput(data, length, client_id, _registry);
+                handleInput(data, length, client_id);
                 break;
             case BINARY::MessageType::PING:
                 handlePing(data, length, client_id);
                 break;
             case BINARY::MessageType::CHAT_MESSAGE:
-                handleChatMessage(data, length, client_id, _registry);
+                handleChatMessage(data, length, client_id);
                 break;
             default:
                 break;
@@ -130,14 +130,14 @@ void MessageHandler::handlePing(const uint8_t* data, size_t length, int client_i
     sendToClient(pong_msg, client_id);
 }
 
-void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
+void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int client_id)
 {
     std::string message_content = BINARY::BinaryProtocol::deserializeChatMessage(data, length);
     ClientInfo* client = _client_manager.getClient(client_id);
 
-    if (client && client->entity_id != entt::null && registry.valid(client->entity_id)) {
+    if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
         std::string sender_name = "Player" + std::to_string(client_id);
-        auto* name_comp = registry.try_get<Components::Name>(client->entity_id);
+        auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
         if (name_comp && !name_comp->value.empty()) {
             sender_name = name_comp->value;
         }
@@ -147,5 +147,39 @@ void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int c
         }
         auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(formatted_message);
         broadcastToAll(chat_data);
+    }
+}
+
+void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_id)
+{
+    BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
+    ClientInfo* client = _client_manager.getClient(client_id);
+
+    if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id)) return;
+
+    auto* pos = _registry.try_get<Components::Position>(client->entity_id);
+
+    if (!pos) {
+        if (_is_debug_mode) std::cerr << "[SERVER] Erreur: Pas de Position sur l'entité du client " << client_id << std::endl;
+        return;
+    }
+
+    const float move_speed = 10.0f;
+
+    switch (key) {
+        case BINARY::InputKey::Z:
+            pos->y -= move_speed;
+            break;
+        case BINARY::InputKey::S:
+            pos->y += move_speed;
+            break;
+        case BINARY::InputKey::Q:
+            pos->x -= move_speed;
+            break;
+        case BINARY::InputKey::D:
+            pos->x += move_speed;
+            break;
+        default:
+            break;
     }
 }

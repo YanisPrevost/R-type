@@ -1,43 +1,25 @@
 /*
-** EPITECH PROJECT, 2025
-** R-type
+** EPITECH PROJECT, 2024
+** R-Type Server
 ** File description:
 ** Mouvement.cpp
 */
 
-#include "../../include/Network/MessageHandler.hpp"
-#include "../../Common/BinaryProtocol.hpp"
+#include "../../include/ECS/Systems.hpp"
+#include "../../include/ECS/Components.hpp"
 
-void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_id, entt::registry& registry)
-{
-    BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
-    ClientInfo* client = _client_manager.getClient(client_id);
+namespace Systems {
 
-    if (!client || client->entity_id == entt::null || !registry.valid(client->entity_id)) return;
+    void Movement(entt::registry& registry, float deltaTime)
+    {
+        auto view = registry.view<Components::Position, Components::Velocity>();
 
-    auto* pos = registry.try_get<Components::Position>(client->entity_id);
-
-    if (!pos) {
-        if (_is_debug_mode) std::cerr << "[SERVER] Erreur: Pas de Position sur l'entité du client " << client_id << std::endl;
-        return;
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            const auto& vel = view.get<Components::Velocity>(entity);
+            pos.x += vel.vx * deltaTime;
+            pos.y += vel.vy * deltaTime;
+        }
     }
 
-    const float move_speed = 10.0f;
-
-    switch (key) {
-        case BINARY::InputKey::Z:
-            pos->y -= move_speed;
-            break;
-        case BINARY::InputKey::S:
-            pos->y += move_speed;
-            break;
-        case BINARY::InputKey::Q:
-            pos->x -= move_speed;
-            break;
-        case BINARY::InputKey::D:
-            pos->x += move_speed;
-            break;
-        default:
-            break;
-    }
 }

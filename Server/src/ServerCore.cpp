@@ -6,6 +6,7 @@
 */
 
 #include "../include/ServerCore.hpp"
+#include "../include/ECS/Systems.hpp"
 #include <iostream>
 
 ServerCore::ServerCore(int port, bool debug_mode)
@@ -33,18 +34,14 @@ void ServerCore::initialize()
 
 void ServerCore::initECS()
 {
-    // Exemple : Création d'une entité de test (ex: un ennemi ou un obstacle)
-    // auto entity = _registry.create();
-    // _registry.emplace<Components::Position>(entity, 100.0f, 100.0f);
-    // _registry.emplace<Components::Velocity>(entity, 1.0f, 0.0f);
-    // _registry.emplace<Components::Enemy>(entity);
+    // Exemple : Création d'une entité lazer, enemies
 
     std::cout << "[SERVER] ECS Initialisé." << std::endl;
 }
 
 void ServerCore::updateSystems(float deltaTime)
 {
-    (void)deltaTime; // Pour éviter les warnings si non utilisé
+    Systems::Movement(_registry, deltaTime);
 }
 
 void ServerCore::receiveAndProcess()
