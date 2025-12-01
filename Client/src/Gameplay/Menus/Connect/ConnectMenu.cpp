@@ -59,33 +59,41 @@ void ConnectMenu::updatePositions(unsigned int width, unsigned int height)
     _window_height = height;
 
     _title_text.setCharacterSize(static_cast<unsigned int>(height * 0.06f));
-    _title_text.setPosition(width * 0.32f, height * 0.1f);
+    sf::FloatRect titleBounds = _title_text.getLocalBounds();
+    _title_text.setOrigin(titleBounds.left + titleBounds.width / 2.0f, 0);
+    _title_text.setPosition(width * 0.5f, height * 0.1f);
 
     _pseudo_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
-    _pseudo_label.setPosition(width * 0.25f, height * 0.20f);
+    sf::FloatRect pseudoLabelBounds = _pseudo_label.getLocalBounds();
+    _pseudo_label.setOrigin(pseudoLabelBounds.left + pseudoLabelBounds.width / 2.0f, 0);
+    _pseudo_label.setPosition(width * 0.5f, height * 0.20f);
 
     _ip_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
-    _ip_label.setPosition(width * 0.25f, height * 0.34f);
+    sf::FloatRect ipLabelBounds = _ip_label.getLocalBounds();
+    _ip_label.setOrigin(ipLabelBounds.left + ipLabelBounds.width / 2.0f, 0);
+    _ip_label.setPosition(width * 0.5f, height * 0.34f);
 
     _port_label.setCharacterSize(static_cast<unsigned int>(height * 0.033f));
-    _port_label.setPosition(width * 0.25f, height * 0.48f);
+    sf::FloatRect portLabelBounds = _port_label.getLocalBounds();
+    _port_label.setOrigin(portLabelBounds.left + portLabelBounds.width / 2.0f, 0);
+    _port_label.setPosition(width * 0.5f, height * 0.48f);
 
     _pseudoField->setSize({width * 0.375f, height * 0.067f});
-    _pseudoField->setPosition({width * 0.25f, height * 0.24f});
+    _pseudoField->setPosition({width * 0.5f - (width * 0.375f) / 2.0f, height * 0.24f});
 
     _ipField->setSize({width * 0.375f, height * 0.067f});
-    _ipField->setPosition({width * 0.25f, height * 0.38f});
+    _ipField->setPosition({width * 0.5f - (width * 0.375f) / 2.0f, height * 0.38f});
     _ipField->setPlaceholder(NetworkSocket::getLocalIP());
 
     _portField->setSize({width * 0.1875f, height * 0.067f});
-    _portField->setPosition({width * 0.25f, height * 0.52f});
+    _portField->setPosition({width * 0.5f - (width * 0.1875f) / 2.0f, height * 0.52f});
     _portField->setPlaceholder("4242");
 
     _connect_button.setSize({width * 0.2f, height * 0.1f});
-    _connect_button.setPosition({width * 0.6f, height * 0.75f});
+    _connect_button.setPosition({width * 0.7f - (width * 0.2f) / 2.0f, height * 0.75f});
 
     _back_button.setSize({width * 0.2f, height * 0.1f});
-    _back_button.setPosition({width * 0.2f, height * 0.75f});
+    _back_button.setPosition({width * 0.3f - (width * 0.2f) / 2.0f, height * 0.75f});
 
     _background_sprite.setScale(
         static_cast<float>(_window_width) / _background_texture.getSize().x,
