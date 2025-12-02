@@ -28,6 +28,7 @@ set(CLIENT_SOURCES
     src/ECS/EntityFactory.cpp
     src/ECS/ECSManager.cpp
     src/Utils/DebugHUD.cpp
+    src/Elements/ShopUI.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
 )

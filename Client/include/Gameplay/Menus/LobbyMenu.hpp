@@ -16,6 +16,7 @@
 #include "BaseMenu.hpp"
 #include "../../Utils/CollisionUtils.hpp"
 #include "../../Elements/TextInputField.hpp"
+#include "../../Elements/ShopUI.hpp"
 
 class ManageClient;  // Forward declaration
 
@@ -37,6 +38,7 @@ class LobbyMenu : public BaseMenu {
         sf::Text _ready_count_text;
         sf::Sprite _chat_bg;
         sf::Texture _chat_bg_texture;
+        ShopUI _shop_ui;
 
         struct ChatMessage {
             std::string message;
