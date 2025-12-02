@@ -53,6 +53,11 @@ void LobbyMenu::loadResources()
     _info_text.setFont(_arial);
     _info_text.setFillColor(sf::Color::White);
 
+    _ready_count_text.setFont(_retro);
+    _ready_count_text.setCharacterSize(24);
+    _ready_count_text.setFillColor(sf::Color::White);
+    _ready_count_text.setOutlineColor(sf::Color::Black);
+    _ready_count_text.setOutlineThickness(2);
     _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
     _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
     _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
@@ -177,6 +182,8 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const
 {
     window.draw(_bg_sprite);
     window.draw(_info_text);
+    updateReadyCount(registry);  // Mettre à jour le compteur
+    window.draw(_ready_count_text);  // Afficher le compteur
     if (_is_shop_open) {
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
@@ -199,6 +206,26 @@ void LobbyMenu::updateInfo()
 {
     std::string info = "Players connected: " + std::to_string(_player_count);
     _info_text.setString(info);
+}
+
+void LobbyMenu::updateReadyCount(entt::registry& registry)
+{
+    int ready_count = 0;
+    int total_count = 0;
+
+    auto view = registry.view<Components::Player, Components::NetworkId>();
+    for (auto entity : view) {
+        total_count++;
+        auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+        if (ready_comp && ready_comp->ready) {
+            ready_count++;
+        }
+    }
+
+    std::string ready_info = "Players Ready: " + std::to_string(ready_count) + " / " + std::to_string(total_count);
+    _ready_count_text.setString(ready_info);
+    sf::FloatRect bounds = _ready_count_text.getLocalBounds();
+    _ready_count_text.setPosition(_window_width - bounds.width - 10, 10);
 }
 
 void LobbyMenu::updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding)

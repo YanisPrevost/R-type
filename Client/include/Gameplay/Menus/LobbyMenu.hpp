@@ -34,6 +34,7 @@ class LobbyMenu : public BaseMenu {
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
         sf::Text _info_text;
+        sf::Text _ready_count_text;
         sf::Sprite _chat_bg;
         sf::Texture _chat_bg_texture;
 
@@ -64,6 +65,7 @@ class LobbyMenu : public BaseMenu {
         void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id);
         void setPlayerCount(int count);
         void updateInfo();
+        void updateReadyCount(entt::registry& registry);
         void updateShopTexture(entt::registry& registry, entt::entity shop_entity, bool is_colliding);
         void handleShopInteraction(entt::registry& registry, sf::Event::KeyEvent key);
         bool isShopOpen() const { return _is_shop_open; }
