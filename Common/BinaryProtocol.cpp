@@ -131,6 +131,14 @@ std::vector<uint8_t> BinaryProtocol::serializeReadyPlayers(const std::vector<Pla
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeGameStart(int32_t level)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::GAME_START));
+    writeInt32(buffer, level);
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -267,6 +275,15 @@ std::vector<PlayerReadyState> BinaryProtocol::deserializeReadyPlayers(const uint
         players.push_back(player);
     }
     return players;
+}
+
+int32_t BinaryProtocol::deserializeGameStart(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes level
+        throw std::runtime_error("Invalid GAME_START message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    return readInt32(data, offset);
 }
 
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
