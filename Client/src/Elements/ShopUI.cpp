@@ -9,13 +9,13 @@
 #include <iostream>
 
 ShopUI::ShopUI() :
-    _buy_button("assets/button/buy.png", "assets/button/buy_hover.png", "Buy"),
-    _item1_button("assets/button/item1.png", "assets/button/item1_hover.png", "Item 1"),
-    _item2_button("assets/button/item2.png", "assets/button/item2_hover.png", "Item 2"),
-    _item3_button("assets/button/item3.png", "assets/button/item3_hover.png", "Item 3"),
-    _item4_button("assets/button/item4.png", "assets/button/item4_hover.png", "Item 4")
+    _buy_button("assets/button/4_3.png", "assets/button/4_3_hover.png", "Buy"),
+    _item1_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 1"),
+    _item2_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 2"),
+    _item3_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 3"),
+    _item4_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 4")
 {
-    if (!_background_texture.loadFromFile("assets/background/shop_ui_bg.png"))
+    if (!_background_texture.loadFromFile("assets/background/end_bg.png"))
         std::cerr << "Erreur: Impossible de charger shop_ui_bg.png" << std::endl;
     _background_sprite.setTexture(_background_texture);
 

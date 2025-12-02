@@ -30,8 +30,6 @@ class LobbyMenu : public BaseMenu {
         sf::Texture _ready_normal_texture;
         sf::Texture _ready_normal_hover_texture;
         sf::Texture _ready_ready_hover_texture;
-        sf::RectangleShape _shop_ui_background;
-        sf::Text _shop_ui_text;
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
         sf::Text _info_text;

@@ -58,16 +58,7 @@ void LobbyMenu::loadResources()
     _ready_count_text.setFillColor(sf::Color::White);
     _ready_count_text.setOutlineColor(sf::Color::Black);
     _ready_count_text.setOutlineThickness(2);
-    _shop_ui_background.setSize(sf::Vector2f(600.0f, 400.0f));
-    _shop_ui_background.setFillColor(sf::Color(30, 30, 30, 230));
-    _shop_ui_background.setOutlineColor(sf::Color(200, 200, 100));
-    _shop_ui_background.setOutlineThickness(3.0f);
-    _shop_ui_background.setPosition(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f);
-    _shop_ui_text.setFont(_arial);
-    _shop_ui_text.setString("SHOP MENU\n\nPress E to close");
-    _shop_ui_text.setCharacterSize(30);
-    _shop_ui_text.setFillColor(sf::Color::White);
-    _shop_ui_text.setPosition(_window_width / 2.0f - 100.0f, _window_height / 2.0f - 50.0f);
+    _shop_ui.setPosition(sf::Vector2f(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f));
     _chat_bg.setTexture(_chat_bg_texture);
     _chat_bg.setScale(1.5f, 1.5f);
     sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
@@ -149,8 +140,7 @@ void LobbyMenu::render(sf::RenderWindow& window)
     window.draw(_info_text);
     window.draw(_ready_count_text);
     if (_is_shop_open) {
-        window.draw(_shop_ui_background);
-        window.draw(_shop_ui_text);
+        _shop_ui.render(window);
     }
     _ready_button.render(window);
     window.draw(_chat_bg);
@@ -223,10 +213,12 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
         auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
         if (_is_hovering_shop && !_is_shop_open) {
             _is_shop_open = true;
+            _shop_ui.openShop();
             component.horizontal_speed = 0.0f;
 
         } else if (_is_shop_open) {
             _is_shop_open = false;
+            _shop_ui.closeShop();
             component.horizontal_speed = -50.0f;
         }
     }
