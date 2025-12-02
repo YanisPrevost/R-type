@@ -28,11 +28,10 @@ void Level1::updatePositions(unsigned int width, unsigned int height)
 
 void Level1::update(float dt)
 {
-    // Parallax or other level specific logic here
     (void)dt;
 }
 
 void Level1::render(sf::RenderWindow& window)
 {
-    window.draw(_bg_sprite);
+    renderBackground(window);
 }

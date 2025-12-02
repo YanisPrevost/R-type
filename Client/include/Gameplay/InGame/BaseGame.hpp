@@ -24,8 +24,8 @@ class BaseGame
         sf::Sprite _bg_sprite;
         sf::Texture _bg_texture;
 
-        void loadFont();
-        void loadBackground();
+        float _scroll_offset;
+        float _scroll_speed;
 
     public:
         BaseGame(unsigned int width, unsigned int height);
@@ -34,4 +34,9 @@ class BaseGame
         virtual void updatePositions(unsigned int width, unsigned int height);
         virtual void update(float dt) = 0;
         virtual void render(sf::RenderWindow& window) = 0;
+
+        void loadFont();
+        void loadBackground();
+        void updateBackgroundScroll();
+        void renderBackground(sf::RenderWindow& window);
 };

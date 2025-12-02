@@ -35,3 +35,13 @@ void BaseGame::updatePositions(unsigned int width, unsigned int height)
     _window_width = width;
     _window_height = height;
 }
+
+void BaseGame::updateBackgroundScroll()
+{
+    //
+}
+
+void BaseGame::renderBackground(sf::RenderWindow& window)
+{
+    window.draw(_bg_sprite);
+}
