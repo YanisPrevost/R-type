@@ -140,6 +140,7 @@ void GameController::handleLobbyEvents(const sf::Event& event)
         if (action == 1) {
             _is_ready = !_is_ready;
             _client.sendReady(_is_ready);
+            _lobby_menu->setReadyState(_is_ready);
         }
         _lobby_menu->handleChatClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
     }

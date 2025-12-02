@@ -25,6 +25,10 @@ class LobbyMenu : public BaseMenu {
         entt::entity _current_shop_entity;
 
         sf::Texture _shop_hover_texture;
+        sf::Texture _ready_ready_texture;
+        sf::Texture _ready_normal_texture;
+        sf::Texture _ready_normal_hover_texture;
+        sf::Texture _ready_ready_hover_texture;
         sf::RectangleShape _shop_ui_background;
         sf::Text _shop_ui_text;
         sf::Texture _bg_texture;
@@ -75,6 +79,7 @@ class LobbyMenu : public BaseMenu {
         void sendChatMessage();
         void activateChat();
         void setClient(ManageClient* client) { _client = client; }
+        void setReadyState(bool is_ready);  // Met à jour la texture du bouton ready
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);

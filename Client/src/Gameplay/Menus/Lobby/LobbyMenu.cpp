@@ -39,6 +39,14 @@ void LobbyMenu::loadResources()
         std::cerr << "Erreur: Impossible de charger lobby_bg.png" << std::endl;
     if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png"))
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
+    if (!_ready_normal_texture.loadFromFile("assets/button/ready.png"))
+        std::cerr << "Erreur: Impossible de charger ready.png" << std::endl;
+    if (!_ready_ready_texture.loadFromFile("assets/button/ready_ready.png"))
+        std::cerr << "Erreur: Impossible de charger ready_ready.png" << std::endl;
+    if (!_ready_ready_hover_texture.loadFromFile("assets/button/ready_ready_hover.png"))
+        std::cerr << "Erreur: Impossible de charger ready_ready_hover.png" << std::endl;
+    if (!_ready_normal_hover_texture.loadFromFile("assets/button/ready_hover.png"))
+        std::cerr << "Erreur: Impossible de charger ready_hover.png" << std::endl;
     if (!_chat_bg_texture.loadFromFile("assets/background/chat_overlay.png"))
         std::cerr << "Erreur: Impossible de charger chat_overlay.png" << std::endl;
     _bg_sprite.setTexture(_bg_texture);
@@ -330,4 +338,15 @@ void LobbyMenu::activateChat()
 {
     _chat_input.setActive(true);
     _is_sending_message = true;
+}
+
+void LobbyMenu::setReadyState(bool is_ready)
+{
+    if (is_ready) {
+        _ready_button.setTexture(_ready_ready_texture);
+        _ready_button.changehooverTexture(_ready_ready_hover_texture);
+    } else {
+        _ready_button.setTexture(_ready_normal_texture);
+        _ready_button.changehooverTexture(_ready_normal_hover_texture);
+    }
 }

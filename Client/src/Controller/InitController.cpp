@@ -40,7 +40,7 @@ void GameController::setupNetworkCallbacks()
     });
 
     _client.setReadyStatesCallback([this](const std::map<int, bool>& ready_states) {
-        // Mettre à jour les composants IsReady dans l'ECS
+        // Met à jour les états "ready" dans l'ECS
         auto& registry = _ecs_manager.getRegistry();
         for (const auto& [client_id, is_ready] : ready_states) {
             auto entity = _ecs_manager.getEntityByClientId(client_id);

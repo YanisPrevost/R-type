@@ -16,8 +16,8 @@
 
 class Button {
     private:
-        sf::Texture _texture;          // texture normale
-        sf::Texture _hover_texture;    // texture hover
+        sf::Texture _texture;
+        sf::Texture _hover_texture;
         sf::Sprite _sprite;
         sf::Vector2f _position;
         sf::Vector2f _size;
@@ -49,8 +49,10 @@ class Button {
         void applyHover(bool hover);
 
         void setPosition(const sf::Vector2f& position);
+        void setTexture(const sf::Texture& texture);
         void setSize(const sf::Vector2f& size);
         void setVisible(bool visible) { _is_visible = visible; }
+        void changehooverTexture(const sf::Texture& hoverTexture);
 
         std::string getName() const { return _name; }
 };

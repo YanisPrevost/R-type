@@ -79,13 +79,11 @@ void Button::applyHover(bool hover)
         }
         _is_hovered = true;
         _sprite.setTexture(_hover_texture);
-    } 
-    else {
+    } else {
         _is_hovered = false;
         _sprite.setTexture(_texture);
     }
 }
-
 
 void Button::setPosition(const sf::Vector2f& position)
 {
@@ -99,4 +97,15 @@ void Button::setSize(const sf::Vector2f& size)
     if (_size.x > 0 && _size.y > 0 && _texture.getSize().x > 0 && _texture.getSize().y > 0) {
         _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
     }
+}
+
+void Button::setTexture(const sf::Texture& texture)
+{
+    _texture = texture;
+    _sprite.setTexture(_texture);
+}
+
+void Button::changehooverTexture(const sf::Texture& hoverTexture)
+{
+    _hover_texture = hoverTexture;
 }
