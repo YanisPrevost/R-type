@@ -29,6 +29,7 @@ class ServerCore {
         std::unique_ptr<ClientManager> _client_manager;
         std::unique_ptr<MessageHandler> _message_handler;
         std::thread _broadcast_thread;
+        bool _game_started = false;
         // ECS
         entt::registry _registry;
 

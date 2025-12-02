@@ -49,4 +49,5 @@ class ClientManager {
         void updateClientActivity(int client_id);
         void disconnectClient(int client_id);
         size_t getClientCount() const;
+        bool areAllPlayersReady() const;
 };

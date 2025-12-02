@@ -84,6 +84,11 @@ void ServerCore::broadcastLoop()
         // Mise à jour de la logique ECS
         updateSystems(deltaTime);
 
+        if (!_game_started && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
+            _game_started = true;
+            _message_handler->broadcastGameStart(1);
+        }
+
         if (_client_manager->getClientCount() > 0) {
             _message_handler->broadcastShipPositions();
             // Autre broadcasts en boucle ici si nécessaire

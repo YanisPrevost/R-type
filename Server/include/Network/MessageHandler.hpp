@@ -47,4 +47,5 @@ class MessageHandler {
         void broadcastShipPositions();
         void broadcastPlayerNames();
         void broadcastReadyStates();
+        void broadcastGameStart(int32_t level);
 };

@@ -210,3 +210,9 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
 
     broadcastReadyStates();
 }
+
+void MessageHandler::broadcastGameStart(int32_t level)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
+    broadcastToAll(data);
+}

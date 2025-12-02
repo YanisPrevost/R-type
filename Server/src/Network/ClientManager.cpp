@@ -131,3 +131,23 @@ size_t ClientManager::getClientCount() const
     }
     return count;
 }
+
+bool ClientManager::areAllPlayersReady() const
+{
+    if (_clients.empty()) {
+        return false;
+    }
+    for (const auto& pair : _clients) {
+        if (!pair.second.connected) continue;
+        if (pair.second.entity_id == entt::null) {
+            return false;
+        }
+        if (!_registry.all_of<Components::IsReady>(pair.second.entity_id)) {
+            return false;
+        }
+        if (!_registry.get<Components::IsReady>(pair.second.entity_id).ready) {
+            return false;
+        }
+    }
+    return true;
+}
