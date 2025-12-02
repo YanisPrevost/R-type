@@ -50,15 +50,43 @@ namespace Systems {
         }
     }
 
-    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window)
+    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names)
     {
         auto view = registry.view<Components::Position, Components::Sprite>();
+        static sf::Font font;
+        static bool font_loaded = false;
+
+        if (!font_loaded) {
+            if (font.loadFromFile("assets/font/arial.ttf")) {
+                font_loaded = true;
+            }
+        }
 
         for (auto entity : view) {
             auto& pos = view.get<Components::Position>(entity);
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
             window.draw(sprite_comp.sprite);
+
+            // Draw player names
+            if (font_loaded && registry.any_of<Components::NetworkId>(entity)) {
+                auto& net_id = registry.get<Components::NetworkId>(entity);
+                auto it = player_names.find(net_id.id);
+                if (it != player_names.end()) {
+                    sf::Text name_text;
+                    name_text.setFont(font);
+                    name_text.setString(it->second);
+                    name_text.setCharacterSize(14);
+                    name_text.setFillColor(sf::Color::White);
+                    name_text.setOutlineColor(sf::Color::Black);
+                    name_text.setOutlineThickness(1);
+                    sf::FloatRect textRect = name_text.getLocalBounds();
+                    name_text.setOrigin(textRect.left + textRect.width/2.0f, textRect.top + textRect.height/2.0f);
+                    float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
+                    name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
+                    window.draw(name_text);
+                }
+            }
         }
     }
 

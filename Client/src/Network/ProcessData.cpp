@@ -40,6 +40,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
             case BINARY::MessageType::READY_PLAYERS:
                 handleReadyPlayers(data, length);
                 break;
+            case BINARY::MessageType::GAME_START:
+                handleGameStart(data, length);
+                break;
             default:
                 std::cout << "[CLIENT] Message inconnu" << std::endl;
                 break;

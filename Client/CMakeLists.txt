@@ -20,6 +20,8 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Home/SettingsMenu.cpp
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
+    src/Gameplay/InGame/BaseGame.cpp
+    src/Gameplay/InGame/Level1.cpp
     src/Elements/Button.cpp
     src/Elements/TextInputField.cpp
     src/ECS/Systems.cpp

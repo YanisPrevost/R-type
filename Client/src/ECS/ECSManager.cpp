@@ -68,9 +68,9 @@ void ECSManager::update(float dt, float window_width, float window_height)
     }
 }
 
-void ECSManager::render(sf::RenderWindow& window)
+void ECSManager::render(sf::RenderWindow& window, const std::map<int, std::string>& player_names)
 {
-    Systems::RenderSystem::update(_registry, window);
+    Systems::RenderSystem::update(_registry, window, player_names);
 }
 
 void ECSManager::clear()

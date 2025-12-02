@@ -94,4 +94,8 @@ void GameController::setupNetworkCallbacks()
             }
         }
     });
+
+    _client.setGameStartCallback([this](int32_t level) {
+        handleGameStart(level);
+    });
 }

@@ -7,7 +7,26 @@
 
 #include "../../include/Controller/GameController.hpp"
 
+void GameController::handleGameStart(int32_t level)
+{
+    std::cout << "[GAME] Starting Level " << level << std::endl;
+    _current_state = GAME_PLAY;
+
+    // Switch level logic
+    if (level == 1) {
+        _game = std::make_unique<Level1>(_window_width, _window_height);
+    } else {
+        // _game = std::make_unique<Level2>(_window_width, _window_height); // Default to Level1 for now
+        return;
+    }
+}
+
 void GameController::handleGameEvents(const sf::Event& event)
 {
-    (void)event;
+    if (event.type == sf::Event::KeyPressed) {
+        if (event.key.code == sf::Keyboard::Escape) {
+            _client.stop();
+            _current_state = MAIN_MENU;
+        }
+    }
 }

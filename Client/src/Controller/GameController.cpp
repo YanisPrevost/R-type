@@ -62,6 +62,7 @@ void GameController::initMenus()
     _connect_menu = std::make_unique<ConnectMenu>(1920, 1080);
     _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);
     _lobby_menu->setClient(&_client);
+    _game = std::make_unique<Level1>(1920, 1080);
 }
 
 void GameController::handleEvents()
@@ -83,6 +84,7 @@ void GameController::handleEvents()
             _settings_menu->updatePositions(1920, 1080);
             _connect_menu->updatePositions(1920, 1080);
             _lobby_menu->updatePositions(1920, 1080);
+            _game->updatePositions(1920, 1080);
         }
         switch (_current_state) {
             case MAIN_MENU:
@@ -97,30 +99,30 @@ void GameController::handleEvents()
             case LOBBY:
                 handleLobbyEvents(event);
                 break;
+            case GAME_PLAY:
+                handleGameEvents(event);
+                break;
         }
     }
 }
 
 void GameController::update()
 {
-    if (_current_state == LOBBY) {
-        _lobby_menu->setPlayerCount(_player_count);
-
+    if (_current_state == LOBBY || _current_state == GAME_PLAY) {
+        if (_current_state == LOBBY) {
+            _lobby_menu->setPlayerCount(_player_count);
+        }
         handlePlayerInput();
-
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt, 1920.0f, 1080.0f);
     }
-
-    // FPS Calculation
     _frame_count++;
     if (_fps_clock.getElapsedTime().asSeconds() >= 1.0f) {
         _fps = static_cast<float>(_frame_count) / _fps_clock.getElapsedTime().asSeconds();
         _frame_count = 0;
         _fps_clock.restart();
     }
-
-    // Ping every 1 second
+    // Ping
     if (_ping_clock.getElapsedTime().asSeconds() >= 1.0f) {
         _client.sendPing();
         _ping_clock.restart();
@@ -174,6 +176,11 @@ void GameController::render()
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names, _client.getClientId());
+            _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
+            _debug_hud.render(_window);
+            break;
+        case GAME_PLAY:
+            _game->render(_window);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;

@@ -26,7 +26,7 @@ class ECSManager {
         void removePlayerShip(int client_id);
 
         void update(float dt, float window_width = 0, float window_height = 0);
-        void render(sf::RenderWindow& window);
+        void render(sf::RenderWindow& window, const std::map<int, std::string>& player_names = {});
         void clear();
 
         size_t getPlayerShipCount() const;

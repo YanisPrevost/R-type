@@ -40,6 +40,11 @@ void ManageData::setReadyStatesCallback(std::function<void(const std::map<int, b
     _on_ready_states_update = callback;
 }
 
+void ManageData::setGameStartCallback(std::function<void(int32_t)> callback)
+{
+    _on_game_start = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -70,4 +75,9 @@ void ManageClient::setChatMessageCallback(std::function<void(const std::string&)
 void ManageClient::setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback)
 {
     _data_manager->setReadyStatesCallback(callback);
+}
+
+void ManageClient::setGameStartCallback(std::function<void(int32_t)> callback)
+{
+    _data_manager->setGameStartCallback(callback);
 }

@@ -19,7 +19,7 @@ namespace Systems {
 
     class RenderSystem {
         public:
-            static void update(entt::registry& registry, sf::RenderWindow& window);
+            static void update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names = {});
     };
 
     class ShopMovementSystem {
