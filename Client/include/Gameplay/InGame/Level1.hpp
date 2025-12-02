@@ -12,7 +12,7 @@
 class Level1 : public BaseGame
 {
     private:
-        sf::Music _level_music;
+      //  sf::Music _level_music;
 
     public:
         Level1(unsigned int width, unsigned int height);

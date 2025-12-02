@@ -181,6 +181,7 @@ void GameController::render()
             break;
         case GAME_PLAY:
             _game->render(_window);
+            _ecs_manager.render(_window, _player_names);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;
