@@ -50,7 +50,7 @@ namespace Systems {
         }
     }
 
-    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names)
+    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask)
     {
         auto view = registry.view<Components::Position, Components::Sprite>();
         static sf::Font font;
@@ -63,6 +63,14 @@ namespace Systems {
         }
 
         for (auto entity : view) {
+            // Filtrage par RenderLayer si un masque est spécifié
+            if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(entity)) {
+                auto& layer = registry.get<Components::RenderLayer>(entity);
+                if ((layer.visibility_mask & filter_mask) == 0) {
+                    continue;
+                }
+            }
+
             auto& pos = view.get<Components::Position>(entity);
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
@@ -77,7 +85,9 @@ namespace Systems {
                     name_text.setFont(font);
                     name_text.setString(it->second);
                     name_text.setCharacterSize(14);
-                    name_text.setFillColor(sf::Color::White);
+                    auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+                    if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
+                    else name_text.setFillColor(sf::Color::Red);
                     name_text.setOutlineColor(sf::Color::Black);
                     name_text.setOutlineThickness(1);
                     sf::FloatRect textRect = name_text.getLocalBounds();

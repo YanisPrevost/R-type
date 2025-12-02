@@ -69,6 +69,7 @@ namespace EntityFactory {
         auto& shop = registry.emplace<Components::ShopEntity>(entity);
         shop.base_y = y;
         shop.horizontal_speed = -50.0f;
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::LOBBY_ONLY);
 
         return entity;
     }

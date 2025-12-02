@@ -175,13 +175,14 @@ void GameController::render()
             _connect_menu->render(_window);
             break;
         case LOBBY:
-            _lobby_menu->render(_window, _ecs_manager.getRegistry(), _player_names, _client.getClientId());
+            _lobby_menu->render(_window, _ecs_manager.getRegistry(), _client.getClientId());
+            _ecs_manager.render(_window, _player_names, Components::RenderLayer::LOBBY_ONLY);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;
         case GAME_PLAY:
             _game->render(_window);
-            _ecs_manager.render(_window, _player_names);
+            _ecs_manager.render(_window, _player_names, Components::RenderLayer::GAME_ONLY);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;

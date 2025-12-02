@@ -12,12 +12,6 @@ void GameController::handleGameStart(int32_t level)
 {
     std::cout << "[GAME] Starting Level " << level << std::endl;
     _current_state = GAME_PLAY;
-    auto& registry = _ecs_manager.getRegistry();
-    auto view = registry.view<Components::ShopEntity>();
-    for (auto entity : view) {
-        registry.destroy(entity);
-    }
-
     // Switch level logic
     if (level == 1) {
         _game = std::make_unique<Level1>(_window_width, _window_height);

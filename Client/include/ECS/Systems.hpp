@@ -9,6 +9,8 @@
 
 #include <entt.hpp>
 #include <SFML/Graphics.hpp>
+#include <map>
+#include <string>
 
 namespace Systems {
 
@@ -19,7 +21,7 @@ namespace Systems {
 
     class RenderSystem {
         public:
-            static void update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names = {});
+            static void update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0);
     };
 
     class ShopMovementSystem {

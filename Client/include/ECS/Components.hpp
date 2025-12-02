@@ -42,4 +42,15 @@ namespace Components {
         ShopEntity() : movement_time(0.0f), base_y(0.0f), horizontal_speed(0.0f) {}
     };
 
+    // Détermine dans quels états du jeu l'entité doit être visible
+    struct RenderLayer {
+        enum Layer {
+            LOBBY_ONLY = 1 << 0,      // Visible uniquement dans le lobby
+            GAME_ONLY = 1 << 1,        // Visible uniquement en jeu
+            ALWAYS = LOBBY_ONLY | GAME_ONLY  // Toujours visible
+        };
+        int visibility_mask;
+        RenderLayer(int mask = ALWAYS) : visibility_mask(mask) {}
+    };
+
 } // namespace Components

@@ -136,60 +136,22 @@ void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)
     }
 }
 
-void LobbyMenu::displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names)
+void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, int local_client_id)
 {
-    // Players
-    auto view = registry.view<Components::Player, Components::Position, Components::Sprite>();
-
-    for (auto entity : view) {
-        auto& pos = view.get<Components::Position>(entity);
-        auto& sprite_comp = view.get<Components::Sprite>(entity);
-        sprite_comp.sprite.setPosition(pos.x, pos.y);
-        window.draw(sprite_comp.sprite);
-        if (registry.all_of<Components::NetworkId>(entity)) {
-            // Players Names
-            auto& net_id = registry.get<Components::NetworkId>(entity);
-            auto it = player_names.find(net_id.id);
-            if (it != player_names.end()) {
-                sf::Text name_text;
-                name_text.setFont(_arial);
-                name_text.setString(it->second);
-                name_text.setCharacterSize(20);
-                auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
-                else name_text.setFillColor(sf::Color::Red);
-                name_text.setOutlineColor(sf::Color::Black);
-                name_text.setOutlineThickness(1);
-                sf::FloatRect text_bounds = name_text.getLocalBounds();
-                name_text.setOrigin(text_bounds.left + text_bounds.width / 2.0f, 0);
-                name_text.setPosition(pos.x + 33, pos.y - 25);
-                window.draw(name_text);
-            }
-        }
-    }
-    // Shop
-    auto shop_view = registry.view<Components::ShopEntity, Components::Position, Components::Sprite>();
-
-    for (auto shop_entity : shop_view) {
-        auto& pos = shop_view.get<Components::Position>(shop_entity);
-        auto& sprite_comp = shop_view.get<Components::Sprite>(shop_entity);
-        sprite_comp.sprite.setPosition(pos.x, pos.y);
-        window.draw(sprite_comp.sprite);
-    }
+    checkCollisions(registry, local_client_id);
+    updateReadyCount(registry);
+    render(window);
 }
 
-void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id)
+void LobbyMenu::render(sf::RenderWindow& window)
 {
     window.draw(_bg_sprite);
     window.draw(_info_text);
-    updateReadyCount(registry);  // Mettre à jour le compteur
-    window.draw(_ready_count_text);  // Afficher le compteur
+    window.draw(_ready_count_text);
     if (_is_shop_open) {
         window.draw(_shop_ui_background);
         window.draw(_shop_ui_text);
     }
-    displayEntities(window, registry, player_names);
-    checkCollisions(registry, local_client_id);
     _ready_button.render(window);
     window.draw(_chat_bg);
     renderChatMessages(window);

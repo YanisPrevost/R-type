@@ -60,9 +60,8 @@ class LobbyMenu : public BaseMenu {
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height) override;
         void checkCollisions(entt::registry& registry, int local_client_id);
-        void displayEntities(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names);
-        void render(sf::RenderWindow& window) override { (void)window; }
-        void render(sf::RenderWindow& window, entt::registry& registry, const std::map<int, std::string>& player_names, int local_client_id);
+        void render(sf::RenderWindow& window) override;
+        void render(sf::RenderWindow& window, entt::registry& registry, int local_client_id);  // Version avec logique de collision
         void setPlayerCount(int count);
         void updateInfo();
         void updateReadyCount(entt::registry& registry);
