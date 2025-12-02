@@ -139,6 +139,13 @@ std::vector<uint8_t> BinaryProtocol::serializeGameStart(int32_t level)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeConnectionRefused()
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::CONNECTION_REFUSED));
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {

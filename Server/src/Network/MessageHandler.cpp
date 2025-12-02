@@ -6,10 +6,11 @@
 */
 
 #include "../../include/Network/MessageHandler.hpp"
+#include "../../include/ServerCore.hpp"
 #include <algorithm>
 
 MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode)
-    : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode)
+    : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode), _server_core(nullptr)
 {
 }
 
@@ -19,6 +20,15 @@ MessageHandler::~MessageHandler()
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
 {
+    // Vérifier si une partie est en cours
+    if (_server_core && _server_core->isGameStarted()) {
+        std::cout << "[SERVER] Connexion refusée pour le client " << client_id << " - Partie en cours" << std::endl;
+        auto refused_msg = BINARY::BinaryProtocol::serializeConnectionRefused();
+        _socket.sendTo(reinterpret_cast<const char*>(refused_msg.data()), refused_msg.size(), client_addr, addr_len);
+        _client_manager.disconnectClient(client_id);
+        return;
+    }
+
     // Send HELLO
     auto hello_data = BINARY::BinaryProtocol::serializeHello();
     _socket.sendTo(reinterpret_cast<const char*>(hello_data.data()), hello_data.size(), client_addr, addr_len);
@@ -30,8 +40,8 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
     broadcastPlayerNames();
-    broadcastShipPositions();  // Envoyer les positions des ships pour que le client crée les entités
-    broadcastReadyStates();    // Puis envoyer les états ready (maintenant les entités existent)
+    broadcastShipPositions();
+    broadcastReadyStates();
 }
 
 void MessageHandler::handleDisconnect(int client_id)
@@ -47,8 +57,9 @@ void MessageHandler::handleDisconnect(int client_id)
             player_name = name_comp->value;
         }
     }
-
     _client_manager.disconnectClient(client_id);
+    if (_server_core)
+        _server_core->resetGameStarted();
     broadcastPlayerCount();
     broadcastPlayerNames();
     broadcastReadyStates();

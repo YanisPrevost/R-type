@@ -24,6 +24,7 @@ class MessageHandler {
         UdpSocket& _socket;
         entt::registry& _registry;
         bool _is_debug_mode;
+        class ServerCore* _server_core;
         uint32_t _sequence_id = 0;
 
         void handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
@@ -48,4 +49,5 @@ class MessageHandler {
         void broadcastPlayerNames();
         void broadcastReadyStates();
         void broadcastGameStart(int32_t level);
+        void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
 };

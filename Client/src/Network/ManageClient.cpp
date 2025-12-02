@@ -22,6 +22,7 @@ ManageClient::~ManageClient()
 
 void ManageClient::connectToServer(const std::string& ip, int port)
 {
+    if (_running) { stop(); }
     _server_ip = ip;
     _server_port = port;
 

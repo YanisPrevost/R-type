@@ -30,6 +30,7 @@ void ServerCore::initialize()
 
     _client_manager = std::make_unique<ClientManager>(_registry);
     _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _registry, _is_debug_mode);
+    _message_handler->setServerCore(this);
 }
 
 void ServerCore::initECS()

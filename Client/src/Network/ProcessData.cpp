@@ -13,44 +13,41 @@
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
 {
-    try {
-        BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
-        switch (msg_type) {
-            case BINARY::MessageType::HELLO:
-                handleHello();
-                break;
-            case BINARY::MessageType::ID:
-                handleID(data, length);
-                break;
-            case BINARY::MessageType::PLAYER_COUNT:
-                handlePlayerCount(data, length);
-                break;
-            case BINARY::MessageType::SHIPS:
-                handleShips(data, length);
-                break;
-            case BINARY::MessageType::PLAYER_NAMES:
-                handlePlayerNames(data, length);
-                break;
-            case BINARY::MessageType::PONG:
-                handlePong(data, length);
-                break;
-            case BINARY::MessageType::CHAT_MESSAGE:
-                handleChatMessage(data, length);
-                break;
-            case BINARY::MessageType::READY_PLAYERS:
-                handleReadyPlayers(data, length);
-                break;
-            case BINARY::MessageType::GAME_START:
-                handleGameStart(data, length);
-                break;
-            default:
-                std::cout << "[CLIENT] Message inconnu" << std::endl;
-                break;
-        }
-    } catch (const std::exception& e) {
-        if (_is_debug_mode) {
-            std::cerr << "[CLIENT] Erreur lors du traitement du message: " << e.what() << std::endl;
-        }
+    BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
+    switch (msg_type) {
+        case BINARY::MessageType::HELLO:
+            handleHello();
+            break;
+        case BINARY::MessageType::ID:
+            handleID(data, length);
+            break;
+        case BINARY::MessageType::PLAYER_COUNT:
+            handlePlayerCount(data, length);
+            break;
+        case BINARY::MessageType::SHIPS:
+            handleShips(data, length);
+            break;
+        case BINARY::MessageType::PLAYER_NAMES:
+            handlePlayerNames(data, length);
+            break;
+        case BINARY::MessageType::PONG:
+            handlePong(data, length);
+            break;
+        case BINARY::MessageType::CHAT_MESSAGE:
+            handleChatMessage(data, length);
+            break;
+        case BINARY::MessageType::READY_PLAYERS:
+            handleReadyPlayers(data, length);
+            break;
+        case BINARY::MessageType::GAME_START:
+            handleGameStart(data, length);
+            break;
+        case BINARY::MessageType::CONNECTION_REFUSED:
+            handleConnectionRefused();
+            break;
+        default:
+            std::cout << "[CLIENT] Message inconnu" << std::endl;
+            break;
     }
 }
 
@@ -182,4 +179,25 @@ void ManageData::handleReadyPlayers(const uint8_t* data, size_t length)
     if (_on_ready_states_update) {
         _on_ready_states_update(ready_states);
     }
+}
+void ManageData::handleGameStart(const uint8_t* data, size_t length)
+{
+    int32_t level = BINARY::BinaryProtocol::deserializeGameStart(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] GAME_START: Level " << level << std::endl;
+    }
+
+    if (_on_game_start) {
+        _on_game_start(level);
+    }
+}
+
+void ManageData::handleConnectionRefused()
+{
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  CONNEXION IMPOSSIBLE" << std::endl;
+    std::cout << "  Une partie est déjà en cours." << std::endl;
+    std::cout << "  Veuillez réessayer plus tard." << std::endl;
+    std::cout << "========================================\n" << std::endl;
 }

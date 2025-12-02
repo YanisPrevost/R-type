@@ -59,4 +59,5 @@ class ManageClient {
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
         void setGameStartCallback(std::function<void(int32_t)> callback);
+        void setConnectionRefusedCallback(std::function<void()> callback);
 };

@@ -44,4 +44,6 @@ class ServerCore {
         ~ServerCore();
         void run();
         void stop();
+        void resetGameStarted() { _game_started = false; }
+        bool isGameStarted() const { return _game_started; }
 };

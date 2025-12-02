@@ -25,6 +25,8 @@ void GameController::handleGameEvents(const sf::Event& event)
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::Escape) {
             _client.stop();
+            _is_ready = false;
+            _lobby_menu->setReadyState(false);
             _current_state = MAIN_MENU;
         }
     }

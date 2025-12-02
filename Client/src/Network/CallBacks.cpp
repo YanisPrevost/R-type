@@ -45,6 +45,11 @@ void ManageData::setGameStartCallback(std::function<void(int32_t)> callback)
     _on_game_start = callback;
 }
 
+void ManageData::setConnectionRefusedCallback(std::function<void()> callback)
+{
+    _on_connection_refused = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -80,4 +85,9 @@ void ManageClient::setReadyStatesCallback(std::function<void(const std::map<int,
 void ManageClient::setGameStartCallback(std::function<void(int32_t)> callback)
 {
     _data_manager->setGameStartCallback(callback);
+}
+
+void ManageClient::setConnectionRefusedCallback(std::function<void()> callback)
+{
+    _data_manager->setConnectionRefusedCallback(callback);
 }

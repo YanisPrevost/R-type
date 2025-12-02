@@ -35,6 +35,7 @@ class ManageData {
         std::function<void(const std::string&)> _on_chat_message;
         std::function<void(const std::map<int, bool>&)> _on_ready_states_update;
         std::function<void(int32_t)> _on_game_start;
+        std::function<void()> _on_connection_refused;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -58,6 +59,7 @@ class ManageData {
         void handleChatMessage(const uint8_t* data, size_t length);
         void handleReadyPlayers(const uint8_t* data, size_t length);
         void handleGameStart(const uint8_t* data, size_t length);
+        void handleConnectionRefused();
 
         float getPacketLoss() const;
         float getPing() const { return _ping; }
@@ -70,4 +72,5 @@ class ManageData {
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
         void setGameStartCallback(std::function<void(int32_t)> callback);
+        void setConnectionRefusedCallback(std::function<void()> callback);
 };

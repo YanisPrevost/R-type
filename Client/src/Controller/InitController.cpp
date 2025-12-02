@@ -98,4 +98,8 @@ void GameController::setupNetworkCallbacks()
     _client.setGameStartCallback([this](int32_t level) {
         handleGameStart(level);
     });
+
+    _client.setConnectionRefusedCallback([this]() {
+        _client.stop();
+    });
 }

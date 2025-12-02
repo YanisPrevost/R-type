@@ -47,7 +47,8 @@ enum class MessageType : uint8_t {
     CHAT_MESSAGE = 0x0B,
     READY = 0x0C,
     READY_PLAYERS = 0x0D,
-    GAME_START = 0x0E
+    GAME_START = 0x0E,
+    CONNECTION_REFUSED = 0x0F
 };
 
 enum class InputKey : uint8_t {
@@ -90,6 +91,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeReady(bool ready);
         static std::vector<uint8_t> serializeReadyPlayers(const std::vector<PlayerReadyState>& players);
         static std::vector<uint8_t> serializeGameStart(int32_t level);
+        static std::vector<uint8_t> serializeConnectionRefused();
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
