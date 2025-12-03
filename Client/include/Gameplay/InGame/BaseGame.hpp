@@ -12,6 +12,7 @@
 #include <map>
 #include <string>
 #include <iostream>
+#include "BackgroundGame.hpp"
 
 class BaseGame
 {
@@ -21,8 +22,7 @@ class BaseGame
 
         sf::Font _retro;
         sf::Font _arial;
-        sf::Sprite _bg_sprite;
-        sf::Texture _bg_texture;
+        BackgroundGame _background;
 
         float _scroll_offset;
         float _scroll_speed;
@@ -36,7 +36,4 @@ class BaseGame
         virtual void render(sf::RenderWindow& window) = 0;
 
         void loadFont();
-        void loadBackground();
-        void updateBackgroundScroll();
-        void renderBackground(sf::RenderWindow& window);
 };

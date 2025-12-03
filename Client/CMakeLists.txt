@@ -22,6 +22,7 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
     src/Gameplay/InGame/BaseGame.cpp
     src/Gameplay/InGame/Level1.cpp
+    src/Gameplay/InGame/BackgroundGame.cpp
     src/Elements/Button.cpp
     src/Elements/TextInputField.cpp
     src/ECS/Systems.cpp

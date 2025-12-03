@@ -10,7 +10,8 @@
 BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height)
 {
     loadFont();
-    loadBackground();
+    _background.load("assets/background/game_bg.png", static_cast<float>(width), static_cast<float>(height));
+    _background.setScrollSpeed(100.f);
 }
 
 void BaseGame::loadFont()
@@ -23,25 +24,9 @@ void BaseGame::loadFont()
     }
 }
 
-void BaseGame::loadBackground()
-{
-    if (!_bg_texture.loadFromFile("assets/background/game_bg.png")) {
-        std::cerr << "[ERROR] Impossible de charger assets/background/game_bg.png" << std::endl;
-    }
-}
 
 void BaseGame::updatePositions(unsigned int width, unsigned int height)
 {
     _window_width = width;
     _window_height = height;
-}
-
-void BaseGame::updateBackgroundScroll()
-{
-    //
-}
-
-void BaseGame::renderBackground(sf::RenderWindow& window)
-{
-    window.draw(_bg_sprite);
 }
