@@ -35,15 +35,15 @@ jobs:
 
           case "$TYPE" in
             ADD)
-              COLOR=3447003 ;; # blue
-            FIX)
               COLOR=3066993 ;; # green
+            FIX)
+              COLOR=3447003 ;; # blue
             DEL|REMOVE)
               COLOR=15158332 ;; # red
             UPDATE)
               COLOR=15844367 ;; # yellow
             *)
-              COLOR=5814783 ;; # default purple
+              COLOR=5793266 ;; # default purple
           esac
 
           # Fetch commit stats from GitHub API
