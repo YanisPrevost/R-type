@@ -102,4 +102,10 @@ void GameController::setupNetworkCallbacks()
     _client.setConnectionRefusedCallback([this]() {
         _client.stop();
     });
+
+    _client.setOnMissileSpawn([this](float x, float y, int type, float vx) {
+        if (type == 1) _ecs_manager.createMissile(x, y, type, vx, _missile1_texture);
+        else if (type == 2) _ecs_manager.createMissile(x, y, type, vx, _missile2_texture);
+        else if (type == 3) _ecs_manager.createMissile(x, y, type, vx, _missile3_texture);
+    });
 }

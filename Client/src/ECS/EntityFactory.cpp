@@ -74,4 +74,77 @@ namespace EntityFactory {
         return entity;
     }
 
+    entt::entity createMissile(entt::registry& registry, float x, float y, int type, float vx, const sf::Texture& texture)
+    {
+        auto entity = registry.create();
+        registry.emplace<Components::Position>(entity, x, y);
+        registry.emplace<Components::Velocity>(entity, vx, 0.0f);
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = &texture;
+        sprite.sprite.setTexture(texture);
+        sprite.scale = 1.0f;
+
+        if (type == 1) {
+            sprite.total_frames = 1;
+            sprite.frame_width = texture.getSize().x;
+            sprite.frame_height = texture.getSize().y;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+        } else if (type == 2) {
+            // 4 frames 20x6, Loop
+            sprite.total_frames = 4;
+            sprite.frame_width = 20;
+            sprite.frame_height = 6;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 6));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
+        } else if (type == 3) {
+            // 5 frames varying sizes, Loop
+            sprite.total_frames = 5;
+            sprite.custom_frames = {
+                sf::IntRect(0, 0, 16, 12),
+                sf::IntRect(16, 0, 16, 12),
+                sf::IntRect(32, 0, 32, 12),
+                sf::IntRect(64, 0, 32, 12),
+                sf::IntRect(96, 0, 48, 12)
+            };
+            sprite.sprite.setTextureRect(sprite.custom_frames[0]);
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot);
+        }
+
+        return entity;
+    }
+
+    entt::entity createExplosion(entt::registry& registry, float x, float y, int type, const sf::Texture& texture)
+    {
+        auto entity = registry.create();
+        registry.emplace<Components::Position>(entity, x, y);
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = &texture;
+        sprite.sprite.setTexture(texture);
+        sprite.scale = 1.0f;
+
+        if (type == 2) {
+            sprite.total_frames = 4;
+            sprite.frame_width = 16;
+            sprite.frame_height = 14;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 16, 14));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot, true);
+        } else if (type == 3) {
+            sprite.total_frames = 4;
+            sprite.custom_frames = {
+                sf::IntRect(0, 0, 25, 42),
+                sf::IntRect(25, 0, 34, 42),
+                sf::IntRect(59, 0, 42, 42),
+                sf::IntRect(101, 0, 49, 42)
+            };
+            sprite.sprite.setTextureRect(sprite.custom_frames[0]);
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot, true);
+        }
+
+        return entity;
+    }
+
 } // namespace EntityFactory

@@ -146,6 +146,17 @@ std::vector<uint8_t> BinaryProtocol::serializeConnectionRefused()
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeMissileSpawn(float x, float y, uint8_t type, float vx)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::MISSILE_SPAWN));
+    writeFloat(buffer, x);
+    writeFloat(buffer, y);
+    writeUint8(buffer, type);
+    writeFloat(buffer, vx);
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -291,6 +302,20 @@ int32_t BinaryProtocol::deserializeGameStart(const uint8_t* data, size_t length)
     }
     size_t offset = 1;  // Skip message type
     return readInt32(data, offset);
+}
+
+MissileSpawnData BinaryProtocol::deserializeMissileSpawn(const uint8_t* data, size_t length)
+{
+    if (length < 14) {  // 1 byte type + 4 (x) + 4 (y) + 1 (type) + 4 (vx)
+        throw std::runtime_error("Invalid MISSILE_SPAWN message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    MissileSpawnData dataStruct;
+    dataStruct.x = readFloat(data, offset);
+    dataStruct.y = readFloat(data, offset);
+    dataStruct.type = readUint8(data, offset);
+    dataStruct.vx = readFloat(data, offset);
+    return dataStruct;
 }
 
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)

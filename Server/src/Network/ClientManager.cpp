@@ -6,6 +6,7 @@
 */
 
 #include "../../include/Network/ClientManager.hpp"
+#include "../../include/ECS/EntityFactory.hpp"
 #include <iostream>
 
 ClientManager::ClientManager(entt::registry& registry) : _registry(registry)
@@ -41,18 +42,10 @@ bool ClientManager::isSameAddress(const struct sockaddr_in& addr1, const struct 
 
 void ClientManager::PlayerInECS(ClientInfo& client, int new_id)
 {
-    if (client.entity_id != entt::null) return;
+    if (client.entity_id != entt::null)
+        return;
 
-    entt::entity entity = _registry.create();
-    client.entity_id = entity;
-
-    _registry.emplace<Components::Position>(entity, 100.0f, 100.0f); // Position départ
-    _registry.emplace<Components::Velocity>(entity, 0.0f, 0.0f);     // Vitesse nulle
-    _registry.emplace<Components::Hitbox>(entity, 32.0f, 18.0f);     // Taille ship
-    _registry.emplace<Components::NetworkId>(entity, new_id);        // ID Réseau
-    _registry.emplace<Components::Name>(entity, "Player" + std::to_string(new_id));
-    _registry.emplace<Components::Player>(entity); // Tag
-    _registry.emplace<Components::IsReady>(entity, false);
+    client.entity_id = EntityFactory::createPlayer(_registry, new_id);
 }
 
 int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)

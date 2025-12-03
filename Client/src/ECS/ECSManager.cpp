@@ -28,6 +28,16 @@ entt::entity ECSManager::createShop(float x, float y, const sf::Texture& texture
     return EntityFactory::createShop(_registry, x, y, texture);
 }
 
+entt::entity ECSManager::createMissile(float x, float y, int type, float vx, const sf::Texture& texture)
+{
+    return EntityFactory::createMissile(_registry, x, y, type, vx, texture);
+}
+
+entt::entity ECSManager::createExplosion(float x, float y, int type, const sf::Texture& texture)
+{
+    return EntityFactory::createExplosion(_registry, x, y, type, texture);
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);

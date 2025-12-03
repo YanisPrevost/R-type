@@ -11,5 +11,5 @@
 
 namespace Systems
 {
-    void Movement(entt::registry& registry, float deltaTime); // Moved to Common/Systems/MovementSystem.hpp
+    void Movement(entt::registry& registry, float deltaTime);
 }

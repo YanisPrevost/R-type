@@ -60,4 +60,5 @@ class ManageClient {
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
         void setGameStartCallback(std::function<void(int32_t)> callback);
         void setConnectionRefusedCallback(std::function<void()> callback);
+        void setOnMissileSpawn(std::function<void(float, float, int, float)> callback);
 };

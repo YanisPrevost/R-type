@@ -45,6 +45,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
         case BINARY::MessageType::CONNECTION_REFUSED:
             handleConnectionRefused();
             break;
+        case BINARY::MessageType::MISSILE_SPAWN:
+            handleMissileSpawn(data, length);
+            break;
         default:
             std::cout << "[CLIENT] Message inconnu" << std::endl;
             break;
@@ -187,7 +190,6 @@ void ManageData::handleGameStart(const uint8_t* data, size_t length)
     if (_is_debug_mode) {
         std::cout << "[CLIENT] GAME_START: Level " << level << std::endl;
     }
-
     if (_on_game_start) {
         _on_game_start(level);
     }
@@ -200,4 +202,16 @@ void ManageData::handleConnectionRefused()
     std::cout << "  Une partie est déjà en cours." << std::endl;
     std::cout << "  Veuillez réessayer plus tard." << std::endl;
     std::cout << "========================================\n" << std::endl;
+}
+
+void ManageData::handleMissileSpawn(const uint8_t* data, size_t length)
+{
+    auto spawnData = BINARY::BinaryProtocol::deserializeMissileSpawn(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] MISSILE_SPAWN: Type " << (int)spawnData.type << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
+    }
+    if (_on_missile_spawn) {
+        _on_missile_spawn(spawnData.x, spawnData.y, spawnData.type, spawnData.vx);
+    }
 }

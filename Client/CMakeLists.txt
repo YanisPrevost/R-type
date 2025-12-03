@@ -11,6 +11,7 @@ set(CLIENT_SOURCES
     src/Controller/InitController.cpp
     src/Controller/MenusEvents.cpp
     src/Controller/GameEvents.cpp
+    src/Controller/HandleInput.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
     src/Network/CallBacks.cpp

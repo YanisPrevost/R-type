@@ -50,6 +50,11 @@ void ManageData::setConnectionRefusedCallback(std::function<void()> callback)
     _on_connection_refused = callback;
 }
 
+void ManageData::setOnMissileSpawn(std::function<void(float x, float y, int type, float vx)> callback)
+{
+    _on_missile_spawn = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -90,4 +95,9 @@ void ManageClient::setGameStartCallback(std::function<void(int32_t)> callback)
 void ManageClient::setConnectionRefusedCallback(std::function<void()> callback)
 {
     _data_manager->setConnectionRefusedCallback(callback);
+}
+
+void ManageClient::setOnMissileSpawn(std::function<void(float x, float y, int type, float vx)> callback)
+{
+    _data_manager->setOnMissileSpawn(callback);
 }

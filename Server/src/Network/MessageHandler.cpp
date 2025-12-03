@@ -7,6 +7,7 @@
 
 #include "../../include/Network/MessageHandler.hpp"
 #include "../../include/ServerCore.hpp"
+#include "../../include/ECS/EntityFactory.hpp"
 #include <algorithm>
 
 MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode)
@@ -170,6 +171,18 @@ void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int c
 void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_id)
 {
     BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
+
+    if (key == BINARY::InputKey::Z || key == BINARY::InputKey::Q ||
+        key == BINARY::InputKey::S || key == BINARY::InputKey::D) {
+        handleMoveInput(key, client_id);
+    } else if (key == BINARY::InputKey::SPACE || key == BINARY::InputKey::A ||
+        key == BINARY::InputKey::E) {
+        handleShootInput(key, client_id);
+    }
+}
+
+void MessageHandler::handleMoveInput(BINARY::InputKey key, int client_id)
+{
     ClientInfo* client = _client_manager.getClient(client_id);
 
     if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id)) return;
@@ -199,6 +212,47 @@ void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_
         default:
             break;
     }
+}
+
+void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
+{
+    ClientInfo* client = _client_manager.getClient(client_id);
+    if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id)) return;
+
+    auto* pos = _registry.try_get<Components::Position>(client->entity_id);
+    if (!pos) return;
+
+    Components::M_Type type;
+
+    switch (key) {
+        case BINARY::InputKey::SPACE:
+            type = Components::M_Type::Basic;
+            break;
+        case BINARY::InputKey::A:
+            type = Components::M_Type::Fast;
+            break;
+        case BINARY::InputKey::E:
+            type = Components::M_Type::Heavy;
+            break;
+        default:
+            return;
+    }
+
+    float spawnX = pos->x + 50.0f; // Spawn in front
+    float spawnY = pos->y;
+
+    auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
+
+    float speed = 0.0f;
+    if (_registry.all_of<Components::Velocity>(missile)) {
+        speed = _registry.get<Components::Velocity>(missile).vx;
+    }
+    // Broadcast spawn
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(spawnX, spawnY, static_cast<uint8_t>(type), speed);
+    broadcastToAll(spawnMsg);
+    // if (_is_debug_mode) {
+        std::cout << "[SERVER] Client " << client_id << " fired missile type " << static_cast<int>(type) << std::endl;
+    // }
 }
 
 void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_id)

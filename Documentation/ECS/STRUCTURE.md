@@ -29,7 +29,7 @@ namespace Components {
     struct NetworkId { int id; };
     struct Player {}; // Tag
     struct Enemy {}; // Tag
-    struct Projectile {}; // Tag
+    struct Missile {}; // Tag
 }
 
 // Client/include/ECS/Components.hpp
