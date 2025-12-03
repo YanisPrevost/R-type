@@ -10,6 +10,15 @@
 #include <SFML/Graphics.hpp>
 #include "BaseMenu.hpp"
 #include <string>
+#include <vector>
+
+struct AnimatedSpaceship {
+    sf::Sprite sprite;
+    float speed;
+    int spriteIndex;
+    sf::Clock animationClock;
+    float animationSpeed;
+};
 
 class HomeMenu : public BaseMenu {
     private:
@@ -24,6 +33,14 @@ class HomeMenu : public BaseMenu {
         Button _volume_up_button;
         Button _volume_down_button;
 
+        sf::Texture _spaceships_texture;
+        std::vector<AnimatedSpaceship> _spaceships;
+        sf::Clock _spawn_clock;
+
+        void initSpaceships();
+        void updateSpaceships(float deltaTime);
+        void spawnSpaceship();
+
     public:
         HomeMenu(unsigned int width, unsigned int height);
         ~HomeMenu() override;
@@ -31,7 +48,7 @@ class HomeMenu : public BaseMenu {
         void loadResources();
         void updatePositions(unsigned int width, unsigned int height) override;
         void render(sf::RenderWindow& window) override;
-
+        void update(float deltaTime);
         int handleClick(int x, int y);
         int handleHover(int x, int y);
 };

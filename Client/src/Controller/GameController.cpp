@@ -108,6 +108,12 @@ void GameController::handleEvents()
 
 void GameController::update()
 {
+    static sf::Clock deltaClock;
+    float deltaTime = deltaClock.restart().asSeconds();
+
+    if (_current_state == MAIN_MENU) {
+        _home_menu->update(deltaTime);
+    }
     if (_current_state == LOBBY || _current_state == GAME_PLAY) {
         if (_current_state == LOBBY) {
             _lobby_menu->setPlayerCount(_player_count);

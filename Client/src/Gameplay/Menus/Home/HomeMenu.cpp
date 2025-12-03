@@ -15,8 +15,10 @@ HomeMenu::HomeMenu(unsigned int width, unsigned int height) : BaseMenu(width, he
       _volume_up_button("assets/button/plus.png", "assets/button/plus_hover.png", "Volume Up"),
       _volume_down_button("assets/button/minus.png", "assets/button/minus_hover.png", "Volume Down")
 {
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
     loadResources();
     updatePositions(width, height);
+    initSpaceships();
 }
 
 HomeMenu::~HomeMenu() {}
@@ -29,11 +31,88 @@ void HomeMenu::loadResources()
     }
     _bg_sprite.setTexture(_bg_texture);
 
+    if (!_spaceships_texture.loadFromFile("assets/spaceship/Default/default.png")) {
+        std::cerr << "Erreur: Impossible de charger spaceships.png" << std::endl;
+    }
+
     _title_text.setFont(_arial);
     _title_text.setString("R-TYPE");
     _title_text.setFillColor(sf::Color::White);
     _volume_down_button.setVisible(false);
     _volume_up_button.setVisible(false);
+}
+
+void HomeMenu::initSpaceships()
+{
+    // Créer quelques vaisseaux initiaux
+    for (int i = 0; i < 3; i++) {
+        spawnSpaceship();
+    }
+}
+
+void HomeMenu::spawnSpaceship()
+{
+    AnimatedSpaceship ship;
+
+    int shipRow = std::rand() % 5;
+
+    int spriteWidth = 33;
+    int spriteHeight = 17;
+
+    ship.sprite.setTexture(_spaceships_texture);
+    ship.sprite.setTextureRect(sf::IntRect(0, shipRow * spriteHeight, spriteWidth, spriteHeight));
+    ship.sprite.setPosition(-spriteWidth, static_cast<float>(std::rand() % _window_height));
+
+    float scale = 2.0f + static_cast<float>(std::rand() % 3);
+    ship.sprite.setScale(scale, scale);
+
+    // Vitesse aléatoire
+    ship.speed = 50.0f + static_cast<float>(std::rand() % 100);
+    ship.spriteIndex = shipRow;
+    ship.animationSpeed = 0.1f + static_cast<float>(std::rand() % 10) / 100.0f;
+
+    _spaceships.push_back(ship);
+}
+
+
+void HomeMenu::updateSpaceships(float deltaTime)
+{
+    if (_spawn_clock.getElapsedTime().asSeconds() > 2.0f) {
+        spawnSpaceship();
+        _spawn_clock.restart();
+    }
+
+    for (auto it = _spaceships.begin(); it != _spaceships.end();) {
+        // Déplacer le vaisseau
+        it->sprite.move(it->speed * deltaTime, 0);
+
+        if (it->animationClock.getElapsedTime().asSeconds() > it->animationSpeed) {
+            int currentFrame = it->sprite.getTextureRect().left / 33;
+            currentFrame = (currentFrame + 1) % 5; // 5 frames par vaisseau
+
+            int spriteWidth = 33;
+            int spriteHeight = 17;
+            it->sprite.setTextureRect(sf::IntRect(
+                currentFrame * spriteWidth,
+                it->spriteIndex * spriteHeight,
+                spriteWidth,
+                spriteHeight
+            ));
+            it->animationClock.restart();
+        }
+
+        // Supprimer le vaisseau s'il est sorti de l'écran
+        if (it->sprite.getPosition().x > _window_width + 100) {
+            it = _spaceships.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void HomeMenu::update(float deltaTime)
+{
+    updateSpaceships(deltaTime);
 }
 
 void HomeMenu::updatePositions(unsigned int width, unsigned int height)
@@ -67,6 +146,9 @@ void HomeMenu::updatePositions(unsigned int width, unsigned int height)
 void HomeMenu::render(sf::RenderWindow& window)
 {
     window.draw(_bg_sprite);
+    for (const auto& ship : _spaceships) {
+        window.draw(ship.sprite);
+    }
     window.draw(_title_text);
     _play_button.render(window);
     _settings_button.render(window);
