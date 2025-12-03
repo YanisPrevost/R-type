@@ -12,6 +12,7 @@
 #include <map>
 #include <string>
 #include <iostream>
+#include "BackgroundParallax.hpp"
 
 class BaseGame
 {
@@ -21,11 +22,11 @@ class BaseGame
 
         sf::Font _retro;
         sf::Font _arial;
-        sf::Sprite _bg_sprite;
-        sf::Texture _bg_texture;
 
-        void loadFont();
-        void loadBackground();
+        float _scroll_offset;
+        float _scroll_speed;
+
+        BackgroundParallax _background;
 
     public:
         BaseGame(unsigned int width, unsigned int height);
@@ -34,4 +35,6 @@ class BaseGame
         virtual void updatePositions(unsigned int width, unsigned int height);
         virtual void update(float dt) = 0;
         virtual void render(sf::RenderWindow& window) = 0;
+
+        void loadFont();
 };

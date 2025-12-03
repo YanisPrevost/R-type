@@ -12,7 +12,6 @@ void GameController::handleGameStart(int32_t level)
 {
     std::cout << "[GAME] Starting Level " << level << std::endl;
     _current_state = GAME_PLAY;
-    // Switch level logic
     if (level == 1) {
         _game = std::make_unique<Level1>(_window_width, _window_height);
     } else {
