@@ -45,7 +45,7 @@ namespace Components {
         IsReady(bool r = false) : ready(r) {}
     };
 
-    // Tags partagés (utiles pour la logique commune)
+    // Tags partagés
     struct Player {};
     struct Projectile {};
     struct Enemy {};
