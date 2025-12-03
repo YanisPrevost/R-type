@@ -10,8 +10,12 @@
 BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height)
 {
     loadFont();
-    _background.load("assets/background/game_bg.png", static_cast<float>(width), static_cast<float>(height));
-    _background.setScrollSpeed(100.f);
+    _background.load({
+        "assets/sprite_sheet/layer1.png",
+        "assets/sprite_sheet/layer2.png",
+    }, static_cast<float>(width), static_cast<float>(height));
+    _background.setLayerSpeed(0, 100);   // arrière-plan
+    _background.setLayerSpeed(1, 200);   // premier plan
 }
 
 void BaseGame::loadFont()
