@@ -68,7 +68,7 @@ jobs:
                 \"name\": \"$AUTHOR • $BRANCH\",
                 \"icon_url\": \"https://github.com/$AUTHOR.png\"
               },
-              \"description\": \"\`\`\`$ESCAPED_MSG\`\`\`\\n[Commit ↗]($URL)\",
+                \"description\": \"\`\`\`$ESCAPED_MSG\`\`\`\\n[Commit ↗]($URL)\n＋$ADDITIONS －$DELETIONS\",
               \"footer\": {
                 \"text\": \"$FILES_CHANGED 📄\"
               },
