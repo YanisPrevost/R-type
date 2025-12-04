@@ -26,7 +26,7 @@ namespace Components {
 
     enum class M_Type {
         Basic = 1, // SPACE
-        Fast = 2,  // A
+        Rocket = 2,  // A
         Heavy = 3  // E
     };
 

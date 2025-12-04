@@ -31,16 +31,16 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
 
     switch (type) {
         case Components::M_Type::Basic:
-            speed = 230.0f;
+            speed = 600.0f;
             dmg = 10;
             break;
-        case Components::M_Type::Fast:
-            speed = 260.0f;
-            dmg = 5;
+        case Components::M_Type::Rocket:
+            speed = 600.0f;
+            dmg = 30;
             break;
         case Components::M_Type::Heavy:
-            speed = 450.0f;
-            dmg = 30;
+            speed = 500.0f;
+            dmg = 60;
             break;
     }
     registry.emplace<Components::Position>(missile, x, y);

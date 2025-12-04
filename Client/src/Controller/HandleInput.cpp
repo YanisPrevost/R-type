@@ -7,6 +7,7 @@
 
 #include "../include/Controller/GameController.hpp"
 #include "../include/ECS/Components.hpp"
+#include "../include/ECS/Systems.hpp"
 #include "../Common/BinaryProtocol.hpp"
 #include <iostream>
 
@@ -22,16 +23,19 @@ void GameController::handleMovementInput()
     if (_input_clock.getElapsedTime().asMilliseconds() < 30) { return; }
 
     bool input_sent = false;
+    float vertical_input = 0.0f;
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
         _client.sendBinaryMessage(input_msg);
         input_sent = true;
+        vertical_input = -1.0f;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::S);
         _client.sendBinaryMessage(input_msg);
         input_sent = true;
+        vertical_input = 1.0f;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Q);
@@ -43,6 +47,7 @@ void GameController::handleMovementInput()
         _client.sendBinaryMessage(input_msg);
         input_sent = true;
     }
+    Systems::PlayerShipAnimationSystem::update(_ecs_manager.getRegistry(), vertical_input);
     if (input_sent)
         { _input_clock.restart(); }
 }

@@ -56,4 +56,23 @@ namespace Components {
         RenderLayer(int mask = ALWAYS) : visibility_mask(mask) {}
     };
 
+    struct VerticalMovementState {
+        enum Direction {
+            None,
+            Up,
+            Down
+        };
+        Direction current_direction;
+        Direction previous_direction;
+        int target_frame;
+        sf::Clock transition_clock;
+        float transition_speed;
+
+        VerticalMovementState() :
+            current_direction(Direction::None),
+            previous_direction(Direction::None),
+            target_frame(2),
+            transition_speed(0.05f) {}
+    };
+
 } // namespace Components

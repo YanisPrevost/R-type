@@ -80,19 +80,16 @@ namespace Systems {
         }
 
         for (auto entity : view) {
-            // Filtrage par RenderLayer si un masque est spécifié
             if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(entity)) {
                 auto& layer = registry.get<Components::RenderLayer>(entity);
                 if ((layer.visibility_mask & filter_mask) == 0) {
                     continue;
                 }
             }
-
             auto& pos = view.get<Components::Position>(entity);
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
             window.draw(sprite_comp.sprite);
-
             // Draw player names
             if (font_loaded && registry.any_of<Components::NetworkId>(entity)) {
                 auto& net_id = registry.get<Components::NetworkId>(entity);
@@ -148,9 +145,47 @@ namespace Systems {
         for (auto entity : view) {
             auto& pos = view.get<Components::Position>(entity);
             const auto& vel = view.get<Components::Velocity>(entity);
-
             pos.x += vel.vx * dt;
             pos.y += vel.vy * dt;
+        }
+    }
+
+    void PlayerShipAnimationSystem::update(entt::registry& registry, float vertical_input)
+    {
+        auto view = registry.view<Components::Sprite, Components::VerticalMovementState, Components::Player>();
+        Components::VerticalMovementState::Direction new_direction;
+
+        for (auto entity : view) {
+            auto& sprite = view.get<Components::Sprite>(entity);
+            auto& vms = view.get<Components::VerticalMovementState>(entity);
+            new_direction = Components::VerticalMovementState::Direction::None;
+            if (vertical_input < -0.1f)
+                new_direction = Components::VerticalMovementState::Direction::Up;
+            else if (vertical_input > 0.1f)
+                new_direction = Components::VerticalMovementState::Direction::Down;
+            int new_target_frame = sprite.current_frame;
+            if (new_direction == Components::VerticalMovementState::Direction::Up)
+                new_target_frame = 4;
+            else if (new_direction == Components::VerticalMovementState::Direction::Down)
+                new_target_frame = 0;
+            else
+                new_target_frame = 2;
+            vms.target_frame = new_target_frame;
+            vms.current_direction = new_direction;
+            if (vms.transition_clock.getElapsedTime().asSeconds() >= vms.transition_speed) {
+                if (sprite.current_frame < vms.target_frame)
+                    sprite.current_frame++;
+                else if (sprite.current_frame > vms.target_frame)
+                    sprite.current_frame--;
+                sprite.sprite.setTextureRect(sf::IntRect(
+                    sprite.current_frame * sprite.frame_width,
+                    sprite.color_offset_y,
+                    sprite.frame_width,
+                    sprite.frame_height
+                ));
+                vms.transition_clock.restart();
+            }
+            vms.previous_direction = vms.current_direction;
         }
     }
 

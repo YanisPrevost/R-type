@@ -223,22 +223,23 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     if (!pos) return;
 
     Components::M_Type type;
+    float spawnX = pos->x + 80.0f;
+    float spawnY = pos->y + 15.0f;
+
     switch (key) {
         case BINARY::InputKey::SPACE:
             type = Components::M_Type::Basic;
             break;
         case BINARY::InputKey::A:
-            type = Components::M_Type::Fast;
+            type = Components::M_Type::Rocket;
             break;
         case BINARY::InputKey::E:
             type = Components::M_Type::Heavy;
+            spawnY -= 5.0f;
             break;
         default:
             return;
     }
-
-    float spawnX = pos->x + 80.0f;
-    float spawnY = pos->y + 15.0f;
 
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
     float speed = 0.0f;

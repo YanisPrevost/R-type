@@ -31,16 +31,16 @@ namespace EntityFactory {
         auto& image = registry.emplace<Components::Sprite>(entity);
         image.texture = &texture;
         image.sprite.setTexture(*image.texture);
-        image.current_frame = 0;
+        image.current_frame = 2;
         image.total_frames = 5;
         image.frame_width = 33;
         image.frame_height = 18;
         image.color_offset_y = getColorOffsetFromId(client_id);
         image.scale = 2.0f;
         image.sprite.setScale(image.scale, image.scale);
-        image.sprite.setTextureRect(sf::IntRect(0, image.color_offset_y, 33, 18));
+        image.sprite.setTextureRect(sf::IntRect(2 * 33, image.color_offset_y, 33, 18));
 
-        registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
+        registry.emplace<Components::VerticalMovementState>(entity);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
         registry.emplace<Components::IsReady>(entity, false);
@@ -92,14 +92,12 @@ namespace EntityFactory {
             sprite.frame_height = texture.getSize().y;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
         } else if (type == 2) {
-            // 4 frames 20x6, Loop
             sprite.total_frames = 4;
             sprite.frame_width = 20;
             sprite.frame_height = 6;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 6));
-            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         } else if (type == 3) {
-            // 5 frames varying sizes, Loop
             sprite.total_frames = 5;
             sprite.custom_frames = {
                 sf::IntRect(0, 0, 16, 12),
@@ -143,7 +141,6 @@ namespace EntityFactory {
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot, true);
         }
-
         return entity;
     }
 

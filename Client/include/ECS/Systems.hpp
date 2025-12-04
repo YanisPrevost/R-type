@@ -34,4 +34,9 @@ namespace Systems {
             static void update(entt::registry& registry, float dt);
     };
 
+    class PlayerShipAnimationSystem {
+        public:
+            static void update(entt::registry& registry, float vertical_input);
+    };
+
 } // namespace Systems
