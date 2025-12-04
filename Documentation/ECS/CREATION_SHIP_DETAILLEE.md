@@ -310,12 +310,12 @@ entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, 
     //                                       ↑      ↑                  ↑   ↑
     //                                   frame X   couleur Y      largeur hauteur
     //                          Premier carré de la spritesheet à y=18 (violet)
-    
+
     // 4️⃣ AJOUTER LE COMPOSANT ANIMATION
     registry.emplace<Components::Animation>(entity, 0.1f);
     //                                              ↑
     //                           Vitesse : 0.1s par frame
-    
+
     // 5️⃣ AJOUTER LE COMPOSANT NETWORKID
     registry.emplace<Components::NetworkId>(entity, client_id);
     //                                              ↑
