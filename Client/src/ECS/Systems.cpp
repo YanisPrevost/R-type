@@ -141,4 +141,17 @@ namespace Systems {
         }
     }
 
+    void MovementSystem::update(entt::registry& registry, float dt)
+    {
+        auto view = registry.view<Components::Position, Components::Velocity>();
+
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            const auto& vel = view.get<Components::Velocity>(entity);
+
+            pos.x += vel.vx * dt;
+            pos.y += vel.vy * dt;
+        }
+    }
+
 } // namespace Systems

@@ -223,7 +223,6 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     if (!pos) return;
 
     Components::M_Type type;
-
     switch (key) {
         case BINARY::InputKey::SPACE:
             type = Components::M_Type::Basic;
@@ -238,21 +237,16 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
             return;
     }
 
-    float spawnX = pos->x + 50.0f; // Spawn in front
-    float spawnY = pos->y;
+    float spawnX = pos->x + 80.0f;
+    float spawnY = pos->y + 15.0f;
 
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
-
     float speed = 0.0f;
     if (_registry.all_of<Components::Velocity>(missile)) {
         speed = _registry.get<Components::Velocity>(missile).vx;
     }
-    // Broadcast spawn
-    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(spawnX, spawnY, static_cast<uint8_t>(type), speed);
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(static_cast<int32_t>(missile), spawnX, spawnY, static_cast<uint8_t>(type), speed);
     broadcastToAll(spawnMsg);
-    // if (_is_debug_mode) {
-        std::cout << "[SERVER] Client " << client_id << " fired missile type " << static_cast<int>(type) << std::endl;
-    // }
 }
 
 void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_id)
@@ -279,5 +273,11 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
 void MessageHandler::broadcastGameStart(int32_t level)
 {
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
+    broadcastToAll(data);
+}
+
+void MessageHandler::broadcastMissileDispawn(int32_t id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
     broadcastToAll(data);
 }

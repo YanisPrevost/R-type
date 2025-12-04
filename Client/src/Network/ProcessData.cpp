@@ -48,6 +48,9 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
         case BINARY::MessageType::MISSILE_SPAWN:
             handleMissileSpawn(data, length);
             break;
+        case BINARY::MessageType::MISSILE_DISPAWN:
+            handleMissileDispawn(data, length);
+            break;
         default:
             std::cout << "[CLIENT] Message inconnu" << std::endl;
             break;
@@ -209,9 +212,21 @@ void ManageData::handleMissileSpawn(const uint8_t* data, size_t length)
     auto spawnData = BINARY::BinaryProtocol::deserializeMissileSpawn(data, length);
 
     if (_is_debug_mode) {
-        std::cout << "[CLIENT] MISSILE_SPAWN: Type " << (int)spawnData.type << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
+        std::cout << "[CLIENT] MISSILE_SPAWN: ID " << spawnData.id << " Type " << (int)spawnData.type << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
     }
     if (_on_missile_spawn) {
-        _on_missile_spawn(spawnData.x, spawnData.y, spawnData.type, spawnData.vx);
+        _on_missile_spawn(spawnData.id, spawnData.x, spawnData.y, spawnData.type, spawnData.vx);
+    }
+}
+
+void ManageData::handleMissileDispawn(const uint8_t* data, size_t length)
+{
+    int32_t id = BINARY::BinaryProtocol::deserializeMissileDispawn(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] MISSILE_DISPAWN: ID " << id << std::endl;
+    }
+    if (_on_missile_dispawn) {
+        _on_missile_dispawn(id);
     }
 }

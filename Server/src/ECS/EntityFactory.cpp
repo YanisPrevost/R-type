@@ -31,15 +31,15 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
 
     switch (type) {
         case Components::M_Type::Basic:
-            speed = 15.0f;
+            speed = 230.0f;
             dmg = 10;
             break;
         case Components::M_Type::Fast:
-            speed = 25.0f;
+            speed = 260.0f;
             dmg = 5;
             break;
         case Components::M_Type::Heavy:
-            speed = 8.0f;
+            speed = 180.0f;
             dmg = 30;
             break;
     }

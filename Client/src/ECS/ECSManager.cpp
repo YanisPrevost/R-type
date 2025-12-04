@@ -28,9 +28,22 @@ entt::entity ECSManager::createShop(float x, float y, const sf::Texture& texture
     return EntityFactory::createShop(_registry, x, y, texture);
 }
 
-entt::entity ECSManager::createMissile(float x, float y, int type, float vx, const sf::Texture& texture)
+entt::entity ECSManager::createMissile(int32_t id, float x, float y, int type, float vx, const sf::Texture& texture)
 {
-    return EntityFactory::createMissile(_registry, x, y, type, vx, texture);
+    auto entity = EntityFactory::createMissile(_registry, x, y, type, vx, texture);
+    _missiles[id] = entity;
+    return entity;
+}
+
+void ECSManager::removeMissile(int32_t id)
+{
+    auto it = _missiles.find(id);
+    if (it != _missiles.end()) {
+        if (_registry.valid(it->second)) {
+            _registry.destroy(it->second);
+        }
+        _missiles.erase(it);
+    }
 }
 
 entt::entity ECSManager::createExplosion(float x, float y, int type, const sf::Texture& texture)
@@ -72,6 +85,7 @@ void ECSManager::removePlayerShip(int client_id)
 void ECSManager::update(float dt, float window_width, float window_height)
 {
     Systems::AnimationSystem::update(_registry);
+    Systems::MovementSystem::update(_registry, dt);
 
     if (window_width > 0 && window_height > 0) {
         Systems::ShopMovementSystem::update(_registry, dt, window_width, window_height);

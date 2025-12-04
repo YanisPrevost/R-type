@@ -51,5 +51,6 @@ class MessageHandler {
         void broadcastPlayerNames();
         void broadcastReadyStates();
         void broadcastGameStart(int32_t level);
+        void broadcastMissileDispawn(int32_t id);
         void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
 };

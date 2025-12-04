@@ -11,5 +11,5 @@
 
 namespace Systems
 {
-    void Movement(entt::registry& registry, float deltaTime);
+    std::vector<entt::entity> Movement(entt::registry& registry, float deltaTime);
 }
