@@ -7,18 +7,18 @@
 
 Implémentation multiplayer du jeu R-Type avec architecture client-serveur UDP et ECS (Entity Component System).
 
-## 📋 Table des matières
+## Table des matières
 
-- [Vue d'ensemble](#-vue-densemble)
-- [Architecture](#-architecture)
-- [Prérequis](#-prérequis)
-- [Installation](#-installation)
-- [Utilisation](#-utilisation)
-- [Documentation](#-documentation)
-- [Structure du projet](#-structure-du-projet)
-- [Développement](#-développement)
+- [Vue d'ensemble](#vue-densemble)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Utilisation](#utilisation)
+- [Documentation](#documentation)
+- [Structure du projet](#structure-du-projet)
+- [Développement](#développement)
 
-## 🎮 Vue d'ensemble
+## Vue d'ensemble
 
 R-Type est un shoot'em up spatial multijoueur où les joueurs contrôlent des vaisseaux dans un lobby avant de commencer une partie. Le projet démontre :
 
@@ -43,7 +43,7 @@ graph LR
     style C fill:#3498db,stroke:#2980b9,stroke-width:2px
 ```
 
-## 🏗️ Architecture
+## Architecture
 
 ### Architecture globale
 
@@ -89,38 +89,59 @@ graph LR
         POS[Position<br/>x, y]
         SPR[Sprite<br/>texture, frame]
         ANIM[Animation<br/>speed, type]
+        VMS[VerticalMovementState<br/>direction, target_frame]
         NET[NetworkId<br/>client_id]
-        TAG[PlayerShip<br/>tag]
+        TAG[Player<br/>tag]
+        VEL[Velocity<br/>vx, vy]
     end
     
     subgraph "Systems"
         AS[AnimationSystem<br/>update frames]
+        PSAS[PlayerShipAnimationSystem<br/>vertical input]
         RS[RenderSystem<br/>draw sprites]
+        MS[MovementSystem<br/>apply velocity]
+        SMS[ShopMovementSystem<br/>wave motion]
     end
     
     subgraph "Entities"
-        SHIP1[Ship Entity 1]
-        SHIP2[Ship Entity 2]
+        SHIP[Player Ship]
+        MISSILE[Missile]
+        EXPLOSION[Explosion]
+        SHOP[Shop Entity]
     end
     
-    SHIP1 --> POS
-    SHIP1 --> SPR
-    SHIP1 --> ANIM
-    SHIP1 --> NET
-    SHIP1 --> TAG
+    SHIP --> POS
+    SHIP --> SPR
+    SHIP --> VMS
+    SHIP --> NET
+    SHIP --> TAG
     
+    MISSILE --> POS
+    MISSILE --> SPR
+    MISSILE --> VEL
+    MISSILE --> ANIM
+    
+    PSAS --> VMS
+    PSAS --> SPR
     AS --> ANIM
     AS --> SPR
     RS --> POS
     RS --> SPR
+    MS --> VEL
+    MS --> POS
     
     style POS fill:#3498db
     style SPR fill:#e74c3c
     style ANIM fill:#9b59b6
+    style VMS fill:#e67e22
     style NET fill:#f39c12
     style TAG fill:#1abc9c
+    style VEL fill:#16a085
     style AS fill:#2ecc71
+    style PSAS fill:#27ae60
     style RS fill:#34495e
+    style MS fill:#2980b9
+    style SMS fill:#8e44ad
 ```
 
 ### Flux réseau
@@ -147,7 +168,7 @@ sequenceDiagram
     S->>C: SHIPS updated
 ```
 
-## 💻 Prérequis
+## Prérequis
 
 ### Tous systèmes
 - **CMake** 3.16 ou supérieur
@@ -173,7 +194,7 @@ brew install cmake
 
 **Note** : SFML sera automatiquement téléchargé et compilé par CMake.
 
-## 🚀 Installation
+## Installation
 
 ### Compilation rapide
 
@@ -206,7 +227,7 @@ Les exécutables seront copiés à la racine :
 - `r-type_server` (Linux/macOS) ou `r-type_server.exe` (Windows)
 - `r-type_client` (Linux/macOS) ou `r-type_client.exe` (Windows)
 
-## 🎯 Utilisation
+## Utilisation
 
 ### Lancer le serveur
 
@@ -240,7 +261,7 @@ r-type_client.exe
    - Cliquer sur "Connect"
 3. **Lobby** : Visualiser les autres joueurs et leurs vaisseaux animés
 
-## 📚 Documentation
+## Documentation
 
 | Document | Description |
 |----------|-------------|
@@ -250,17 +271,30 @@ r-type_client.exe
 
 ### Protocole réseau
 
-Le protocole utilise **UDP** avec messages texte terminés par `\r\n` :
+Le protocole utilise **UDP** avec **sérialisation binaire** (big-endian) :
 
 **Messages Client → Serveur** :
-- `DISCONNECT\r\n` : Déconnexion
+- `HELLO` (0x01) : Connexion initiale
+- `DISCONNECT` (0x06) : Déconnexion
+- `SET_NAME` (0x07) : Définir le pseudo
+- `INPUT` (0x08) : Inputs clavier (Z, Q, S, D, SPACE, A, E)
+- `READY` (0x0C) : Marquer comme prêt
+- `CHAT_MESSAGE` (0x0B) : Message de chat
 
 **Messages Serveur → Client** :
-- `HELLO\r\n` : Bienvenue
+- `HELLO` (0x01) : Bienvenue
+- `ID` (0x02) : Attribution d'ID unique
+- `PLAYER_COUNT` (0x03) : Nombre de joueurs
+- `SHIPS` (0x04) : Positions de tous les vaisseaux (30 Hz)
+- `PLAYER_NAMES` (0x05) : Liste des pseudos
+- `READY_PLAYERS` (0x0D) : États ready des joueurs
+- `GAME_START` (0x0E) : Démarrage de partie
+- `MISSILE_SPAWN` (0x10) : Apparition de missile
+- `MISSILE_DISPAWN` (0x11) : Disparition de missile
 
-Voir [PROTOCOL.md](Documentation/PROTOCOL.md) pour les détails complets.
+Voir [BINARY_PROTOCOL.md](Documentation/BINARY_PROTOCOL.md) pour les détails complets.
 
-## 📂 Structure du projet
+## Structure du projet
 
 ```
 R-type/
@@ -329,7 +363,7 @@ R-type/
 └── README.md                  # Ce fichier
 ```
 
-## 🛠️ Développement
+## Développement
 
 ### Technologies utilisées
 
@@ -347,14 +381,25 @@ R-type/
 - **Pattern MVC** : GameController (controller), Menus (view), ECS (model)
 - **ECS pur** : Pas d'héritage, composition via components et tags
 - **Callbacks réseau** : `std::function` pour découpler network et game logic
-- **Animations types** : Loop, PingPong
+- **Animations types** : Loop, PingPong, OneShot
+- **Animation vaisseau** : Système custom basé sur input vertical (5 frames : sheets 1-5)
+  - Monte (Z) : frame progresse vers 5
+  - Descend (S) : frame progresse vers 1
+  - Neutre : frame revient à 3
+- **Systèmes ECS** :
+  - `AnimationSystem` : Animations génériques (missiles, explosions)
+  - `PlayerShipAnimationSystem` : Animation spécifique du vaisseau selon input vertical
+  - `RenderSystem` : Affichage avec filtrage par RenderLayer
+  - `MovementSystem` : Application de la vélocité
+  - `ShopMovementSystem` : Mouvement ondulant du shop dans le lobby
 
 **Serveur** :
 - **Multi-thread** : Thread principal pour réception UDP + thread broadcast 30Hz
-- **Broadcast régulier** : SHIPS envoyé à 30Hz pour synchroniser positions (prêt pour gameplay)
-- **État minimal** : Positions relayées, prêt pour inputs de déplacement
+- **Broadcast régulier** : SHIPS envoyé à 30Hz pour synchroniser positions
+- **Gameplay** : Gestion des missiles, collisions, ennemis, système de ready
+- **État du jeu** : Lobby → Ready check → Game start → Gameplay
 
-## 👥 Auteurs
+## Auteurs
 
 Projet EPITECH R-Type - 2025
 

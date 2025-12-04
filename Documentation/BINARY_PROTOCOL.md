@@ -34,15 +34,21 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x05 | 5 | PLAYER_NAMES | Pseudos des joueurs |
 | 0x06 | 6 | DISCONNECT | Déconnexion |
 | 0x07 | 7 | SET_NAME | Définir le pseudo |
-| 0x08 | 8 | INPUT | Entrée utilisateur (Z, Q, S, D) |
+| 0x08 | 8 | INPUT | Entrée utilisateur (Z, Q, S, D, SPACE, A, E) |
 | 0x09 | 9 | PING | Mesure de latence (Aller) |
 | 0x0A | 10 | PONG | Mesure de latence (Retour) |
 | 0x0B | 11 | CHAT_MESSAGE | Message de chat |
+| 0x0C | 12 | READY | Marquer comme prêt/pas prêt |
+| 0x0D | 13 | READY_PLAYERS | États ready de tous les joueurs |
+| 0x0E | 14 | GAME_START | Démarrage de partie avec niveau |
+| 0x0F | 15 | CONNECTION_REFUSED | Connexion refusée (serveur plein) |
+| 0x10 | 16 | MISSILE_SPAWN | Apparition d'un missile |
+| 0x11 | 17 | MISSILE_DISPAWN | Disparition d'un missile |
 
 ## Messages Client → Serveur
 
 ### HELLO (0x01)
-**Description** : Le client se connecte au serveur  
+**Description** : Le client se connecte au serveur
 **Format binaire** :
 ```
 [0x01]
@@ -90,6 +96,72 @@ SET_NAME vide (2 octets) :
 **Comportement** :
 - Si `name_len` = 0, le serveur utilise `Player<ID>` par défaut
 - Le serveur broadcast `PLAYER_NAMES` après mise à jour
+
+---
+
+### INPUT (0x08)
+**Description** : Entrée utilisateur pour contrôler le vaisseau et tirer
+**Format binaire** :
+```
+[0x08] [key: uint8]
+```
+
+**Structure** :
+- `0x08` : Type de message (1 octet)
+- `key` : Touche pressée (1 octet)
+  - `0x01` : Z (Haut)
+  - `0x02` : Q (Gauche)
+  - `0x03` : S (Bas)
+  - `0x04` : D (Droite)
+  - `0x05` : SPACE (Tir type 1)
+  - `0x06` : A (Tir type 2)
+  - `0x07` : E (Tir type 3)
+
+**Taille** : 2 octets
+
+**Exemple** :
+```
+INPUT Z (monter) :
+[08] [01]
+ │    └─ Z
+ └─ Type INPUT
+
+INPUT SPACE (tirer) :
+[08] [05]
+ │    └─ SPACE
+ └─ Type INPUT
+```
+
+---
+
+### READY (0x0C)
+**Description** : Marquer le joueur comme prêt ou pas prêt
+**Format binaire** :
+```
+[0x0C] [ready: uint8]
+```
+
+**Structure** :
+- `0x0C` : Type de message (1 octet)
+- `ready` : État ready (1 octet, 0 = not ready, 1 = ready)
+
+**Taille** : 2 octets
+
+---
+
+### CHAT_MESSAGE (0x0B)
+**Description** : Envoi d'un message de chat
+**Format binaire** :
+```
+[0x0B] [msg_len: uint16] [message: string]
+```
+
+**Structure** :
+- `0x0B` : Type de message (1 octet)
+- `msg_len` : Longueur du message (2 octets, big-endian)
+- `message` : Contenu du message (msg_len octets)
+
+**Taille** : 3 + msg_len octets
 
 ## Messages Serveur → Client
 
@@ -219,6 +291,132 @@ ID = 256 :
 
 **Moment** : Envoyé après `SET_NAME` ou connexion d'un nouveau joueur
 
+---
+
+### READY_PLAYERS (0x0D)
+**Description** : États ready de tous les joueurs
+**Format binaire** :
+```
+[0x0D] [player_count: int32] ([client_id: int32] [ready: uint8])*
+```
+
+**Structure** :
+- `0x0D` : Type de message (1 octet)
+- `player_count` : Nombre de joueurs (4 octets, big-endian)
+- Pour chaque joueur (5 octets) :
+  - `client_id` : ID du client (4 octets, big-endian)
+  - `ready` : État ready (1 octet, 0 = not ready, 1 = ready)
+
+**Taille** : 5 + (player_count × 5) octets
+
+**Exemple** :
+```
+2 joueurs : ID=1 ready, ID=2 not ready
+[0D] [00 00 00 02] [00 00 00 01] [01] [00 00 00 02] [00]
+ │    │              │              │    │              └─ not ready
+ │    │              │              │    └─ client_id=2
+ │    │              │              └─ ready
+ │    │              └─ client_id=1
+ │    └─ player_count=2
+ └─ Type READY_PLAYERS
+```
+
+**Moment** : Broadcast après qu'un joueur change son état ready
+
+---
+
+### GAME_START (0x0E)
+**Description** : Démarrage de la partie avec le niveau spécifié
+**Format binaire** :
+```
+[0x0E] [level: int32]
+```
+
+**Structure** :
+- `0x0E` : Type de message (1 octet)
+- `level` : Numéro du niveau (4 octets, big-endian)
+
+**Taille** : 5 octets
+
+**Exemple** :
+```
+Démarrage niveau 1 :
+[0E] [00 00 00 01]
+ │    └─ level = 1
+ └─ Type GAME_START
+```
+
+**Moment** : Envoyé quand tous les joueurs sont ready
+
+---
+
+### CONNECTION_REFUSED (0x0F)
+**Description** : Connexion refusée (serveur plein)
+**Format binaire** :
+```
+[0x0F]
+```
+
+**Taille** : 1 octet
+
+**Moment** : Envoyé si le serveur a atteint le nombre maximum de joueurs (7)
+
+---
+
+### MISSILE_SPAWN (0x10)
+**Description** : Apparition d'un missile dans le jeu
+**Format binaire** :
+```
+[0x10] [id: int32] [x: float] [y: float] [type: uint8] [vx: float]
+```
+
+**Structure** :
+- `0x10` : Type de message (1 octet)
+- `id` : ID unique du missile (4 octets, big-endian)
+- `x` : Position X (4 octets, IEEE 754 float, big-endian)
+- `y` : Position Y (4 octets, IEEE 754 float, big-endian)
+- `type` : Type de missile (1 octet, 1-3)
+- `vx` : Vélocité horizontale (4 octets, IEEE 754 float, big-endian)
+
+**Taille** : 21 octets
+
+**Exemple** :
+```
+Missile ID=42, pos=(100.0, 200.0), type=1, vx=300.0 :
+[10] [00 00 00 2A] [42 C8 00 00] [43 48 00 00] [01] [43 96 00 00]
+ │    │              │              │              │    └─ vx=300.0
+ │    │              │              │              └─ type=1
+ │    │              │              └─ y=200.0
+ │    │              └─ x=100.0
+ │    └─ id=42
+ └─ Type MISSILE_SPAWN
+```
+
+---
+
+### MISSILE_DISPAWN (0x11)
+**Description** : Disparition d'un missile (collision, hors écran, etc.)
+**Format binaire** :
+```
+[0x11] [id: int32]
+```
+
+**Structure** :
+- `0x11` : Type de message (1 octet)
+- `id` : ID du missile à supprimer (4 octets, big-endian)
+
+**Taille** : 5 octets
+
+**Exemple** :
+```
+Suppression missile ID=42 :
+[11] [00 00 00 2A]
+ │    └─ id=42
+ └─ Type MISSILE_DISPAWN
+```
+
+---
+
 ### PING (0x09) / PONG (0x0A)
 **Description** : Mesure de la latence (RTT)
 **Format binaire** :
@@ -229,10 +427,12 @@ ID = 256 :
 - `0x09` (PING) ou `0x0A` (PONG) : Type de message (1 octet)
 - `timestamp` : Horodatage en millisecondes/microsecondes (8 octets, big-endian)
 
+**Taille** : 9 octets
+
 ---
 
 ### CHAT_MESSAGE (0x0B)
-**Description** : Envoi/Réception de message de chat
+**Description** : Réception de message de chat
 **Format binaire** :
 ```
 [0x0B] [msg_len: uint16] [message: string]
@@ -241,6 +441,8 @@ ID = 256 :
 - `0x0B` : Type de message (1 octet)
 - `msg_len` : Longueur du message (2 octets, big-endian)
 - `message` : Contenu du message (msg_len octets)
+
+**Taille** : 3 + msg_len octets
 
 ## Comparaison Texte vs Binaire
 
@@ -351,20 +553,31 @@ La classe `BINARY::BinaryProtocol` fournit les méthodes de sérialisation et d�
 
 ## Extensions futures possibles
 
-1. **Messages de gameplay** :
-   - `MOVE` (0x08) : Déplacement du joueur
-   - `SHOOT` (0x09) : Tir de projectile
-   - `DAMAGE` (0x0A) : Dégâts reçus
+1. **Messages de gameplay** (partiellement implémenté) :
+   - ✅ `INPUT` (0x08) : Déplacement et tir du joueur (Z, Q, S, D, SPACE, A, E)
+   - ✅ `MISSILE_SPAWN` (0x10) : Apparition de missile
+   - ✅ `MISSILE_DISPAWN` (0x11) : Disparition de missile
+   - ❌ `DAMAGE` : Dégâts reçus (non implémenté)
+   - ❌ `ENEMY_SPAWN` : Apparition d'ennemi (non implémenté)
+   - ❌ `ENEMY_UPDATE` : Mise à jour position/état ennemi (non implémenté)
+   - ❌ `PLAYER_DEATH` : Mort du joueur (non implémenté)
 
-2. **Compression** :
+2. **Système de lobby** (implémenté) :
+   - ✅ `READY` (0x0C) : Marquer comme prêt
+   - ✅ `READY_PLAYERS` (0x0D) : États ready de tous
+   - ✅ `GAME_START` (0x0E) : Démarrage de partie
+   - ✅ `CONNECTION_REFUSED` (0x0F) : Serveur plein
+
+3. **Compression** :
    - Delta encoding pour les positions (envoyer seulement les changements)
    - Compression zlib/lz4 pour messages volumineux
 
-3. **Sécurité** :
+4. **Sécurité** :
    - Checksum CRC32 pour vérifier l'intégrité
    - Chiffrement AES pour les données sensibles
    - Authentification par token
 
-4. **Optimisations** :
+5. **Optimisations** :
    - Message batching (grouper plusieurs petits messages)
    - Prédiction côté client pour compenser la latence
+   - Interpolation des positions pour animations fluides

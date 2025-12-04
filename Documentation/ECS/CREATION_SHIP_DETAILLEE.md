@@ -1,6 +1,6 @@
 # Création d'un Ship - Explications Ligne par Ligne
 
-## 🎯 Introduction : Comprendre les Callbacks
+## Introduction : Comprendre les Callbacks
 
 **Un callback, c'est quoi ?** → C'est une **fonction stockée dans une variable** pour être appelée plus tard.
 
@@ -29,7 +29,7 @@ if (_on_alarm) {
 ### Étape 1 : Le serveur décide de la position
 
 ```cpp
-// 📍 Server/src/Network/ClientManager.cpp (ligne 43-73)
+// Server/src/Network/ClientManager.cpp (ligne 43-73)
 int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
 {
     // Cherche si ce client existe déjà
@@ -54,7 +54,7 @@ int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
     new_client.connected = true;
     new_client.last_activity = std::chrono::steady_clock::now();
 
-    // 🎯 CALCUL DE LA POSITION DU VAISSEAU
+    // CALCUL DE LA POSITION DU VAISSEAU
     float base_y = 300.0f;
     float spacing_y = 100.0f;
     new_client.ship_position.x = 100.0f;  // Position X fixe (à gauche)
@@ -77,7 +77,7 @@ int ClientManager::findOrCreateClient(const struct sockaddr_in& client_addr)
 ### Étape 2 : Le serveur envoie la position au client
 
 ```cpp
-// 📍 Server/src/Network/BroadcastData.cpp (ligne 32-59)
+// Server/src/Network/BroadcastData.cpp (ligne 32-59)
 void MessageHandler::broadcastShipPositions()
 {
     std::string message = "SHIPS:";
@@ -114,7 +114,7 @@ void MessageHandler::broadcastShipPositions()
 ### Étape 3 : Le client reçoit et parse le message
 
 ```cpp
-// 📍 Client/src/Network/ManageData.cpp (ligne 76-105)
+// Client/src/Network/ManageData.cpp (ligne 76-105)
 void ManageData::processMessage(const std::string& message)
 {
     // ... (autres messages HELLO, ID, etc.)
@@ -145,7 +145,7 @@ void ManageData::processMessage(const std::string& message)
             pos = semicolon_pos + 1;
         }
         
-        // 🚀 APPEL DU CALLBACK STOCKÉ
+        // APPEL DU CALLBACK STOCKÉ
         if (_on_ships_update) {
             _on_ships_update(ships);  // ← Exécute la lambda définie dans InitController.cpp
         }
@@ -166,12 +166,12 @@ ships[2] = {client_id: 2, x: 100.0, y: 400.0}
 ### Étape 4 : Callback réseau - Décision de créer ou mettre à jour
 
 ```cpp
-// 📍 Client/src/Controller/InitController.cpp (ligne 34-62)
+// Client/src/Controller/InitController.cpp (ligne 34-62)
 void GameController::setupNetworkCallbacks()
 {
     // ... (autres callbacks)
     
-    // 🎯 CALLBACK SHIPS UPDATE - EXÉCUTÉ QUAND SHIPS: ARRIVE
+    //  CALLBACK SHIPS UPDATE - EXÉCUTÉ QUAND SHIPS: ARRIVE
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
         //                              ↑
         //          Map reçue de ManageData : {1: {id:1,x:100,y:300}, 2: {id:2,x:100,y:400}}
@@ -210,10 +210,10 @@ void GameController::setupNetworkCallbacks()
             auto entity = _ecs_manager.getEntityByClientId(client_id);
             
             if (entity != entt::null && registry.valid(entity)) {
-                // ✅ Existe déjà → METTRE À JOUR la position
+                //  Existe déjà → METTRE À JOUR la position
                 _ecs_manager.updatePlayerPosition(client_id, x, y);
             } else {
-                // ❌ N'existe PAS → CRÉER le ship
+                //  N'existe PAS → CRÉER le ship
                 _ecs_manager.createPlayerShip(client_id, x, y, _ship_texture);
                 //                                        ↑   ↑
                 //                          Position du serveur !
@@ -230,7 +230,7 @@ void GameController::setupNetworkCallbacks()
 ### Étape 5 : ECSManager délègue à EntityFactory
 
 ```cpp
-// 📍 Client/src/ECS/ECSManager.cpp (ligne 13-19)
+// Client/src/ECS/ECSManager.cpp (ligne 13-19)
 entt::entity ECSManager::createPlayerShip(int client_id, float x, float y, const sf::Texture& texture)
 {
     // Appelle la factory pour créer l'entité
@@ -251,7 +251,7 @@ entt::entity ECSManager::createPlayerShip(int client_id, float x, float y, const
 
 **Méthode utilisée pour récupérer une entité :**
 ```cpp
-// 📍 Client/src/ECS/ECSManager.cpp (ligne 23-30)
+// Client/src/ECS/ECSManager.cpp (ligne 23-30)
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);  // Cherche client_id=2
@@ -265,7 +265,7 @@ entt::entity ECSManager::getEntityByClientId(int client_id)
 
 **Méthode de mise à jour de position :**
 ```cpp
-// 📍 Client/src/ECS/ECSManager.cpp (ligne 31-38)
+// Client/src/ECS/ECSManager.cpp (ligne 31-38)
 void ECSManager::updatePlayerPosition(int client_id, float x, float y)
 {
     auto entity = getEntityByClientId(client_id);
@@ -282,7 +282,7 @@ void ECSManager::updatePlayerPosition(int client_id, float x, float y)
 ### Étape 6 : EntityFactory crée l'entité complète
 
 ```cpp
-// 📍 Client/src/ECS/EntityFactory.cpp (ligne 23-52)
+// Client/src/ECS/EntityFactory.cpp (ligne 23-52)
 entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, float y, const sf::Texture& texture)
 {
     // 1️⃣ CRÉER L'ENTITÉ (juste un numéro)
@@ -332,7 +332,7 @@ entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, 
 
 **Fonction auxiliaire - Calcul de la couleur :**
 ```cpp
-// 📍 Client/src/ECS/EntityFactory.cpp (ligne 12-21)
+// Client/src/ECS/EntityFactory.cpp (ligne 12-21)
 static int getColorOffsetFromId(int client_id)
 {
     const int color_offsets[] = {0, 18, 36, 54, 72};
@@ -354,7 +354,7 @@ static int getColorOffsetFromId(int client_id)
 
 ## 🔄 Résumé complet du flux avec callbacks
 
-```
+```cpp
 ┌─────────────────────────────────────────────────────────────────────┐
 │ PHASE 1 : CONFIGURATION DES CALLBACKS (au démarrage)               │
 └─────────────────────────────────────────────────────────────────────┘
