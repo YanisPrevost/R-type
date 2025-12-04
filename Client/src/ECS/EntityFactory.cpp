@@ -84,7 +84,7 @@ namespace EntityFactory {
         auto& sprite = registry.emplace<Components::Sprite>(entity);
         sprite.texture = &texture;
         sprite.sprite.setTexture(texture);
-        sprite.scale = 1.0f;
+        sprite.scale = 2.0f;
 
         if (type == 1) {
             sprite.total_frames = 1;
@@ -96,8 +96,6 @@ namespace EntityFactory {
             sprite.total_frames = 4;
             sprite.frame_width = 20;
             sprite.frame_height = 6;
-            sprite.scale = 2.0f;
-            sprite.sprite.setScale(sprite.scale, sprite.scale);
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 6));
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         } else if (type == 3) {
@@ -113,7 +111,7 @@ namespace EntityFactory {
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot);
         }
-
+        sprite.sprite.setScale(sprite.scale, sprite.scale);
         return entity;
     }
 

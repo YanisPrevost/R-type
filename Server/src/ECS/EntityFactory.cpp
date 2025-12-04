@@ -39,7 +39,7 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
             dmg = 5;
             break;
         case Components::M_Type::Heavy:
-            speed = 180.0f;
+            speed = 450.0f;
             dmg = 30;
             break;
     }

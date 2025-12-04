@@ -33,13 +33,6 @@ void ServerCore::initialize()
     _message_handler->setServerCore(this);
 }
 
-void ServerCore::initECS()
-{
-    // Exemple : Création d'une entité lazer, enemies
-
-    std::cout << "[SERVER] ECS Initialisé." << std::endl;
-}
-
 void ServerCore::updateSystems(float deltaTime)
 {
     auto dead_entities = Systems::Movement(_registry, deltaTime);

@@ -34,7 +34,6 @@ class ServerCore {
         entt::registry _registry;
 
         void initialize();
-        void initECS();
         void updateSystems(float deltaTime);
         void receiveAndProcess();
         void broadcastLoop();
