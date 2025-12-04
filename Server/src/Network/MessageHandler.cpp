@@ -217,8 +217,8 @@ void MessageHandler::handleMoveInput(BINARY::InputKey key, int client_id)
 void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
 {
     ClientInfo* client = _client_manager.getClient(client_id);
-    if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id)) return;
-
+    if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id))
+        return;
     auto* pos = _registry.try_get<Components::Position>(client->entity_id);
     if (!pos) return;
 
@@ -267,18 +267,5 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
     if (_is_debug_mode) {
         std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
     }
-
     broadcastReadyStates();
-}
-
-void MessageHandler::broadcastGameStart(int32_t level)
-{
-    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
-    broadcastToAll(data);
-}
-
-void MessageHandler::broadcastMissileDispawn(int32_t id)
-{
-    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
-    broadcastToAll(data);
 }

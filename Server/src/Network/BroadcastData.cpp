@@ -107,3 +107,15 @@ void MessageHandler::broadcastReadyStates()
     auto data = BINARY::BinaryProtocol::serializeReadyPlayers(ready_states);
     broadcastToAll(data);
 }
+
+void MessageHandler::broadcastGameStart(int32_t level)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
+    broadcastToAll(data);
+}
+
+void MessageHandler::broadcastMissileDispawn(int32_t id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
+    broadcastToAll(data);
+}
