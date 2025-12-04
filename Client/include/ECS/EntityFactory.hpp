@@ -14,5 +14,7 @@ namespace EntityFactory {
 
     entt::entity createPlayerShip(entt::registry& registry, int client_id, float x, float y, const sf::Texture& texture);
     entt::entity createShop(entt::registry& registry, float x, float y, const sf::Texture& texture);
+    entt::entity createMissile(entt::registry& registry, float x, float y, int type, float vx, const sf::Texture& texture);
+    entt::entity createExplosion(entt::registry& registry, float x, float y, int type, const sf::Texture& texture);
 
 } // namespace EntityFactory

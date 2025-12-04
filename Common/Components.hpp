@@ -24,6 +24,27 @@ namespace Components {
         Velocity(float _vx = 0.0f, float _vy = 0.0f) : vx(_vx), vy(_vy) {}
     };
 
+    enum class M_Type {
+        Basic = 1, // SPACE
+        Fast = 2,  // A
+        Heavy = 3  // E
+    };
+
+    struct Missile_type {
+        M_Type type;
+        Missile_type(M_Type t = M_Type::Basic) : type(t) {}
+    };
+
+    struct Damage {
+        int value;
+        Damage(int v = 10) : value(v) {}
+    };
+
+    struct Owner {
+        int entityId; // ID réseau du joueur propriétaire
+        Owner(int id = -1) : entityId(id) {}
+    };
+
     struct Hitbox {
         float width;
         float height;
@@ -45,9 +66,9 @@ namespace Components {
         IsReady(bool r = false) : ready(r) {}
     };
 
-    // Tags partagés (utiles pour la logique commune)
+    // Tags
     struct Player {};
-    struct Projectile {};
+    struct Missile {};
     struct Enemy {};
 
 } // namespace Components

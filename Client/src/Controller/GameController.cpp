@@ -49,6 +49,21 @@ void GameController::loadSharedResources()
     if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png")) {
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/shop/ship_skin.png" << std::endl;
     }
+    if (!_missile1_texture.loadFromFile("assets/spaceship/missiles/Charge_1.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_1.png" << std::endl;
+    }
+    if (!_missile2_texture.loadFromFile("assets/spaceship/missiles/Charge_2.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_2.png" << std::endl;
+    }
+    if (!_missile3_texture.loadFromFile("assets/spaceship/missiles/Charge_3.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_3.png" << std::endl;
+    }
+    if (!_explode2_texture.loadFromFile("assets/spaceship/missiles/Explode_2.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_2.png" << std::endl;
+    }
+    if (!_explode3_texture.loadFromFile("assets/spaceship/missiles/Explode_3.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_3.png" << std::endl;
+    }
 }
 
 void GameController::initMenus()
@@ -133,37 +148,6 @@ void GameController::update()
         _client.sendPing();
         _ping_clock.restart();
     }
-}
-
-void GameController::handlePlayerInput()
-{
-    if (_current_state == LOBBY && (_lobby_menu->isShopOpen() || _lobby_menu->isSendingMessage())) { return; }
-
-    if (_input_clock.getElapsedTime().asMilliseconds() < 30) { return; }
-
-    bool input_sent = false;
-
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Z)) {
-        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Z);
-        _client.sendBinaryMessage(input_msg);
-        input_sent = true;
-    }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::S)) {
-        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::S);
-        _client.sendBinaryMessage(input_msg);
-        input_sent = true;
-    }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Q)) {
-        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::Q);
-        _client.sendBinaryMessage(input_msg);
-        input_sent = true;
-    }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
-        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::D);
-        _client.sendBinaryMessage(input_msg);
-        input_sent = true;
-    }
-    if (input_sent) { _input_clock.restart(); }
 }
 
 void GameController::render()

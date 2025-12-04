@@ -1,3 +1,10 @@
+/*
+** EPITECH PROJECT, 2025
+** R-type
+** File description:
+** TextInputField.hpp
+*/
+
 #pragma once
 
 #include <SFML/Graphics.hpp>

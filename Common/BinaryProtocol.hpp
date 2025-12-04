@@ -48,14 +48,27 @@ enum class MessageType : uint8_t {
     READY = 0x0C,
     READY_PLAYERS = 0x0D,
     GAME_START = 0x0E,
-    CONNECTION_REFUSED = 0x0F
+    CONNECTION_REFUSED = 0x0F,
+    MISSILE_SPAWN = 0x10,
+    MISSILE_DISPAWN = 0x11
 };
 
 enum class InputKey : uint8_t {
     Z = 0x01,  // Haut
     Q = 0x02,  // Gauche
     S = 0x03,  // Bas
-    D = 0x04   // Droite
+    D = 0x04,   // Droite
+    SPACE = 0x05, // Tir Type 1
+    A = 0x06,     // Tir Type 2
+    E = 0x07      // Tir Type 3
+};
+
+struct MissileSpawnData {
+    int32_t id;
+    float x;
+    float y;
+    uint8_t type;
+    float vx;
 };
 
 struct ShipPosition {
@@ -92,6 +105,8 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeReadyPlayers(const std::vector<PlayerReadyState>& players);
         static std::vector<uint8_t> serializeGameStart(int32_t level);
         static std::vector<uint8_t> serializeConnectionRefused();
+        static std::vector<uint8_t> serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx);
+        static std::vector<uint8_t> serializeMissileDispawn(int32_t id);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -106,6 +121,8 @@ class BinaryProtocol {
         static bool deserializeReady(const uint8_t* data, size_t length);
         static std::vector<PlayerReadyState> deserializeReadyPlayers(const uint8_t* data, size_t length);
         static int32_t deserializeGameStart(const uint8_t* data, size_t length);
+        static MissileSpawnData deserializeMissileSpawn(const uint8_t* data, size_t length);
+        static int32_t deserializeMissileDispawn(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data

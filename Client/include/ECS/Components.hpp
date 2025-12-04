@@ -21,18 +21,22 @@ namespace Components {
         int frame_height;
         int color_offset_y;
         float scale;
+        std::vector<sf::IntRect> custom_frames;
         Sprite() : texture(nullptr), current_frame(0), total_frames(1), frame_width(0), frame_height(0), color_offset_y(0), scale(1.0f) {}
     };
 
     struct Animation {
-        enum class Type {Loop, PingPong};
+        enum class Type {Loop, PingPong, OneShot};
 
         sf::Clock clock;
         float animation_speed;
         int animation_direction;
         Type type;
+        bool destroyOnEnd;
+        bool finished;
 
-        Animation(float speed = 0.1f, Type t = Type::Loop): animation_speed(speed), animation_direction(1), type(t) {}
+        Animation(float speed = 0.1f, Type t = Type::Loop, bool destroy = false):
+            animation_speed(speed), animation_direction(1), type(t), destroyOnEnd(destroy), finished(false) {}
     };
 
     struct ShopEntity {
@@ -42,7 +46,6 @@ namespace Components {
         ShopEntity() : movement_time(0.0f), base_y(0.0f), horizontal_speed(0.0f) {}
     };
 
-    // Détermine dans quels états du jeu l'entité doit être visible
     struct RenderLayer {
         enum Layer {
             LOBBY_ONLY = 1 << 0,      // Visible uniquement dans le lobby

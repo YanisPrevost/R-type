@@ -39,13 +39,30 @@ namespace Systems {
                         anim.animation_direction = 1;
                     }
                     break;
+                case Components::Animation::Type::OneShot:
+                    if (sprite.current_frame < sprite.total_frames - 1) {
+                        sprite.current_frame++;
+                    } else {
+                        anim.finished = true;
+                        if (anim.destroyOnEnd) {
+                            registry.destroy(entity);
+                            continue;
+                        }
+                    }
+                    break;
             }
-            sprite.sprite.setTextureRect(sf::IntRect(
-                sprite.current_frame * sprite.frame_width,
-                sprite.color_offset_y,
-                sprite.frame_width,
-                sprite.frame_height
-            ));
+            if (!sprite.custom_frames.empty()) {
+                if (sprite.current_frame < static_cast<int>(sprite.custom_frames.size())) {
+                    sprite.sprite.setTextureRect(sprite.custom_frames[sprite.current_frame]);
+                }
+            } else {
+                sprite.sprite.setTextureRect(sf::IntRect(
+                    sprite.current_frame * sprite.frame_width,
+                    sprite.color_offset_y,
+                    sprite.frame_width,
+                    sprite.frame_height
+                ));
+            }
             anim.clock.restart();
         }
     }
@@ -121,6 +138,19 @@ namespace Systems {
             } else if (pos.x + sprite_width < 0) {
                 pos.x = window_width;
             }
+        }
+    }
+
+    void MovementSystem::update(entt::registry& registry, float dt)
+    {
+        auto view = registry.view<Components::Position, Components::Velocity>();
+
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            const auto& vel = view.get<Components::Velocity>(entity);
+
+            pos.x += vel.vx * dt;
+            pos.y += vel.vy * dt;
         }
     }
 

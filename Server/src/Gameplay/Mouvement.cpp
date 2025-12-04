@@ -11,8 +11,9 @@
 
 namespace Systems {
 
-    void Movement(entt::registry& registry, float deltaTime)
+    std::vector<entt::entity> Movement(entt::registry& registry, float deltaTime)
     {
+        std::vector<entt::entity> to_destroy;
         auto view = registry.view<Components::Position, Components::Velocity>();
 
         for (auto entity : view) {
@@ -29,7 +30,14 @@ namespace Systems {
                 if (pos.y < 0.0f) pos.y = 0.0f;
                 else if (pos.y + hitbox.height > MAP_HEIGHT) pos.y = MAP_HEIGHT - hitbox.height;
             }
+
+            if (registry.all_of<Components::Missile>(entity)) {
+                if (pos.x < -100.0f || pos.x > MAP_WIDTH + 100.0f || pos.y < -100.0f || pos.y > MAP_HEIGHT + 100.0f) {
+                    to_destroy.push_back(entity);
+                }
+            }
         }
+        return to_destroy;
     }
 
 }

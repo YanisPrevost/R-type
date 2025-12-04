@@ -29,4 +29,9 @@ namespace Systems {
             static void update(entt::registry& registry, float dt, float window_width, float window_height);
     };
 
+    class MovementSystem {
+        public:
+            static void update(entt::registry& registry, float dt);
+    };
+
 } // namespace Systems

@@ -21,6 +21,8 @@ void GameController::handleGameStart(int32_t level)
 
 void GameController::handleGameEvents(const sf::Event& event)
 {
+    handleShootingInput(event);
+
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::Escape) {
             _client.stop();

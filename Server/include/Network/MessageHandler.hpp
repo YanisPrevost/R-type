@@ -38,6 +38,8 @@ class MessageHandler {
 
         void handleSetName(const uint8_t* data, size_t length, int client_id);
         void handleInput(const uint8_t* data, size_t length, int client_id);
+        void handleMoveInput(BINARY::InputKey key, int client_id);
+        void handleShootInput(BINARY::InputKey key, int client_id);
         void handlePing(const uint8_t* data, size_t length, int client_id);
         void handleChatMessage(const uint8_t* data, size_t length, int client_id);
         void handleReady(const uint8_t* data, size_t length, int client_id);
@@ -49,5 +51,6 @@ class MessageHandler {
         void broadcastPlayerNames();
         void broadcastReadyStates();
         void broadcastGameStart(int32_t level);
+        void broadcastMissileDispawn(int32_t id);
         void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
 };

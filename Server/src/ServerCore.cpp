@@ -42,7 +42,11 @@ void ServerCore::initECS()
 
 void ServerCore::updateSystems(float deltaTime)
 {
-    Systems::Movement(_registry, deltaTime);
+    auto dead_entities = Systems::Movement(_registry, deltaTime);
+    for (auto entity : dead_entities) {
+        _message_handler->broadcastMissileDispawn(static_cast<int32_t>(entity));
+        _registry.destroy(entity);
+    }
 }
 
 void ServerCore::receiveAndProcess()

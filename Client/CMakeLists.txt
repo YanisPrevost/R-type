@@ -11,6 +11,7 @@ set(CLIENT_SOURCES
     src/Controller/InitController.cpp
     src/Controller/MenusEvents.cpp
     src/Controller/GameEvents.cpp
+    src/Controller/HandleInput.cpp
     src/Network/ManageClient.cpp
     src/Network/ManageData.cpp
     src/Network/CallBacks.cpp
@@ -29,6 +30,7 @@ set(CLIENT_SOURCES
     src/ECS/EntityFactory.cpp
     src/ECS/ECSManager.cpp
     src/Utils/DebugHUD.cpp
+    src/Elements/ShopUI.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
 )
