@@ -26,13 +26,13 @@ namespace Systems {
             if (registry.all_of<Components::Player>(entity) && registry.all_of<Components::Hitbox>(entity)) {
                 const auto& hitbox = registry.get<Components::Hitbox>(entity);
                 if (pos.x < 0.0f) pos.x = 0.0f;
-                else if (pos.x + hitbox.width > MAP_WIDTH) pos.x = MAP_WIDTH - hitbox.width;
+                else if (pos.x + hitbox.width > ServerConfig::MAP_WIDTH) pos.x = ServerConfig::MAP_WIDTH - hitbox.width;
                 if (pos.y < 0.0f) pos.y = 0.0f;
-                else if (pos.y + hitbox.height > MAP_HEIGHT) pos.y = MAP_HEIGHT - hitbox.height;
+                else if (pos.y + hitbox.height > ServerConfig::MAP_HEIGHT) pos.y = ServerConfig::MAP_HEIGHT - hitbox.height;
             }
 
             if (registry.all_of<Components::Missile>(entity)) {
-                if (pos.x < -100.0f || pos.x > MAP_WIDTH + 100.0f || pos.y < -100.0f || pos.y > MAP_HEIGHT + 100.0f) {
+                if (pos.x < -100.0f || pos.x > ServerConfig::MAP_WIDTH + 100.0f || pos.y < -100.0f || pos.y > ServerConfig::MAP_HEIGHT + 100.0f) {
                     to_destroy.push_back(entity);
                 }
             }

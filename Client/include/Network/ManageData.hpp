@@ -12,6 +12,7 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include <unordered_map>
 #include <vector>
 #include <cstdint>
 #include "../../Common/BinaryProtocol.hpp"
@@ -29,7 +30,6 @@ class ManageData {
         bool _is_debug_mode;
 
         std::function<void(int)> _on_player_count_update;
-        std::function<void(float, float)> _on_ship_position;
         std::function<void(const std::map<int, ShipData>&)> _on_ships_update;
         std::function<void(const std::map<int, std::string>&)> _on_player_names_update;
         std::function<void(const std::string&)> _on_chat_message;
@@ -46,6 +46,9 @@ class ManageData {
         uint32_t _packets_lost = 0;
         float _ping = 0.0f;
 
+        using MessageHandlerFunc = std::function<void(const uint8_t*, size_t)>;
+        std::unordered_map<BINARY::MessageType, MessageHandlerFunc> _message_handlers;
+        void initializeHandlers();
         void processMessage(const uint8_t* data, size_t length);
 
     public:
@@ -76,7 +79,6 @@ class ManageData {
 
         // pointers to callback functions
         void setPlayerCountCallback(std::function<void(int)> callback);
-        void setShipPositionCallback(std::function<void(float, float)> callback);
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);

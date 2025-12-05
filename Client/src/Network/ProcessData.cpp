@@ -11,55 +11,61 @@
 #include <vector>
 #include <chrono>
 
+void ManageData::initializeHandlers()
+{
+    _message_handlers[BINARY::MessageType::HELLO] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length) {
+        handleHello();
+    };
+    _message_handlers[BINARY::MessageType::ID] = [this](const uint8_t* data, size_t length) {
+        handleID(data, length);
+    };
+    _message_handlers[BINARY::MessageType::PLAYER_COUNT] = [this](const uint8_t* data, size_t length) {
+        handlePlayerCount(data, length);
+    };
+    _message_handlers[BINARY::MessageType::SHIPS] = [this](const uint8_t* data, size_t length) {
+        handleShips(data, length);
+    };
+    _message_handlers[BINARY::MessageType::PLAYER_NAMES] = [this](const uint8_t* data, size_t length) {
+        handlePlayerNames(data, length);
+    };
+    _message_handlers[BINARY::MessageType::PONG] = [this](const uint8_t* data, size_t length) {
+        handlePong(data, length);
+    };
+    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = [this](const uint8_t* data, size_t length) {
+        handleChatMessage(data, length);
+    };
+    _message_handlers[BINARY::MessageType::READY_PLAYERS] = [this](const uint8_t* data, size_t length) {
+        handleReadyPlayers(data, length);
+    };
+    _message_handlers[BINARY::MessageType::GAME_START] = [this](const uint8_t* data, size_t length) {
+        handleGameStart(data, length);
+    };
+    _message_handlers[BINARY::MessageType::CONNECTION_REFUSED] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length) {
+        handleConnectionRefused();
+    };
+    _message_handlers[BINARY::MessageType::MISSILE_SPAWN] = [this](const uint8_t* data, size_t length) {
+        handleMissileSpawn(data, length);
+    };
+    _message_handlers[BINARY::MessageType::MISSILE_DISPAWN] = [this](const uint8_t* data, size_t length) {
+        handleMissileDispawn(data, length);
+    };
+    _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = [this](const uint8_t* data, size_t length) {
+        handleResLobbyList(data, length);
+    };
+    _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = [this](const uint8_t* data, size_t length) {
+        handleResLobbyCreated(data, length);
+    };
+}
+
 void ManageData::processMessage(const uint8_t* data, size_t length)
 {
     BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
-    switch (msg_type) {
-        case BINARY::MessageType::HELLO:
-            handleHello();
-            break;
-        case BINARY::MessageType::ID:
-            handleID(data, length);
-            break;
-        case BINARY::MessageType::PLAYER_COUNT:
-            handlePlayerCount(data, length);
-            break;
-        case BINARY::MessageType::SHIPS:
-            handleShips(data, length);
-            break;
-        case BINARY::MessageType::PLAYER_NAMES:
-            handlePlayerNames(data, length);
-            break;
-        case BINARY::MessageType::PONG:
-            handlePong(data, length);
-            break;
-        case BINARY::MessageType::CHAT_MESSAGE:
-            handleChatMessage(data, length);
-            break;
-        case BINARY::MessageType::READY_PLAYERS:
-            handleReadyPlayers(data, length);
-            break;
-        case BINARY::MessageType::GAME_START:
-            handleGameStart(data, length);
-            break;
-        case BINARY::MessageType::CONNECTION_REFUSED:
-            handleConnectionRefused();
-            break;
-        case BINARY::MessageType::MISSILE_SPAWN:
-            handleMissileSpawn(data, length);
-            break;
-        case BINARY::MessageType::MISSILE_DISPAWN:
-            handleMissileDispawn(data, length);
-            break;
-        case BINARY::MessageType::RES_LOBBY_LIST:
-            handleResLobbyList(data, length);
-            break;
-        case BINARY::MessageType::RES_LOBBY_CREATED:
-            handleResLobbyCreated(data, length);
-            break;
-        default:
-            std::cout << "[CLIENT] Message inconnu" << std::endl;
-            break;
+
+    auto it = _message_handlers.find(msg_type);
+    if (it != _message_handlers.end()) {
+        it->second(data, length);
+    } else if (_is_debug_mode) {
+        std::cout << "[CLIENT] Message inconnu: " << static_cast<int>(msg_type) << std::endl;
     }
 }
 
@@ -204,6 +210,9 @@ void ManageData::handleConnectionRefused()
     std::cout << "  Une partie est déjà en cours." << std::endl;
     std::cout << "  Veuillez réessayer plus tard." << std::endl;
     std::cout << "========================================\n" << std::endl;
+    if (_on_connection_refused) {
+        _on_connection_refused();
+    }
 }
 
 void ManageData::handleMissileSpawn(const uint8_t* data, size_t length)

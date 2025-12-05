@@ -8,15 +8,42 @@
 #include "../../include/Network/MessageHandler.hpp"
 #include "../../include/ServerCore.hpp"
 #include "../../include/ECS/EntityFactory.hpp"
+#include "../../include/ServerConfig.hpp"
 #include <algorithm>
 
 MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode)
     : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode), _server_core(nullptr)
 {
+    initializeHandlers();
 }
 
 MessageHandler::~MessageHandler()
 {
+}
+
+void MessageHandler::initializeHandlers()
+{
+    _message_handlers[BINARY::MessageType::HELLO] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len) {
+        handleConnect(client_id, client_addr, addr_len);
+    };
+    _message_handlers[BINARY::MessageType::DISCONNECT] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handleDisconnect(client_id);
+    };
+    _message_handlers[BINARY::MessageType::SET_NAME] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handleSetName(data, length, client_id);
+    };
+    _message_handlers[BINARY::MessageType::INPUT] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handleInput(data, length, client_id);
+    };
+    _message_handlers[BINARY::MessageType::PING] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handlePing(data, length, client_id);
+    };
+    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handleChatMessage(data, length, client_id);
+    };
+    _message_handlers[BINARY::MessageType::READY] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
+        handleReady(data, length, client_id);
+    };
 }
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -30,14 +57,10 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
         return;
     }
 
-    // Send HELLO
     auto hello_data = BINARY::BinaryProtocol::serializeHello();
     _socket.sendTo(reinterpret_cast<const char*>(hello_data.data()), hello_data.size(), client_addr, addr_len);
-
-    // Send ID
     auto id_data = BINARY::BinaryProtocol::serializeID(client_id);
     _socket.sendTo(reinterpret_cast<const char*>(id_data.data()), id_data.size(), client_addr, addr_len);
-
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     broadcastPlayerCount();
     broadcastPlayerNames();
@@ -100,31 +123,12 @@ void MessageHandler::processMessage(const uint8_t* data, size_t length, int clie
 
     try {
         BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
+        auto it = _message_handlers.find(msg_type);
 
-        switch (msg_type) {
-            case BINARY::MessageType::HELLO:
-                handleConnect(client_id, client_addr, addr_len);
-                break;
-            case BINARY::MessageType::DISCONNECT:
-                handleDisconnect(client_id);
-                break;
-            case BINARY::MessageType::SET_NAME:
-                handleSetName(data, length, client_id);
-                break;
-            case BINARY::MessageType::INPUT:
-                handleInput(data, length, client_id);
-                break;
-            case BINARY::MessageType::PING:
-                handlePing(data, length, client_id);
-                break;
-            case BINARY::MessageType::CHAT_MESSAGE:
-                handleChatMessage(data, length, client_id);
-                break;
-            case BINARY::MessageType::READY:
-                handleReady(data, length, client_id);
-                break;
-            default:
-                break;
+        if (it != _message_handlers.end()) {
+            it->second(data, length, client_id, client_addr, addr_len);
+        } else if (_is_debug_mode) {
+            std::cerr << "[SERVER] Unknown message type: " << static_cast<int>(msg_type) << std::endl;
         }
     } catch (const std::exception& e) {
         if (_is_debug_mode) {
@@ -156,6 +160,7 @@ void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int c
     if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
         std::string sender_name = "Player" + std::to_string(client_id);
         auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
+
         if (name_comp && !name_comp->value.empty()) {
             sender_name = name_comp->value;
         }
@@ -194,7 +199,7 @@ void MessageHandler::handleMoveInput(BINARY::InputKey key, int client_id)
         return;
     }
 
-    const float move_speed = 10.0f;
+    const float move_speed = ServerConfig::PLAYER_MOVE_SPEED;
 
     switch (key) {
         case BINARY::InputKey::Z:
@@ -223,8 +228,8 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     if (!pos) return;
 
     Components::M_Type type;
-    float spawnX = pos->x + 80.0f;
-    float spawnY = pos->y + 15.0f;
+    float spawnX = pos->x + ServerConfig::Missile::SPAWN_OFFSET_X;
+    float spawnY = pos->y + ServerConfig::Missile::SPAWN_OFFSET_Y;
 
     switch (key) {
         case BINARY::InputKey::SPACE:
@@ -263,7 +268,6 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
     } else {
         ready_comp->ready = ready;
     }
-
     if (_is_debug_mode) {
         std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
     }

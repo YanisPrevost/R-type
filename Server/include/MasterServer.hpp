@@ -36,6 +36,13 @@ class MasterServer {
         void handlePacket(const std::vector<uint8_t>& data, struct sockaddr_in& senderAddr, socklen_t addrLen);
         void createLobby(const std::string& name, struct sockaddr_in& requester, socklen_t addrLen);
         void sendLobbyList(struct sockaddr_in& requester, socklen_t addrLen);
+        void cleanupFinishedLobbies();
+        BINARY::LobbyInfo createLobbyInfo(const std::string& name, uint16_t port);
+        void launchLobbyThread(uint16_t port,
+            std::shared_ptr<std::atomic<int>> playerCount,
+            std::shared_ptr<std::atomic<bool>> gameStarted,
+            std::shared_ptr<std::atomic<bool>> shouldStop);
+        void sendLobbyCreatedResponse(uint16_t port, struct sockaddr_in& requester, socklen_t addrLen);
 
         uint16_t findAvailablePort();
         UdpSocket _socket;
@@ -48,6 +55,7 @@ class MasterServer {
             BINARY::LobbyInfo info;
             std::shared_ptr<std::atomic<int>> playerCount;
             std::shared_ptr<std::atomic<bool>> gameStarted;
+            std::shared_ptr<std::atomic<bool>> shouldStop;
             bool isRunning;
         };
 

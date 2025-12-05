@@ -9,8 +9,13 @@
 #include "../include/ECS/Systems.hpp"
 #include <iostream>
 
-ServerCore::ServerCore(uint16_t port, bool debug_mode, std::shared_ptr<std::atomic<int>> playerCount, std::shared_ptr<std::atomic<bool>> gameStarted)
-    : _port(port), _is_debug_mode(debug_mode), _running(false), _player_count_ref(playerCount), _game_started_ref(gameStarted)
+ServerCore::ServerCore(uint16_t port, bool debug_mode,
+    std::shared_ptr<std::atomic<int>> playerCount,
+    std::shared_ptr<std::atomic<bool>> gameStarted,
+    std::shared_ptr<std::atomic<bool>> shouldStop)
+    : _port(port), _is_debug_mode(debug_mode), _running(false),
+      _player_count_ref(playerCount), _game_started_ref(gameStarted),
+      _should_stop_ref(shouldStop)
 {
     initialize();
 }
@@ -65,32 +70,37 @@ void ServerCore::run()
     _broadcast_thread = std::thread(&ServerCore::broadcastLoop, this);
 
     while (_running) {
+        if (_should_stop_ref && _should_stop_ref->load()) {
+            stop();
+            break;
+        }
         receiveAndProcess();
     }
 }
 
 void ServerCore::broadcastLoop()
 {
-    const std::chrono::milliseconds interval(33); // (~30Hz)
+    const auto interval = ServerConfig::TICK_INTERVAL_MS;
     auto lastTime = std::chrono::steady_clock::now();
 
     while (_running) {
+        if (_should_stop_ref && _should_stop_ref->load())
+            break;
         auto start = std::chrono::steady_clock::now();
 
-        // Calcul du Delta Time en secondes
         std::chrono::duration<float> diff = start - lastTime;
         float deltaTime = diff.count();
         lastTime = start;
 
-        // Mise à jour de la logique ECS
         updateSystems(deltaTime);
+        _client_manager->checkClientTimeouts();
 
         if (_player_count_ref) {
             _player_count_ref->store(_client_manager->getClientCount());
         }
 
-        if (!_game_started && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
-            _game_started = true;
+        bool gameStarted = _game_started_ref ? _game_started_ref->load() : false;
+        if (!gameStarted && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
             if (_game_started_ref) {
                 _game_started_ref->store(true);
             }
@@ -124,7 +134,6 @@ void ServerCore::stop()
 
 void ServerCore::resetGameStarted()
  {
-    _game_started = false;
     if (_game_started_ref)
         _game_started_ref->store(false);
 }

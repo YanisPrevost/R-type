@@ -15,8 +15,7 @@
 #include "../../External/entt.hpp"
 #include "../ECS/Systems.hpp"
 #include "../../Common/Components.hpp"
-
-#define MAX_CLIENTS 5
+#include "../ServerConfig.hpp"
 
 struct ClientInfo {
     struct sockaddr_in address;
@@ -37,6 +36,7 @@ class ClientManager {
         bool isSameAddress(const struct sockaddr_in& addr1, const struct sockaddr_in& addr2);
         int getNextAvailableId();
         void releaseId(int client_id);
+        bool isPlayerReady(const ClientInfo& client) const;
 
     public:
         ClientManager(entt::registry& registry);
@@ -50,4 +50,5 @@ class ClientManager {
         void disconnectClient(int client_id);
         size_t getClientCount() const;
         bool areAllPlayersReady() const;
+        void checkClientTimeouts();
 };

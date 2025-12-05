@@ -16,7 +16,6 @@
 #include <vector>
 #include <cstdint>
 #include "NetworkSocket.hpp"
-
 #include "ManageData.hpp"
 
 #define BUFFER_SIZE 1024
@@ -53,7 +52,6 @@ class ManageClient {
         float getPing() const { return _data_manager->getPing(); }
         // Callbacks for updating game state
         void setPlayerCountCallback(std::function<void(int)> callback);
-        void setShipPositionCallback(std::function<void(float, float)> callback);
         void setShipsUpdateCallback(std::function<void(const std::map<int, ShipData>&)> callback);
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);

@@ -8,10 +8,11 @@
 #include "../../include/Network/ClientManager.hpp"
 #include "../../include/ECS/EntityFactory.hpp"
 #include <iostream>
+#include <algorithm>
 
 ClientManager::ClientManager(entt::registry& registry) : _registry(registry)
 {
-    for (int i = 1; i <= MAX_CLIENTS; ++i) {
+    for (int i = 1; i <= ServerConfig::MAX_CLIENTS; ++i) {
         _available_ids.insert(i);
     }
 }
@@ -104,7 +105,6 @@ void ClientManager::disconnectClient(int client_id)
     auto it = _clients.find(client_id);
     if (it != _clients.end()) {
         std::cout << "[SERVER] Client " << client_id << " déconnecté" << std::endl;
-        // Destruction de l'entité ECS
         if (_registry.valid(it->second.entity_id)) {
             _registry.destroy(it->second.entity_id);
         }
@@ -125,22 +125,42 @@ size_t ClientManager::getClientCount() const
     return count;
 }
 
+bool ClientManager::isPlayerReady(const ClientInfo& client) const
+{
+    if (!client.connected)
+        return true;
+    if (client.entity_id == entt::null)
+        return false;
+    if (!_registry.all_of<Components::IsReady>(client.entity_id))
+        return false;
+    return _registry.get<Components::IsReady>(client.entity_id).ready;
+}
+
 bool ClientManager::areAllPlayersReady() const
 {
-    if (_clients.empty()) {
-        return false;
-    }
+    if (_clients.empty()) return false;
+
+    return std::all_of(_clients.begin(), _clients.end(),
+        [this](const auto& pair) {
+            return isPlayerReady(pair.second);
+        });
+}
+
+void ClientManager::checkClientTimeouts()
+{
+    auto now = std::chrono::steady_clock::now();
+    std::vector<int> clients_to_disconnect;
+
     for (const auto& pair : _clients) {
-        if (!pair.second.connected) continue;
-        if (pair.second.entity_id == entt::null) {
-            return false;
-        }
-        if (!_registry.all_of<Components::IsReady>(pair.second.entity_id)) {
-            return false;
-        }
-        if (!_registry.get<Components::IsReady>(pair.second.entity_id).ready) {
-            return false;
+        const ClientInfo& client = pair.second;
+        auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - client.last_activity);
+
+        if (elapsed > ServerConfig::CLIENT_TIMEOUT) {
+            clients_to_disconnect.push_back(client.client_id);
         }
     }
-    return true;
+    for (int client_id : clients_to_disconnect) {
+        std::cout << "[SERVER] Client " << client_id << " timeouté (inactif pendant " << ServerConfig::CLIENT_TIMEOUT_SECONDS << " secondes)" << std::endl;
+        disconnectClient(client_id);
+    }
 }

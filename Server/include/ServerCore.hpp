@@ -16,10 +16,9 @@
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
+#include "ServerConfig.hpp"
 #include <mutex>
 
-static const float MAP_WIDTH = 1920.0f;
-static const float MAP_HEIGHT = 1080.0f;
 static std::mutex g_console_mutex;
 
 class ServerCore {
@@ -31,11 +30,11 @@ class ServerCore {
         std::unique_ptr<ClientManager> _client_manager;
         std::unique_ptr<MessageHandler> _message_handler;
         std::thread _broadcast_thread;
-        bool _game_started = false;
         // ECS
         entt::registry _registry;
         std::shared_ptr<std::atomic<int>> _player_count_ref;
         std::shared_ptr<std::atomic<bool>> _game_started_ref;
+        std::shared_ptr<std::atomic<bool>> _should_stop_ref;
 
         void initialize();
         void updateSystems(float deltaTime);
@@ -43,10 +42,13 @@ class ServerCore {
         void broadcastLoop();
 
     public:
-        ServerCore(uint16_t port, bool debug_mode = false, std::shared_ptr<std::atomic<int>> playerCount = nullptr, std::shared_ptr<std::atomic<bool>> gameStarted = nullptr);
+        ServerCore(uint16_t port, bool debug_mode = false,
+            std::shared_ptr<std::atomic<int>> playerCount = nullptr,
+            std::shared_ptr<std::atomic<bool>> gameStarted = nullptr,
+            std::shared_ptr<std::atomic<bool>> shouldStop = nullptr);
         ~ServerCore();
         void run();
         void stop();
         void resetGameStarted();
-        bool isGameStarted() const { return _game_started; }
+        bool isGameStarted() const { return _game_started_ref && _game_started_ref->load(); }
 };

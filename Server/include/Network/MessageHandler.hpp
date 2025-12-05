@@ -17,6 +17,8 @@
 #include <iostream>
 #include <vector>
 #include <cstdint>
+#include <unordered_map>
+#include <functional>
 
 class MessageHandler {
     private:
@@ -29,6 +31,10 @@ class MessageHandler {
 
         void handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len);
         void handleDisconnect(int client_id);
+        
+        using MessageHandlerFunc = std::function<void(const uint8_t*, size_t, int, const struct sockaddr_in&, socklen_t)>;
+        std::unordered_map<BINARY::MessageType, MessageHandlerFunc> _message_handlers;
+        void initializeHandlers();
 
     public:
         MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode = false);
