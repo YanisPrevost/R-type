@@ -8,6 +8,7 @@
 # Server sources
 set(SERVER_SOURCES
     src/main.cpp
+    src/MasterServer.cpp
     src/ServerCore.cpp
     src/Network/UdpSocket.cpp
     src/Network/ClientManager.cpp

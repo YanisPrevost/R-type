@@ -5,12 +5,12 @@
 ** main.cpp
 */
 
-#include "../include/ServerCore.hpp"
+#include "../include/MasterServer.hpp"
 #include <iostream>
 #include <csignal>
 #include <memory>
 
-static std::unique_ptr<ServerCore>* g_server_ptr = nullptr;
+static std::unique_ptr<MasterServer>* g_server_ptr = nullptr;
 
 void signalHandler(int signal)
 {
@@ -33,8 +33,7 @@ int main(int argc, char** argv)
 
         int port = std::stoi(argv[1]);
         bool debug_mode = (argc == 3 && std::string(argv[2]) == "-d");
-
-        auto server = std::make_unique<ServerCore>(port, debug_mode);
+        auto server = std::make_unique<MasterServer>(port, debug_mode);
         g_server_ptr = &server;
         server->run();
         g_server_ptr = nullptr;

@@ -337,9 +337,108 @@ int32_t BinaryProtocol::deserializeMissileDispawn(const uint8_t* data, size_t le
     return readInt32(data, offset);
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_LOBBY_LIST));
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeResLobbyList(const std::vector<LobbyInfo>& lobbies)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::RES_LOBBY_LIST));
+    writeUint16(buffer, static_cast<uint16_t>(lobbies.size()));
+    for (const auto& lobby : lobbies) {
+        writeUint16(buffer, lobby.port);
+        writeString(buffer, lobby.name);
+        writeUint8(buffer, lobby.currentPlayers);
+        writeUint8(buffer, lobby.maxPlayers);
+    }
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeReqCreateLobby(const std::string& name)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_CREATE_LOBBY));
+    writeString(buffer, name);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeResLobbyCreated(uint16_t port)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::RES_LOBBY_CREATED));
+    writeUint16(buffer, port);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeReqJoinLobby(uint16_t port)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_JOIN_LOBBY));
+    writeUint16(buffer, port);
+    return buffer;
+}
+
+std::vector<LobbyInfo> BinaryProtocol::deserializeResLobbyList(const uint8_t* data, size_t length)
+{
+    if (length < 3) { // 1 byte type + 2 bytes count
+        throw std::runtime_error("Invalid RES_LOBBY_LIST message: too short");
+    }
+    size_t offset = 1;
+    uint16_t count = readUint16(data, offset);
+    std::vector<LobbyInfo> lobbies;
+    lobbies.reserve(count);
+
+    for (uint16_t i = 0; i < count; ++i) {
+        LobbyInfo lobby;
+        lobby.port = readUint16(data, offset);
+        lobby.name = readString(data, offset, length - offset);
+        lobby.currentPlayers = readUint8(data, offset);
+        lobby.maxPlayers = readUint8(data, offset);
+        lobbies.push_back(lobby);
+    }
+    return lobbies;
+}
+
+std::string BinaryProtocol::deserializeReqCreateLobby(const uint8_t* data, size_t length)
+{
+    if (length < 2) {
+        throw std::runtime_error("Invalid REQ_CREATE_LOBBY message: too short");
+    }
+    size_t offset = 1;
+    return readString(data, offset, length - offset);
+}
+
+uint16_t BinaryProtocol::deserializeResLobbyCreated(const uint8_t* data, size_t length)
+{
+    if (length < 3) {
+        throw std::runtime_error("Invalid RES_LOBBY_CREATED message: too short");
+    }
+    size_t offset = 1;
+    return readUint16(data, offset);
+}
+
+uint16_t BinaryProtocol::deserializeReqJoinLobby(const uint8_t* data, size_t length)
+{
+    if (length < 3) {
+        throw std::runtime_error("Invalid REQ_JOIN_LOBBY message: too short");
+    }
+    size_t offset = 1;
+    return readUint16(data, offset);
+}
+
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
 {
     buffer.push_back(value);
+}
+
+void BinaryProtocol::writeUint16(std::vector<uint8_t>& buffer, uint16_t value)
+{
+    buffer.push_back((value >> 8) & 0xFF);
+    buffer.push_back(value & 0xFF);
 }
 
 void BinaryProtocol::writeInt32(std::vector<uint8_t>& buffer, int32_t value)
@@ -408,6 +507,14 @@ void BinaryProtocol::writeUint64(std::vector<uint8_t>& buffer, uint64_t value)
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
 {
     return data[offset++];
+}
+
+uint16_t BinaryProtocol::readUint16(const uint8_t* data, size_t& offset)
+{
+    uint16_t value = (static_cast<uint16_t>(data[offset]) << 8) |
+                     static_cast<uint16_t>(data[offset + 1]);
+    offset += 2;
+    return value;
 }
 
 int32_t BinaryProtocol::readInt32(const uint8_t* data, size_t& offset)
