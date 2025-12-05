@@ -16,9 +16,11 @@
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
+#include <mutex>
 
 static const float MAP_WIDTH = 1920.0f;
 static const float MAP_HEIGHT = 1080.0f;
+static std::mutex g_console_mutex;
 
 class ServerCore {
     private:
@@ -32,6 +34,8 @@ class ServerCore {
         bool _game_started = false;
         // ECS
         entt::registry _registry;
+        std::shared_ptr<std::atomic<int>> _player_count_ref;
+        std::shared_ptr<std::atomic<bool>> _game_started_ref;
 
         void initialize();
         void updateSystems(float deltaTime);
@@ -39,10 +43,10 @@ class ServerCore {
         void broadcastLoop();
 
     public:
-        ServerCore(int port, bool debug_mode = false);
+        ServerCore(uint16_t port, bool debug_mode = false, std::shared_ptr<std::atomic<int>> playerCount = nullptr, std::shared_ptr<std::atomic<bool>> gameStarted = nullptr);
         ~ServerCore();
         void run();
         void stop();
-        void resetGameStarted() { _game_started = false; }
+        void resetGameStarted();
         bool isGameStarted() const { return _game_started; }
 };

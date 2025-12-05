@@ -71,6 +71,11 @@ void MasterServer::handlePacket(const std::vector<uint8_t>& data, struct sockadd
         BINARY::MessageType type = BINARY::BinaryProtocol::getMessageType(data.data(), data.size());
 
         switch (type) {
+            case BINARY::MessageType::HELLO: {
+                auto response = BINARY::BinaryProtocol::serializeHello();
+                _socket.sendTo(reinterpret_cast<const char*>(response.data()), response.size(), senderAddr, addrLen);
+                break;
+            }
             case BINARY::MessageType::REQ_LOBBY_LIST:
                 sendLobbyList(senderAddr, addrLen);
                 break;
@@ -79,6 +84,10 @@ void MasterServer::handlePacket(const std::vector<uint8_t>& data, struct sockadd
                 createLobby(name, senderAddr, addrLen);
                 break;
             }
+            case BINARY::MessageType::PING:
+                break;
+            case BINARY::MessageType::DISCONNECT:
+                break;
             default:
                 if (_debugMode) {
                     std::cout << "[MASTER] Received unknown or unhandled packet type: " << static_cast<int>(type) << std::endl;
@@ -103,19 +112,30 @@ void MasterServer::createLobby(const std::string& name, struct sockaddr_in& requ
     info.port = newPort;
     info.name = name;
     info.currentPlayers = 0;
-    info.maxPlayers = 4;
+    info.maxPlayers = 5;
+
+    auto playerCount = std::make_shared<std::atomic<int>>(0);
+    auto gameStarted = std::make_shared<std::atomic<bool>>(false);
 
     // Launch ServerCore in a new thread
-    std::thread lobbyThread([newPort, this]() {
+    std::thread lobbyThread([newPort, this, playerCount, gameStarted]() {
         try {
-            ServerCore gameServer(newPort, _debugMode);
+            ServerCore gameServer(newPort, _debugMode, playerCount, gameStarted);
             gameServer.run();
         } catch (const std::exception& e) {
             std::cerr << "[LOBBY " << newPort << "] Crashed: " << e.what() << std::endl;
         }
     });
 
-    _lobbies[newPort] = {std::move(lobbyThread), info, true};
+    LobbyInstance instance;
+    instance.thread = std::move(lobbyThread);
+    instance.info = info;
+    instance.playerCount = playerCount;
+    instance.gameStarted = gameStarted;
+    instance.isRunning = true;
+
+    _lobbies[newPort] = std::move(instance);
+
     if (addrLen > 0) {
         auto response = BINARY::BinaryProtocol::serializeResLobbyCreated(newPort);
         _socket.sendTo(reinterpret_cast<const char*>(response.data()), response.size(), requester, addrLen);
@@ -127,7 +147,13 @@ void MasterServer::sendLobbyList(struct sockaddr_in& requester, socklen_t addrLe
     std::lock_guard<std::mutex> lock(_lobbiesMutex);
     std::vector<BINARY::LobbyInfo> list;
 
-    for (const auto& [port, instance] : _lobbies) {
+    for (auto& [port, instance] : _lobbies) {
+        if (instance.gameStarted && instance.gameStarted->load()) {
+            continue; // Skip lobbies where game has started
+        }
+        if (instance.playerCount) {
+            instance.info.currentPlayers = static_cast<uint8_t>(instance.playerCount->load());
+        }
         list.push_back(instance.info);
     }
 

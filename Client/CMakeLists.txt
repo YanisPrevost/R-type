@@ -17,6 +17,7 @@ set(CLIENT_SOURCES
     src/Network/CallBacks.cpp
     src/Network/ProcessData.cpp
     src/Gameplay/Menus/BaseMenu.cpp
+    src/Gameplay/Menus/ServerListMenu.cpp
     src/Gameplay/Menus/Home/HomeMenu.cpp
     src/Gameplay/Menus/Home/SettingsMenu.cpp
     src/Gameplay/Menus/Connect/ConnectMenu.cpp

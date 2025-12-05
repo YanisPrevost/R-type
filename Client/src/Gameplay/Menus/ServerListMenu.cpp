@@ -1,0 +1,223 @@
+/*
+** EPITECH PROJECT, 2025
+** R-type
+** File description:
+** ServerListMenu.cpp
+*/
+
+#include "../../include/Gameplay/Menus/ServerListMenu.hpp"
+#include <iostream>
+
+ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageClient& network)
+    : BaseMenu(width, height), _network(network)
+{
+    loadFont();
+
+    // Title
+    _titleText.setFont(_retro);
+    _titleText.setString("SERVER LIST");
+    _titleText.setCharacterSize(50);
+    _titleText.setFillColor(sf::Color::White);
+
+    // Status
+    _statusText.setFont(_arial);
+    _statusText.setCharacterSize(20);
+    _statusText.setFillColor(sf::Color::Yellow);
+
+    // No Lobby Text
+    _noLobbyText.setFont(_arial);
+    _noLobbyText.setString("Aucun Lobby, créer en un");
+    _noLobbyText.setCharacterSize(30);
+    _noLobbyText.setFillColor(sf::Color(200, 200, 200));
+
+    // Buttons
+    _refreshButton.setup("Refresh", _arial, sf::Vector2f(200, 50));
+    _createButton.setup("Create Lobby", _arial, sf::Vector2f(200, 50));
+    _backButton.setup("Back", _arial, sf::Vector2f(100, 50));
+
+    // Input Field for new lobby name
+    _lobbyNameInput = std::make_unique<TextInputField>("assets/button/blank_button.png", _arial, 20);
+    _lobbyNameInput->setPlaceholder("New Lobby Name");
+    _lobbyNameInput->setSize(sf::Vector2f(300, 50));
+
+    updatePositions(width, height);
+
+    // Setup Network Callbacks
+    _network.setOnLobbyList([this](const std::vector<BINARY::LobbyInfo>& lobbies) {
+        this->onLobbyListReceived(lobbies);
+    });
+
+    _network.setOnLobbyCreated([this](uint16_t port) {
+        this->onLobbyCreated(port);
+    });
+}
+
+void ServerListMenu::updatePositions(unsigned int width, unsigned int height)
+{
+    _window_width = width;
+    _window_height = height;
+
+    // Title centered top
+    sf::FloatRect textRect = _titleText.getLocalBounds();
+    _titleText.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
+    _titleText.setPosition(width / 2.0f, 50.0f);
+
+    // Back button top left
+    _backButton.setPosition(sf::Vector2f(20, 20));
+
+    // Refresh button top right
+    _refreshButton.setPosition(sf::Vector2f(width - 220, 20));
+
+    // Create Lobby Section at bottom
+    float bottomY = height - 100.0f;
+    _lobbyNameInput->setPosition(sf::Vector2f(width / 2.0f - 260.0f, bottomY));
+    _createButton.setPosition(sf::Vector2f(width / 2.0f + 60.0f, bottomY));
+
+    // Status text above input
+    _statusText.setPosition(sf::Vector2f(width / 2.0f - 100.0f, bottomY - 40.0f));
+
+    // No Lobby Text centered
+    sf::FloatRect noLobbyRect = _noLobbyText.getLocalBounds();
+    _noLobbyText.setOrigin(noLobbyRect.left + noLobbyRect.width / 2.0f, noLobbyRect.top + noLobbyRect.height / 2.0f);
+    _noLobbyText.setPosition(width / 2.0f, height / 2.0f);
+
+    // Update existing lobby buttons positions (simple list layout)
+    float startY = 150.0f;
+    for (size_t i = 0; i < _lobbyButtons.size(); ++i) {
+        float y = startY + i * 70.0f;
+        _lobbyButtons[i].button.setPosition(sf::Vector2f(width / 2.0f - 200.0f, y));
+        _lobbyButtons[i].infoText.setPosition(sf::Vector2f(width / 2.0f + 220.0f, y + 15.0f));
+    }
+}
+
+void ServerListMenu::render(sf::RenderWindow& window)
+{
+    window.draw(_titleText);
+    window.draw(_statusText);
+
+    _refreshButton.render(window);
+    _createButton.render(window);
+    _backButton.render(window);
+    _lobbyNameInput->render(window);
+
+    if (_lobbyButtons.empty()) {
+        window.draw(_noLobbyText);
+    } else {
+        for (auto& item : _lobbyButtons) {
+            item.button.render(window);
+            window.draw(item.infoText);
+        }
+    }
+}
+
+uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window)
+{
+    sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+
+    if (event.type == sf::Event::TextEntered) {
+        if (_lobbyNameInput->isActive()) {
+            _lobbyNameInput->handleInput(event.text.unicode);
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonPressed) {
+        if (_lobbyNameInput->isClicked(mousePos.x, mousePos.y)) {
+            _lobbyNameInput->setActive(true);
+        } else {
+            _lobbyNameInput->setActive(false);
+        }
+
+        if (_refreshButton.isClicked(mousePos.x, mousePos.y)) {
+            refreshLobbyList();
+        }
+
+        if (_createButton.isClicked(mousePos.x, mousePos.y)) {
+            std::string name = _lobbyNameInput->getValue();
+            if (name.empty() || name == "New Lobby Name") {
+                _statusText.setString("Please enter a lobby name");
+            } else {
+                _statusText.setString("Creating lobby...");
+                _waitingForCreation = true;
+                _network.requestCreateLobby(name);
+            }
+        }
+
+        if (_backButton.isClicked(mousePos.x, mousePos.y)) {
+            // Handle back action if needed
+        }
+
+        // Check lobby buttons
+        for (auto& item : _lobbyButtons) {
+            if (item.button.isClicked(mousePos.x, mousePos.y)) {
+                std::cout << "Joining lobby on port " << item.port << std::endl;
+                return item.port; // Return the port to connect to
+            }
+        }
+    }
+
+    if (event.type == sf::Event::MouseMoved) {
+        _refreshButton.update(mousePos.x, mousePos.y);
+        _createButton.update(mousePos.x, mousePos.y);
+        _backButton.update(mousePos.x, mousePos.y);
+        
+        for (auto& item : _lobbyButtons) {
+            item.button.update(mousePos.x, mousePos.y);
+        }
+    }
+
+    // Check if we received a creation response
+    if (_targetPort != 0) {
+        uint16_t port = _targetPort;
+        _targetPort = 0;
+        return port;
+    }
+
+    return 0;
+}
+
+void ServerListMenu::refreshLobbyList()
+{
+    _statusText.setString("Refreshing...");
+    _network.requestLobbyList();
+}
+
+void ServerListMenu::onLobbyListReceived(const std::vector<BINARY::LobbyInfo>& lobbies)
+{
+    _lobbyButtons.clear();
+    _statusText.setString("");
+
+    float startY = 150.0f;
+    float centerX = _window_width / 2.0f;
+
+    for (size_t i = 0; i < lobbies.size(); ++i) {
+        const auto& lobby = lobbies[i];
+        
+        LobbyButton item;
+        // Create button with Lobby Name
+        std::string btnText = lobby.name;
+        if (btnText.empty()) btnText = "Lobby " + std::to_string(lobby.port);
+        
+        item.button.setup(btnText, _arial, sf::Vector2f(400, 50));
+        item.button.setPosition(sf::Vector2f(centerX - 200.0f, startY + i * 70.0f));
+        
+        item.port = lobby.port;
+
+        // Info text (Players count)
+        item.infoText.setFont(_arial);
+        item.infoText.setString(std::to_string(lobby.currentPlayers) + "/" + std::to_string(lobby.maxPlayers));
+        item.infoText.setCharacterSize(20);
+        item.infoText.setFillColor(sf::Color::White);
+        item.infoText.setPosition(centerX + 220.0f, startY + i * 70.0f + 15.0f);
+
+        _lobbyButtons.push_back(std::move(item));
+    }
+}
+
+void ServerListMenu::onLobbyCreated(uint16_t port)
+{
+    if (_waitingForCreation) {
+        _waitingForCreation = false;
+        _targetPort = port;
+        _statusText.setString("Lobby created! Joining...");
+    }
+}

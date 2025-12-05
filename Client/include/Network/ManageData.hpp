@@ -38,6 +38,8 @@ class ManageData {
         std::function<void(int32_t id, float x, float y, int type, float vx)> _on_missile_spawn;
         std::function<void(int32_t id)> _on_missile_dispawn;
         std::function<void()> _on_connection_refused;
+        std::function<void(const std::vector<BINARY::LobbyInfo>&)> _on_lobby_list;
+        std::function<void(uint16_t)> _on_lobby_created;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -64,6 +66,10 @@ class ManageData {
         void handleConnectionRefused();
         void handleMissileSpawn(const uint8_t* data, size_t length);
         void handleMissileDispawn(const uint8_t* data, size_t length);
+        void handleResLobbyList(const uint8_t* data, size_t length);
+        void handleResLobbyCreated(const uint8_t* data, size_t length);
+
+        void reset();
 
         float getPacketLoss() const;
         float getPing() const { return _ping; }
@@ -79,6 +85,8 @@ class ManageData {
         void setConnectionRefusedCallback(std::function<void()> callback);
         void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);
+        void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
+        void setOnLobbyCreated(std::function<void(uint16_t)> callback);
 
         bool isConnected() const { return _connected; }
 };

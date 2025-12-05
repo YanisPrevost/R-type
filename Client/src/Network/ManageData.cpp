@@ -27,3 +27,11 @@ void ManageData::handleReceivedData(const char* data, size_t length)
 {
     processMessage(reinterpret_cast<const uint8_t*>(data), length);
 }
+
+void ManageData::reset()
+{
+    _last_sequence_id = 0;
+    _total_packets_received = 0;
+    _packets_lost = 0;
+    _ping = 0.0f;
+}

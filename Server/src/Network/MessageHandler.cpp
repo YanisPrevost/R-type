@@ -79,11 +79,11 @@ void MessageHandler::handleSetName(const uint8_t* data, size_t length, int clien
         auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
 
         if (name_comp) {
-            if (!new_name.empty()) { name_comp->value = new_name; }
-            if (_is_debug_mode) { std::cout << "[SERVER] Client " << client_id << " set name to: " << name_comp->value << std::endl;}
-
+            if (!new_name.empty()) {
+                if (new_name == "Player") name_comp->value = "Player " + std::to_string(client_id);
+                else name_comp->value = new_name;
+            }
             broadcastPlayerNames();
-
             if (!client->has_joined) {
                 client->has_joined = true;
                 std::string join_message = name_comp->value + " a rejoint.";

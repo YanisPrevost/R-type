@@ -62,4 +62,10 @@ class ManageClient {
         void setConnectionRefusedCallback(std::function<void()> callback);
         void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);
+        void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
+        void setOnLobbyCreated(std::function<void(uint16_t)> callback);
+
+        // Lobby methods
+        void requestLobbyList();
+        void requestCreateLobby(const std::string& name);
 };

@@ -60,6 +60,16 @@ void ManageData::setOnMissileDispawn(std::function<void(int32_t id)> callback)
     _on_missile_dispawn = callback;
 }
 
+void ManageData::setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback)
+{
+    _on_lobby_list = callback;
+}
+
+void ManageData::setOnLobbyCreated(std::function<void(uint16_t)> callback)
+{
+    _on_lobby_created = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -110,4 +120,14 @@ void ManageClient::setOnMissileSpawn(std::function<void(int32_t id, float x, flo
 void ManageClient::setOnMissileDispawn(std::function<void(int32_t id)> callback)
 {
     _data_manager->setOnMissileDispawn(callback);
+}
+
+void ManageClient::setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback)
+{
+    _data_manager->setOnLobbyList(callback);
+}
+
+void ManageClient::setOnLobbyCreated(std::function<void(uint16_t)> callback)
+{
+    _data_manager->setOnLobbyCreated(callback);
 }

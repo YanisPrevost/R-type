@@ -75,6 +75,7 @@ void GameController::initMenus()
     _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, nullptr);
 #endif
     _connect_menu = std::make_unique<ConnectMenu>(1920, 1080);
+    _server_list_menu = std::make_unique<ServerListMenu>(1920, 1080, _client);
     _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);
     _lobby_menu->setClient(&_client);
     _game = std::make_unique<Level1>(1920, 1080);
@@ -98,6 +99,7 @@ void GameController::handleEvents()
             _home_menu->updatePositions(1920, 1080);
             _settings_menu->updatePositions(1920, 1080);
             _connect_menu->updatePositions(1920, 1080);
+            _server_list_menu->updatePositions(1920, 1080);
             _lobby_menu->updatePositions(1920, 1080);
             _game->updatePositions(1920, 1080);
         }
@@ -110,6 +112,9 @@ void GameController::handleEvents()
                 break;
             case CONNECTION_MENU:
                 handleConnectionMenuEvents(event);
+                break;
+            case SERVER_LIST:
+                handleServerListEvents(event);
                 break;
             case LOBBY:
                 handleLobbyEvents(event);
@@ -145,7 +150,8 @@ void GameController::update()
     }
     // Ping
     if (_ping_clock.getElapsedTime().asSeconds() >= 1.0f) {
-        _client.sendPing();
+        if (_current_state == LOBBY || _current_state == GAME_PLAY)
+            _client.sendPing();
         _ping_clock.restart();
     }
 }
@@ -163,6 +169,9 @@ void GameController::render()
             break;
         case CONNECTION_MENU:
             _connect_menu->render(_window);
+            break;
+        case SERVER_LIST:
+            _server_list_menu->render(_window);
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _client.getClientId());

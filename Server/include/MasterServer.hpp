@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <atomic>
+#include <memory>
 #include "Network/UdpSocket.hpp"
 #include "../../Common/BinaryProtocol.hpp"
 
@@ -45,6 +46,8 @@ class MasterServer {
         struct LobbyInstance {
             std::thread thread;
             BINARY::LobbyInfo info;
+            std::shared_ptr<std::atomic<int>> playerCount;
+            std::shared_ptr<std::atomic<bool>> gameStarted;
             bool isRunning;
         };
 

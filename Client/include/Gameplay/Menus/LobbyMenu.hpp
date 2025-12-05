@@ -61,7 +61,7 @@ class LobbyMenu : public BaseMenu {
         void updatePositions(unsigned int width, unsigned int height) override;
         void checkCollisions(entt::registry& registry, int local_client_id);
         void render(sf::RenderWindow& window) override;
-        void render(sf::RenderWindow& window, entt::registry& registry, int local_client_id);  // Version avec logique de collision
+        void render(sf::RenderWindow& window, entt::registry& registry, int local_client_id);
         void setPlayerCount(int count);
         void updateInfo();
         void updateReadyCount(entt::registry& registry);
@@ -70,7 +70,6 @@ class LobbyMenu : public BaseMenu {
         bool isShopOpen() const { return _is_shop_open; }
         bool isSendingMessage() const { return _is_sending_message; }
         bool isHoveringShop() const { return _is_hovering_shop; }
-        void setPlayerReadyStates(const std::map<int, bool>& ready_states);
 
         // Chat methods
         void addChatMessage(const std::string& message);
@@ -80,7 +79,8 @@ class LobbyMenu : public BaseMenu {
         void sendChatMessage();
         void activateChat();
         void setClient(ManageClient* client) { _client = client; }
-        void setReadyState(bool is_ready);  // Met à jour la texture du bouton ready
+        void setReadyState(bool is_ready);
+        void clearChat() { _chat_messages.clear(); }
 
         int handleClick(int x, int y);
         int handleHover(int x, int y);

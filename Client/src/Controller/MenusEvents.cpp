@@ -99,9 +99,8 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
                 sf::sleep(sf::milliseconds(500));
                 if (_client.isConnected()) {
                     if (pseudo.empty()) { pseudo = ""; }
-                    auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
-                    _client.sendBinaryMessage(set_name_data);
-                    _current_state = LOBBY;
+                    _current_state = SERVER_LIST;
+                    _server_list_menu->refreshLobbyList();
                 }
             } catch (const std::exception& e) {
                 std::cerr << "Erreur de connexion: " << e.what() << std::endl;
@@ -120,12 +119,34 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
     }
 }
 
+void GameController::handleServerListEvents(const sf::Event& event)
+{
+    uint16_t port = _server_list_menu->handleEvents(const_cast<sf::Event&>(event), _window);
+
+    if (port != 0) {
+        std::string ip = _connect_menu->getIpInput();
+        _ecs_manager.clear();
+        _client.connectToServer(ip, port);
+
+        // Small delay to ensure socket is ready
+        sf::sleep(sf::milliseconds(100));
+
+        _lobby_menu->clearChat();
+        std::string pseudo = _connect_menu->getPseudoInput();
+        if (pseudo.empty()) pseudo = "Player";
+        auto set_name_data = BINARY::BinaryProtocol::serializeSetName(pseudo);
+        _client.sendBinaryMessage(set_name_data);
+        _current_state = LOBBY;
+    }
+}
+
 void GameController::handleLobbyEvents(const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed) {
         _lobby_menu->handleShopInteraction(_ecs_manager.getRegistry(), event.key);
         if (event.key.code == sf::Keyboard::Escape) {
             _client.stop();
+            _ecs_manager.clear();
             _current_state = MAIN_MENU;
         }
         if (event.key.code == sf::Keyboard::Space) {

@@ -9,8 +9,8 @@
 #include "../include/ECS/Systems.hpp"
 #include <iostream>
 
-ServerCore::ServerCore(int port, bool debug_mode)
-    : _port(port), _is_debug_mode(debug_mode), _running(false)
+ServerCore::ServerCore(uint16_t port, bool debug_mode, std::shared_ptr<std::atomic<int>> playerCount, std::shared_ptr<std::atomic<bool>> gameStarted)
+    : _port(port), _is_debug_mode(debug_mode), _running(false), _player_count_ref(playerCount), _game_started_ref(gameStarted)
 {
     initialize();
 }
@@ -57,7 +57,10 @@ void ServerCore::receiveAndProcess()
 void ServerCore::run()
 {
     _running = true;
-    std::cout << "[SERVER] En attente de connexions..." << std::endl;
+    {
+        std::lock_guard<std::mutex> lock(g_console_mutex);
+        std::cout << "[SERVER " << _port << "] En attente de connexions..." << std::endl;
+    }
 
     _broadcast_thread = std::thread(&ServerCore::broadcastLoop, this);
 
@@ -82,9 +85,20 @@ void ServerCore::broadcastLoop()
         // Mise à jour de la logique ECS
         updateSystems(deltaTime);
 
+        if (_player_count_ref) {
+            _player_count_ref->store(_client_manager->getClientCount());
+        }
+
         if (!_game_started && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
             _game_started = true;
+            if (_game_started_ref) {
+                _game_started_ref->store(true);
+            }
             _message_handler->broadcastGameStart(1);
+            {
+                std::lock_guard<std::mutex> lock(g_console_mutex);
+                std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;
+            }
         }
 
         if (_client_manager->getClientCount() > 0) {
@@ -102,5 +116,15 @@ void ServerCore::broadcastLoop()
 void ServerCore::stop()
 {
     _running = false;
-    std::cout << "[SERVER] Serveur arrêté" << std::endl;
+    {
+        std::lock_guard<std::mutex> lock(g_console_mutex);
+        std::cout << "[SERVER " << _port << "] Serveur arrêté" << std::endl;
+    }
+}
+
+void ServerCore::resetGameStarted()
+ {
+    _game_started = false;
+    if (_game_started_ref)
+        _game_started_ref->store(false);
 }

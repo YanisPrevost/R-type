@@ -11,7 +11,7 @@
 
 ConnectMenu::ConnectMenu(unsigned int width, unsigned int height)
     : BaseMenu(width, height),
-      _connect_button("assets/button/connect.png", "assets/button/connect_hover.png", "Connect",
+      _connect_button("assets/button/connect.png", "assets/button/connect_hover.png", "Continue",
                       sf::Vector2f(0,0), sf::Vector2f(0,0)),
       _back_button("assets/button/back.png", "assets/button/back_hover.png", "Back",
                       sf::Vector2f(0,0), sf::Vector2f(0,0))

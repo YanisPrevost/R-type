@@ -51,6 +51,12 @@ void ManageData::processMessage(const uint8_t* data, size_t length)
         case BINARY::MessageType::MISSILE_DISPAWN:
             handleMissileDispawn(data, length);
             break;
+        case BINARY::MessageType::RES_LOBBY_LIST:
+            handleResLobbyList(data, length);
+            break;
+        case BINARY::MessageType::RES_LOBBY_CREATED:
+            handleResLobbyCreated(data, length);
+            break;
         default:
             std::cout << "[CLIENT] Message inconnu" << std::endl;
             break;
@@ -108,13 +114,6 @@ void ManageData::handleShips(const uint8_t* data, size_t length)
         ship_data.x = ship.x;
         ship_data.y = ship.y;
         ships_map[ship.client_id] = ship_data;
-    }
-    if (_is_debug_mode && !ships.empty()) {
-        std::cout << "[CLIENT] SHIPS (Seq: " << sequence_id << "): ";
-        for (const auto& ship : ships) {
-            std::cout << "player" << ship.client_id << ":(" << ship.x << "," << ship.y << ") ";
-        }
-        std::cout << std::endl;
     }
     if (_on_ships_update) {
         _on_ships_update(ships_map);
@@ -228,5 +227,30 @@ void ManageData::handleMissileDispawn(const uint8_t* data, size_t length)
     }
     if (_on_missile_dispawn) {
         _on_missile_dispawn(id);
+    }
+}
+
+void ManageData::handleResLobbyList(const uint8_t* data, size_t length)
+{
+    auto lobbies = BINARY::BinaryProtocol::deserializeResLobbyList(data, length);
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Received Lobby List: " << lobbies.size() << " lobbies." << std::endl;
+        for (const auto& l : lobbies) {
+            std::cout << " - Lobby: '" << l.name << "' Port: " << l.port << " Players: " << (int)l.currentPlayers << std::endl;
+        }
+    }
+    if (_on_lobby_list) {
+        _on_lobby_list(lobbies);
+    }
+}
+
+void ManageData::handleResLobbyCreated(const uint8_t* data, size_t length)
+{
+    uint16_t port = BINARY::BinaryProtocol::deserializeResLobbyCreated(data, length);
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Lobby Created on port: " << port << std::endl;
+    }
+    if (_on_lobby_created) {
+        _on_lobby_created(port);
     }
 }

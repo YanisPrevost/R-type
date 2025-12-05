@@ -8,7 +8,7 @@
 #include "../../include/Network/ManageClient.hpp"
 
 ManageClient::ManageClient(bool debug_mode)
-    : _running(false), _connected(false), _client_id(-1), _is_debug_mode(debug_mode)
+    : _sock(-1), _running(false), _connected(false), _client_id(-1), _is_debug_mode(debug_mode)
 {
     NetworkSocket::initializeNetworking();
     _server_addr_len = sizeof(_server_addr);
@@ -37,10 +37,12 @@ void ManageClient::connectToServer(const std::string& ip, int port)
         throw std::runtime_error("Adresse IP invalide");
     }
 
+    if (_data_manager) {
+        _data_manager->reset();
+    }
     std::cout << "[CLIENT] Tentative de connexion à " << ip << ":" << port << std::endl;
     auto hello_data = BINARY::BinaryProtocol::serializeHello();
     sendBinaryMessage(hello_data);
-
     _running = true;
     _network_thread = std::thread(&ManageClient::networkLoop, this);
     std::cout << "[CLIENT] Connexion en cours..." << std::endl;
@@ -150,3 +152,14 @@ void ManageClient::sendReady(bool ready)
     }
 }
 
+void ManageClient::requestLobbyList()
+{
+    auto data = BINARY::BinaryProtocol::serializeReqLobbyList();
+    sendBinaryMessage(data);
+}
+
+void ManageClient::requestCreateLobby(const std::string& name)
+{
+    auto data = BINARY::BinaryProtocol::serializeReqCreateLobby(name);
+    sendBinaryMessage(data);
+}

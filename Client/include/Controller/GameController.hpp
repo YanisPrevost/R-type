@@ -20,6 +20,7 @@
 #include "../Gameplay/Menus/SettingsMenu.hpp"
 #include "../Gameplay/Menus/ConnectMenu.hpp"
 #include "../Gameplay/Menus/LobbyMenu.hpp"
+#include "../Gameplay/Menus/ServerListMenu.hpp"
 #include "../Gameplay/InGame/BaseGame.hpp"
 #include "../Gameplay/InGame/Level1.hpp"
 #include "../ECS/ECSManager.hpp"
@@ -31,6 +32,7 @@ class GameController {
             MAIN_MENU,
             SETTINGS_MENU,
             CONNECTION_MENU,
+            SERVER_LIST,
             LOBBY,
             GAME_PLAY
         };
@@ -70,6 +72,7 @@ class GameController {
         std::unique_ptr<HomeMenu> _home_menu;
         std::unique_ptr<SettingsMenu> _settings_menu;
         std::unique_ptr<ConnectMenu> _connect_menu;
+        std::unique_ptr<ServerListMenu> _server_list_menu;
         std::unique_ptr<LobbyMenu> _lobby_menu;
         std::unique_ptr<BaseGame> _game;
 
@@ -88,6 +91,7 @@ class GameController {
         void handleMainMenuEvents(const sf::Event& event);
         void handleSettingsMenuEvents(const sf::Event& event);
         void handleConnectionMenuEvents(const sf::Event& event);
+        void handleServerListEvents(const sf::Event& event);
         void handleLobbyEvents(const sf::Event& event);
 
         // Game event handler (Level gameplay)
