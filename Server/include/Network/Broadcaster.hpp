@@ -1,0 +1,45 @@
+/*
+** EPITECH PROJECT, 2024
+** R-Type
+** File description:
+** Broadcaster.hpp
+*/
+
+#pragma once
+
+#include <string>
+#include <functional>
+#include <vector>
+#include <cstdint>
+#include "ClientManager.hpp"
+#include "UdpSocket.hpp"
+#include "BinaryProtocol.hpp"
+#include "../../External/entt.hpp"
+#include "../../Common/Components.hpp"
+
+class Broadcaster {
+    private:
+        ClientManager& _client_manager;
+        UdpSocket& _socket;
+        entt::registry& _registry;
+        bool _is_debug_mode;
+        uint32_t& _sequence_id;
+
+        template<typename ComponentType, typename DataType>
+        void broadcastComponentData(
+            const std::function<DataType(const ComponentType&, int)>& converter,
+            const std::function<std::vector<uint8_t>(const std::vector<DataType>&)>& serializer
+        );
+
+    public:
+        Broadcaster(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, uint32_t& sequence_id, bool debug_mode = false);
+        ~Broadcaster();
+
+        void broadcastToAll(const std::vector<uint8_t>& data);
+        void broadcastPlayerCount();
+        void broadcastShipPositions();
+        void broadcastPlayerNames();
+        void broadcastReadyStates();
+        void broadcastGameStart(int32_t level);
+        void broadcastMissileDispawn(int32_t id);
+};

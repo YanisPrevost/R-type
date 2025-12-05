@@ -6,13 +6,13 @@
 */
 
 #include "../include/MasterServer.hpp"
-#include "../include/ServerCore.hpp"
 #include <iostream>
-#include <algorithm>
 
-MasterServer::MasterServer(int port, bool debugMode) : _socket(port, debugMode), _debugMode(debugMode), _running(false), _basePort(port)
+MasterServer::MasterServer(int port, bool debugMode)
+    : _socket(port, debugMode), _debugMode(debugMode), _running(false), _basePort(port)
 {
     _socket.bind();
+    _lobbyManager = std::make_unique<LobbyManager>(port, debugMode);
     if (_debugMode) {
         std::cout << "[MASTER] Master Server initialized on port " << port << std::endl;
     }
@@ -26,20 +26,38 @@ MasterServer::~MasterServer()
 void MasterServer::stop()
 {
     _running = false;
-
-    std::lock_guard<std::mutex> lock(_lobbiesMutex);
-
-    for (auto& [port, instance] : _lobbies) {
-        if (instance.shouldStop) {
-            instance.shouldStop->store(true);
-        }
+    if (_lobbyManager) {
+        _lobbyManager->stopAll();
     }
-    for (auto& [port, instance] : _lobbies) {
-        if (instance.thread.joinable()) {
-            instance.thread.join();
-        }
+}
+
+bool MasterServer::waitForNetworkActivity()
+{
+    fd_set readfds;
+    FD_ZERO(&readfds);
+    FD_SET(_socket.getSocket(), &readfds);
+    struct timeval tv;
+    tv.tv_sec = 0;
+    tv.tv_usec = 100000;
+    int activity = select(_socket.getSocket() + 1, &readfds, nullptr, nullptr, &tv);
+
+    if (activity < 0 && _running) {
+        std::cerr << "[MASTER] Error in select" << std::endl;
+        return false;
     }
-    _lobbies.clear();
+    return activity > 0 && FD_ISSET(_socket.getSocket(), &readfds);
+}
+
+void MasterServer::processIncomingData(char* buffer, struct sockaddr_in& clientAddr, socklen_t& addrLen)
+{
+    std::memset(buffer, 0, 4096);
+    addrLen = sizeof(clientAddr);
+    ssize_t bytesReceived = _socket.receiveFrom(buffer, 4096, clientAddr, addrLen);
+
+    if (bytesReceived > 0) {
+        std::vector<uint8_t> data(buffer, buffer + bytesReceived);
+        handlePacket(data, clientAddr, addrLen);
+    }
 }
 
 void MasterServer::run()
@@ -48,53 +66,27 @@ void MasterServer::run()
     std::cout << "[MASTER] Listening for lobby requests..." << std::endl;
 
     // Create a default public lobby
-    struct sockaddr_in dummyAddr = {};
-    createLobby("Public Lobby", dummyAddr, 0);
+    _lobbyManager->createLobby("Public Lobby");
 
     char buffer[4096];
     struct sockaddr_in clientAddr;
     socklen_t addrLen = sizeof(clientAddr);
+    auto lastCleanup = std::chrono::steady_clock::now();
+    const auto cleanupInterval = std::chrono::seconds(2);
 
     while (_running) {
         try {
-            cleanupFinishedLobbies();
-            std::memset(buffer, 0, sizeof(buffer));
-            addrLen = sizeof(clientAddr);
-            ssize_t bytesReceived = _socket.receiveFrom(buffer, sizeof(buffer), clientAddr, addrLen);
-
-            if (bytesReceived > 0) {
-                std::vector<uint8_t> data(buffer, buffer + bytesReceived);
-                handlePacket(data, clientAddr, addrLen);
+            auto now = std::chrono::steady_clock::now();
+            if (now - lastCleanup >= cleanupInterval) {
+                _lobbyManager->cleanupFinishedLobbies();
+                lastCleanup = now;
+            }
+            if (waitForNetworkActivity()) {
+                processIncomingData(buffer, clientAddr, addrLen);
             }
         } catch (const std::exception& e) {
             std::cerr << "[MASTER] Error in run loop: " << e.what() << std::endl;
         }
-    }
-}
-
-void MasterServer::cleanupFinishedLobbies()
-{
-    std::lock_guard<std::mutex> lock(_lobbiesMutex);
-    std::vector<uint16_t> toRemove;
-
-    for (auto& [port, instance] : _lobbies) {
-        // Remove lobbies where game has started and all players have left
-        if (instance.gameStarted && instance.gameStarted->load() &&
-            instance.playerCount && instance.playerCount->load() == 0) {
-            toRemove.push_back(port);
-        }
-    }
-    for (uint16_t port : toRemove) {
-        if (_debugMode)
-            std::cout << "[MASTER] Cleaning up finished lobby on port " << port << std::endl;
-        auto& instance = _lobbies[port];
-        if (instance.shouldStop) {
-            instance.shouldStop->store(true);
-        }
-        if (instance.thread.joinable()) {
-            instance.thread.join();
-        }
-        _lobbies.erase(port);
     }
 }
 
@@ -122,9 +114,8 @@ void MasterServer::handlePacket(const std::vector<uint8_t>& data, struct sockadd
             case BINARY::MessageType::DISCONNECT:
                 break;
             default:
-                if (_debugMode) {
+                if (_debugMode)
                     std::cout << "[MASTER] Received unknown or unhandled packet type: " << static_cast<int>(type) << std::endl;
-                }
                 break;
         }
     } catch (const std::exception& e) {
@@ -134,53 +125,11 @@ void MasterServer::handlePacket(const std::vector<uint8_t>& data, struct sockadd
 
 void MasterServer::createLobby(const std::string& name, struct sockaddr_in& requester, socklen_t addrLen)
 {
-    std::lock_guard<std::mutex> lock(_lobbiesMutex);
-    uint16_t newPort = findAvailablePort();
-    BINARY::LobbyInfo info = createLobbyInfo(name, newPort);
+    uint16_t newPort = 0;
+    _lobbyManager->createLobby(name, &newPort);
 
-    auto playerCount = std::make_shared<std::atomic<int>>(0);
-    auto gameStarted = std::make_shared<std::atomic<bool>>(false);
-    auto shouldStop = std::make_shared<std::atomic<bool>>(false);
-    std::thread lobbyThread = std::thread([this, newPort, playerCount, gameStarted, shouldStop]() {
-        launchLobbyThread(newPort, playerCount, gameStarted, shouldStop);
-    });
-    LobbyInstance instance;
-    instance.thread = std::move(lobbyThread);
-    instance.info = info;
-    instance.playerCount = playerCount;
-    instance.gameStarted = gameStarted;
-    instance.shouldStop = shouldStop;
-    instance.isRunning = true;
-
-    if (_debugMode) {
-        std::cout << "[MASTER] Creating lobby '" << name << "' on port " << newPort << std::endl;
-    }
-    _lobbies[newPort] = std::move(instance);
-    if (addrLen > 0) {
+    if (addrLen > 0 && newPort != 0) {
         sendLobbyCreatedResponse(newPort, requester, addrLen);
-    }
-}
-
-BINARY::LobbyInfo MasterServer::createLobbyInfo(const std::string& name, uint16_t port)
-{
-    BINARY::LobbyInfo info;
-    info.port = port;
-    info.name = name;
-    info.currentPlayers = 0;
-    info.maxPlayers = 5;
-    return info;
-}
-
-void MasterServer::launchLobbyThread(uint16_t port,
-    std::shared_ptr<std::atomic<int>> playerCount,
-    std::shared_ptr<std::atomic<bool>> gameStarted,
-    std::shared_ptr<std::atomic<bool>> shouldStop)
-{
-    try {
-        ServerCore gameServer(port, _debugMode, playerCount, gameStarted, shouldStop);
-        gameServer.run();
-    } catch (const std::exception& e) {
-        std::cerr << "[LOBBY " << port << "] Crashed: " << e.what() << std::endl;
     }
 }
 
@@ -192,32 +141,11 @@ void MasterServer::sendLobbyCreatedResponse(uint16_t port, struct sockaddr_in& r
 
 void MasterServer::sendLobbyList(struct sockaddr_in& requester, socklen_t addrLen)
 {
-    std::lock_guard<std::mutex> lock(_lobbiesMutex);
-    std::vector<BINARY::LobbyInfo> list;
-
-    for (auto& [port, instance] : _lobbies) {
-        if (instance.gameStarted && instance.gameStarted->load()) {
-            continue;
-        }
-        if (instance.playerCount) {
-            instance.info.currentPlayers = static_cast<uint8_t>(instance.playerCount->load());
-        }
-        list.push_back(instance.info);
-    }
-
+    std::vector<BINARY::LobbyInfo> list = _lobbyManager->getLobbyList();
     auto response = BINARY::BinaryProtocol::serializeResLobbyList(list);
     _socket.sendTo(reinterpret_cast<const char*>(response.data()), response.size(), requester, addrLen);
 
     if (_debugMode) {
         std::cout << "[MASTER] Sent lobby list (" << list.size() << " lobbies)" << std::endl;
     }
-}
-
-uint16_t MasterServer::findAvailablePort()
-{
-    uint16_t candidate = _basePort + 1;
-    while (_lobbies.find(candidate) != _lobbies.end()) {
-        candidate++;
-    }
-    return candidate;
 }

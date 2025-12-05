@@ -1,0 +1,110 @@
+/*
+** EPITECH PROJECT, 2025
+** R-type
+** File description:
+** Broadcaster.cpp
+*/
+
+#include "../../include/Network/Broadcaster.hpp"
+
+Broadcaster::Broadcaster(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, uint32_t& sequence_id, bool debug_mode)
+    : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode), _sequence_id(sequence_id)
+{
+}
+
+Broadcaster::~Broadcaster()
+{
+}
+
+template<typename ComponentType, typename DataType>
+void Broadcaster::broadcastComponentData(
+    const std::function<DataType(const ComponentType&, int)>& converter,
+    const std::function<std::vector<uint8_t>(const std::vector<DataType>&)>& serializer
+) {
+    std::vector<DataType> data_list;
+    auto view = _registry.view<ComponentType, Components::NetworkId>();
+
+    for (auto entity : view) {
+        const auto& component = view.template get<ComponentType>(entity);
+        const auto& netId = view.template get<Components::NetworkId>(entity);
+        data_list.push_back(converter(component, netId.id));
+    }
+    auto message = serializer(data_list);
+    broadcastToAll(message);
+}
+
+void Broadcaster::broadcastToAll(const std::vector<uint8_t>& data)
+{
+    for (const auto& pair : _client_manager.getAllClients()) {
+        const ClientInfo& client = pair.second;
+        if (client.connected) {
+            _socket.sendTo(reinterpret_cast<const char*>(data.data()), data.size(), client.address, client.addr_len);
+        }
+    }
+}
+
+void Broadcaster::broadcastPlayerCount()
+{
+    size_t player_count = _client_manager.getClientCount();
+    auto data = BINARY::BinaryProtocol::serializePlayerCount(static_cast<int32_t>(player_count));
+
+    if (_is_debug_mode) {
+        std::cout << "[SERVER] PLAYER_COUNT: " << player_count << " joueurs connectés" << std::endl;
+    }
+
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastShipPositions()
+{
+    broadcastComponentData<Components::Position, BINARY::ShipPosition>(
+        [](const Components::Position& pos, int netId) {
+            BINARY::ShipPosition ship;
+            ship.client_id = netId;
+            ship.x = pos.x;
+            ship.y = pos.y;
+            return ship;
+        },
+        [this](const std::vector<BINARY::ShipPosition>& ships) {
+            return BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
+        }
+    );
+}
+
+void Broadcaster::broadcastPlayerNames()
+{
+    broadcastComponentData<Components::Name, BINARY::PlayerName>(
+        [](const Components::Name& name, int netId) {
+            BINARY::PlayerName player;
+            player.client_id = netId;
+            player.name = name.value;
+            return player;
+        },
+        BINARY::BinaryProtocol::serializePlayerNames
+    );
+}
+
+void Broadcaster::broadcastReadyStates()
+{
+    broadcastComponentData<Components::IsReady, BINARY::PlayerReadyState>(
+        [](const Components::IsReady& ready, int netId) {
+            BINARY::PlayerReadyState state;
+            state.client_id = netId;
+            state.ready = ready.ready;
+            return state;
+        },
+        BINARY::BinaryProtocol::serializeReadyPlayers
+    );
+}
+
+void Broadcaster::broadcastGameStart(int32_t level)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastMissileDispawn(int32_t id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
+    broadcastToAll(data);
+}

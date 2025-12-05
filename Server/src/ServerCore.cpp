@@ -38,11 +38,35 @@ void ServerCore::initialize()
     _message_handler->setServerCore(this);
 }
 
+int ServerCore::getSocketFd() const
+{
+    return _socket->getSocket();
+}
+
+bool ServerCore::waitForNetworkActivity()
+{
+    fd_set readfds;
+    FD_ZERO(&readfds);
+    FD_SET(getSocketFd(), &readfds);
+    struct timeval tv;
+    tv.tv_sec = 0;
+    tv.tv_usec = 100000;
+    int activity = select(getSocketFd() + 1, &readfds, nullptr, nullptr, &tv);
+    if (activity < 0 && _running) {
+        return false;
+    }
+    return activity > 0 && FD_ISSET(getSocketFd(), &readfds);
+}
+
 void ServerCore::updateSystems(float deltaTime)
 {
     auto dead_entities = Systems::Movement(_registry, deltaTime);
     for (auto entity : dead_entities) {
-        _message_handler->broadcastMissileDispawn(static_cast<int32_t>(entity));
+        int32_t missile_id = _message_handler->getMissileId(entity);
+        if (missile_id != -1) {
+            _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
+            _message_handler->removeMissileIdMapping(entity);
+        }
         _registry.destroy(entity);
     }
 }
@@ -74,7 +98,9 @@ void ServerCore::run()
             stop();
             break;
         }
-        receiveAndProcess();
+        if (waitForNetworkActivity()) {
+            receiveAndProcess();
+        }
     }
 }
 
@@ -92,29 +118,10 @@ void ServerCore::broadcastLoop()
         float deltaTime = diff.count();
         lastTime = start;
 
-        updateSystems(deltaTime);
-        _client_manager->checkClientTimeouts();
+        updateGameState(deltaTime);
+        checkAndStartGame();
+        broadcastGameData();
 
-        if (_player_count_ref) {
-            _player_count_ref->store(_client_manager->getClientCount());
-        }
-
-        bool gameStarted = _game_started_ref ? _game_started_ref->load() : false;
-        if (!gameStarted && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
-            if (_game_started_ref) {
-                _game_started_ref->store(true);
-            }
-            _message_handler->broadcastGameStart(1);
-            {
-                std::lock_guard<std::mutex> lock(g_console_mutex);
-                std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;
-            }
-        }
-
-        if (_client_manager->getClientCount() > 0) {
-            _message_handler->broadcastShipPositions();
-            // Autre broadcasts en boucle ici si nécessaire
-        }
         auto end = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
         if (elapsed < interval) {
@@ -123,8 +130,47 @@ void ServerCore::broadcastLoop()
     }
 }
 
+void ServerCore::updateGameState(float deltaTime)
+{
+    updateSystems(deltaTime);
+    _client_manager->checkClientTimeouts();
+
+    if (_player_count_ref) {
+        int count = _client_manager->getClientCount();
+        _player_count_ref->store(count);
+        if (_is_debug_mode && count == 0 && _game_started_ref && _game_started_ref->load()) {
+            std::lock_guard<std::mutex> lock(g_console_mutex);
+        }
+    }
+}
+
+void ServerCore::checkAndStartGame()
+{
+    bool gameStarted = _game_started_ref ? _game_started_ref->load() : false;
+    if (!gameStarted && _client_manager->getClientCount() > 0 && _client_manager->areAllPlayersReady()) {
+        if (_game_started_ref) {
+            _game_started_ref->store(true);
+        }
+        _message_handler->getBroadcaster()->broadcastGameStart(1);
+        {
+            std::lock_guard<std::mutex> lock(g_console_mutex);
+            std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;
+        }
+    }
+}
+
+void ServerCore::broadcastGameData()
+{
+    if (_client_manager->getClientCount() > 0) {
+        _message_handler->getBroadcaster()->broadcastShipPositions();
+        // Autre broadcasts en boucle ici si nécessaire
+    }
+}
+
 void ServerCore::stop()
 {
+    if (!_running)
+        return;
     _running = false;
     {
         std::lock_guard<std::mutex> lock(g_console_mutex);
@@ -136,4 +182,11 @@ void ServerCore::resetGameStarted()
  {
     if (_game_started_ref)
         _game_started_ref->store(false);
+}
+
+bool ServerCore::isGameStarted()
+{
+    if (_game_started_ref)
+        return _game_started_ref->load();
+    return false;
 }

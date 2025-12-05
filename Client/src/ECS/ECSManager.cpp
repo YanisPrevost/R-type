@@ -39,10 +39,15 @@ void ECSManager::removeMissile(int32_t id)
 {
     auto it = _missiles.find(id);
     if (it != _missiles.end()) {
-        if (_registry.valid(it->second)) {
-            _registry.destroy(it->second);
-        }
+        entt::entity entity = it->second;
         _missiles.erase(it);
+        if (_registry.valid(entity)) {
+            if (_registry.all_of<Components::Sprite>(entity)) {
+                auto& sprite = _registry.get<Components::Sprite>(entity);
+                sprite.texture = nullptr;
+            }
+            _registry.destroy(entity);
+        }
     }
 }
 

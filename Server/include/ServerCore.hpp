@@ -40,6 +40,11 @@ class ServerCore {
         void updateSystems(float deltaTime);
         void receiveAndProcess();
         void broadcastLoop();
+        int getSocketFd() const;
+        bool waitForNetworkActivity();
+        void updateGameState(float deltaTime);
+        void checkAndStartGame();
+        void broadcastGameData();
 
     public:
         ServerCore(uint16_t port, bool debug_mode = false,
@@ -50,5 +55,5 @@ class ServerCore {
         void run();
         void stop();
         void resetGameStarted();
-        bool isGameStarted() const { return _game_started_ref && _game_started_ref->load(); }
+        bool isGameStarted();
 };

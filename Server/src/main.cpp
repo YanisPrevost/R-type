@@ -30,13 +30,14 @@ int main(int argc, char** argv)
             std::cerr << "Usage: " << argv[0] << " <port> [-d]" << std::endl;
             return 84;
         }
-
         int port = std::stoi(argv[1]);
         bool debug_mode = (argc == 3 && std::string(argv[2]) == "-d");
         auto server = std::make_unique<MasterServer>(port, debug_mode);
+
         g_server_ptr = &server;
         server->run();
         g_server_ptr = nullptr;
+
     } catch (const std::exception& e) {
         std::cerr << "Erreur: " << e.what() << std::endl;
         g_server_ptr = nullptr;

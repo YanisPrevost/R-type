@@ -51,6 +51,20 @@ class ManageData {
         void initializeHandlers();
         void processMessage(const uint8_t* data, size_t length);
 
+        // Template helpers for handler creation
+        template<typename Func>
+        MessageHandlerFunc makeSimpleHandler(Func&& func) {
+            return [func = std::forward<Func>(func)]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length) {
+                func();
+            };
+        }
+        template<typename Func>
+        MessageHandlerFunc makeDataHandler(Func&& func) {
+            return [func = std::forward<Func>(func)](const uint8_t* data, size_t length) {
+                func(data, length);
+            };
+        }
+
     public:
         ManageData(std::atomic<bool>& connected, int& client_id, bool debug_mode);
         ~ManageData();

@@ -9,11 +9,12 @@
 set(SERVER_SOURCES
     src/main.cpp
     src/MasterServer.cpp
+    src/LobbyManager.cpp
     src/ServerCore.cpp
     src/Network/UdpSocket.cpp
     src/Network/ClientManager.cpp
     src/Network/MessageHandler.cpp
-    src/Network/BroadcastData.cpp
+    src/Network/Broadcaster.cpp
     src/Gameplay/Mouvement.cpp
     src/Gameplay/Collisions.cpp
     src/ECS/EntityFactory.cpp

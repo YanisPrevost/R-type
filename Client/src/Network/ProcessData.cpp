@@ -13,48 +13,20 @@
 
 void ManageData::initializeHandlers()
 {
-    _message_handlers[BINARY::MessageType::HELLO] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length) {
-        handleHello();
-    };
-    _message_handlers[BINARY::MessageType::ID] = [this](const uint8_t* data, size_t length) {
-        handleID(data, length);
-    };
-    _message_handlers[BINARY::MessageType::PLAYER_COUNT] = [this](const uint8_t* data, size_t length) {
-        handlePlayerCount(data, length);
-    };
-    _message_handlers[BINARY::MessageType::SHIPS] = [this](const uint8_t* data, size_t length) {
-        handleShips(data, length);
-    };
-    _message_handlers[BINARY::MessageType::PLAYER_NAMES] = [this](const uint8_t* data, size_t length) {
-        handlePlayerNames(data, length);
-    };
-    _message_handlers[BINARY::MessageType::PONG] = [this](const uint8_t* data, size_t length) {
-        handlePong(data, length);
-    };
-    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = [this](const uint8_t* data, size_t length) {
-        handleChatMessage(data, length);
-    };
-    _message_handlers[BINARY::MessageType::READY_PLAYERS] = [this](const uint8_t* data, size_t length) {
-        handleReadyPlayers(data, length);
-    };
-    _message_handlers[BINARY::MessageType::GAME_START] = [this](const uint8_t* data, size_t length) {
-        handleGameStart(data, length);
-    };
-    _message_handlers[BINARY::MessageType::CONNECTION_REFUSED] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length) {
-        handleConnectionRefused();
-    };
-    _message_handlers[BINARY::MessageType::MISSILE_SPAWN] = [this](const uint8_t* data, size_t length) {
-        handleMissileSpawn(data, length);
-    };
-    _message_handlers[BINARY::MessageType::MISSILE_DISPAWN] = [this](const uint8_t* data, size_t length) {
-        handleMissileDispawn(data, length);
-    };
-    _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = [this](const uint8_t* data, size_t length) {
-        handleResLobbyList(data, length);
-    };
-    _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = [this](const uint8_t* data, size_t length) {
-        handleResLobbyCreated(data, length);
-    };
+    _message_handlers[BINARY::MessageType::HELLO] = makeSimpleHandler([this]() { handleHello(); });
+    _message_handlers[BINARY::MessageType::ID] = makeDataHandler([this](auto* data, auto len) { handleID(data, len); });
+    _message_handlers[BINARY::MessageType::PLAYER_COUNT] = makeDataHandler([this](auto* data, auto len) { handlePlayerCount(data, len); });
+    _message_handlers[BINARY::MessageType::SHIPS] = makeDataHandler([this](auto* data, auto len) { handleShips(data, len); });
+    _message_handlers[BINARY::MessageType::PLAYER_NAMES] = makeDataHandler([this](auto* data, auto len) { handlePlayerNames(data, len); });
+    _message_handlers[BINARY::MessageType::PONG] = makeDataHandler([this](auto* data, auto len) { handlePong(data, len); });
+    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = makeDataHandler([this](auto* data, auto len) { handleChatMessage(data, len); });
+    _message_handlers[BINARY::MessageType::READY_PLAYERS] = makeDataHandler([this](auto* data, auto len) { handleReadyPlayers(data, len); });
+    _message_handlers[BINARY::MessageType::GAME_START] = makeDataHandler([this](auto* data, auto len) { handleGameStart(data, len); });
+    _message_handlers[BINARY::MessageType::CONNECTION_REFUSED] = makeSimpleHandler([this]() { handleConnectionRefused(); });
+    _message_handlers[BINARY::MessageType::MISSILE_SPAWN] = makeDataHandler([this](auto* data, auto len) { handleMissileSpawn(data, len); });
+    _message_handlers[BINARY::MessageType::MISSILE_DISPAWN] = makeDataHandler([this](auto* data, auto len) { handleMissileDispawn(data, len); });
+    _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
+    _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
 }
 
 void ManageData::processMessage(const uint8_t* data, size_t length)

@@ -14,6 +14,7 @@
 MessageHandler::MessageHandler(ClientManager& client_manager, UdpSocket& socket, entt::registry& registry, bool debug_mode)
     : _client_manager(client_manager), _socket(socket), _registry(registry), _is_debug_mode(debug_mode), _server_core(nullptr)
 {
+    _broadcaster = std::make_unique<Broadcaster>(_client_manager, _socket, _registry, _sequence_id, debug_mode);
     initializeHandlers();
 }
 
@@ -23,27 +24,13 @@ MessageHandler::~MessageHandler()
 
 void MessageHandler::initializeHandlers()
 {
-    _message_handlers[BINARY::MessageType::HELLO] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length, int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len) {
-        handleConnect(client_id, client_addr, addr_len);
-    };
-    _message_handlers[BINARY::MessageType::DISCONNECT] = [this]([[maybe_unused]] const uint8_t* data, [[maybe_unused]] size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handleDisconnect(client_id);
-    };
-    _message_handlers[BINARY::MessageType::SET_NAME] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handleSetName(data, length, client_id);
-    };
-    _message_handlers[BINARY::MessageType::INPUT] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handleInput(data, length, client_id);
-    };
-    _message_handlers[BINARY::MessageType::PING] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handlePing(data, length, client_id);
-    };
-    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handleChatMessage(data, length, client_id);
-    };
-    _message_handlers[BINARY::MessageType::READY] = [this](const uint8_t* data, size_t length, int client_id, [[maybe_unused]] const struct sockaddr_in& client_addr, [[maybe_unused]] socklen_t addr_len) {
-        handleReady(data, length, client_id);
-    };
+    _message_handlers[BINARY::MessageType::HELLO] = makeConnectHandler();
+    _message_handlers[BINARY::MessageType::DISCONNECT] = makeSimpleHandler([this](int client_id) { handleDisconnect(client_id); });
+    _message_handlers[BINARY::MessageType::SET_NAME] = makeDataHandler([this](auto* data, auto len, auto id) { handleSetName(data, len, id); });
+    _message_handlers[BINARY::MessageType::INPUT] = makeDataHandler([this](auto* data, auto len, auto id) { handleInput(data, len, id); });
+    _message_handlers[BINARY::MessageType::PING] = makeDataHandler([this](auto* data, auto len, auto id) { handlePing(data, len, id); });
+    _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = makeDataHandler([this](auto* data, auto len, auto id) { handleChatMessage(data, len, id); });
+    _message_handlers[BINARY::MessageType::READY] = makeDataHandler([this](auto* data, auto len, auto id) { handleReady(data, len, id); });
 }
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -62,10 +49,10 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     auto id_data = BINARY::BinaryProtocol::serializeID(client_id);
     _socket.sendTo(reinterpret_cast<const char*>(id_data.data()), id_data.size(), client_addr, addr_len);
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
-    broadcastPlayerCount();
-    broadcastPlayerNames();
-    broadcastShipPositions();
-    broadcastReadyStates();
+    _broadcaster->broadcastPlayerCount();
+    _broadcaster->broadcastPlayerNames();
+    _broadcaster->broadcastShipPositions();
+    _broadcaster->broadcastReadyStates();
 }
 
 void MessageHandler::handleDisconnect(int client_id)
@@ -82,15 +69,12 @@ void MessageHandler::handleDisconnect(int client_id)
         }
     }
     _client_manager.disconnectClient(client_id);
-    if (_server_core)
-        _server_core->resetGameStarted();
-    broadcastPlayerCount();
-    broadcastPlayerNames();
-    broadcastReadyStates();
-
+    _broadcaster->broadcastPlayerCount();
+    _broadcaster->broadcastPlayerNames();
+    _broadcaster->broadcastReadyStates();
     std::string leave_message = player_name + " est parti.";
     auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(leave_message);
-    broadcastToAll(chat_data);
+    _broadcaster->broadcastToAll(chat_data);
 }
 
 void MessageHandler::handleSetName(const uint8_t* data, size_t length, int client_id)
@@ -106,12 +90,12 @@ void MessageHandler::handleSetName(const uint8_t* data, size_t length, int clien
                 if (new_name == "Player") name_comp->value = "Player " + std::to_string(client_id);
                 else name_comp->value = new_name;
             }
-            broadcastPlayerNames();
+            _broadcaster->broadcastPlayerNames();
             if (!client->has_joined) {
                 client->has_joined = true;
                 std::string join_message = name_comp->value + " a rejoint.";
                 auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(join_message);
-                broadcastToAll(chat_data);
+                _broadcaster->broadcastToAll(chat_data);
             }
         }
     }
@@ -169,7 +153,7 @@ void MessageHandler::handleChatMessage(const uint8_t* data, size_t length, int c
             std::cout << "[SERVER] Chat message from " << sender_name << ": " << message_content << std::endl;
         }
         auto chat_data = BINARY::BinaryProtocol::serializeChatMessage(formatted_message);
-        broadcastToAll(chat_data);
+        _broadcaster->broadcastToAll(chat_data);
     }
 }
 
@@ -247,12 +231,14 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     }
 
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
+    int32_t missile_id = _next_missile_id++;
+    _entity_to_missile_id[missile] = missile_id;
     float speed = 0.0f;
     if (_registry.all_of<Components::Velocity>(missile)) {
         speed = _registry.get<Components::Velocity>(missile).vx;
     }
-    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(static_cast<int32_t>(missile), spawnX, spawnY, static_cast<uint8_t>(type), speed);
-    broadcastToAll(spawnMsg);
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, spawnX, spawnY, static_cast<uint8_t>(type), speed);
+    _broadcaster->broadcastToAll(spawnMsg);
 }
 
 void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_id)
@@ -271,5 +257,19 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
     if (_is_debug_mode) {
         std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
     }
-    broadcastReadyStates();
+    _broadcaster->broadcastReadyStates();
+}
+
+int32_t MessageHandler::getMissileId(entt::entity entity) const
+{
+    auto it = _entity_to_missile_id.find(entity);
+    if (it != _entity_to_missile_id.end()) {
+        return it->second;
+    }
+    return -1;
+}
+
+void MessageHandler::removeMissileIdMapping(entt::entity entity)
+{
+    _entity_to_missile_id.erase(entity);
 }
