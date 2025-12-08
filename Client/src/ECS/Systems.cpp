@@ -99,9 +99,13 @@ namespace Systems {
                     name_text.setFont(font);
                     name_text.setString(it->second);
                     name_text.setCharacterSize(14);
-                    auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                    if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
-                    else name_text.setFillColor(sf::Color::Red);
+                    if (filter_mask == Components::RenderLayer::GAME_ONLY)
+                        name_text.setFillColor(sf::Color::White);
+                    else {
+                        auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+                        if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
+                        else name_text.setFillColor(sf::Color::Red);
+                    }
                     name_text.setOutlineColor(sf::Color::Black);
                     name_text.setOutlineThickness(1);
                     sf::FloatRect textRect = name_text.getLocalBounds();
