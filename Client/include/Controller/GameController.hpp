@@ -25,6 +25,9 @@
 #include "../Gameplay/InGame/Level1.hpp"
 #include "../ECS/ECSManager.hpp"
 #include "../Utils/DebugHUD.hpp"
+#include <mutex>
+#include <functional>
+#include <vector>
 
 class GameController {
     public:
@@ -86,6 +89,10 @@ class GameController {
         sf::Cursor _cursor_arrow;
         sf::Cursor _cursor_hand;
         void setCursor(bool hand);
+
+        std::mutex _mutex;
+        std::vector<std::function<void()>> _pending_actions;
+        void processPendingActions();
 
         void initWindow();
         void initMenus();

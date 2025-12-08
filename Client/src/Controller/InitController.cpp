@@ -26,101 +26,137 @@ void GameController::initMusic()
 void GameController::setupNetworkCallbacks()
 {
     _client.setPlayerCountCallback([this](int count) {
-        _player_count = count;
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, count]() {
+            _player_count = count;
+        });
     });
 
     _client.setPlayerNamesCallback([this](const std::map<int, std::string>& names) {
-        _player_names = names;
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, names]() {
+            _player_names = names;
+        });
     });
 
     _client.setChatMessageCallback([this](const std::string& message) {
-        if (_lobby_menu) {
-            _lobby_menu->addChatMessage(message);
-        }
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, message]() {
+            if (_lobby_menu) {
+                _lobby_menu->addChatMessage(message);
+            }
+        });
     });
 
     _client.setReadyStatesCallback([this](const std::map<int, bool>& ready_states) {
-        // Met à jour les états "ready" dans l'ECS
-        auto& registry = _ecs_manager.getRegistry();
-        for (const auto& [client_id, is_ready] : ready_states) {
-            auto entity = _ecs_manager.getEntityByClientId(client_id);
-            if (entity != entt::null && registry.valid(entity)) {
-                auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                if (ready_comp) {
-                    ready_comp->ready = is_ready;
-                } else {
-                    registry.emplace<Components::IsReady>(entity, is_ready);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, ready_states]() {
+            // Met à jour les états "ready" dans l'ECS
+            auto& registry = _ecs_manager.getRegistry();
+            for (const auto& [client_id, is_ready] : ready_states) {
+                auto entity = _ecs_manager.getEntityByClientId(client_id);
+                if (entity != entt::null && registry.valid(entity)) {
+                    auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+                    if (ready_comp) {
+                        ready_comp->ready = is_ready;
+                    } else {
+                        registry.emplace<Components::IsReady>(entity, is_ready);
+                    }
                 }
             }
-        }
+        });
     });
 
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
-        std::set<int> current_ids;
-        for (const auto& pair : ships) {
-            current_ids.insert(pair.second.client_id);
-        }
-        auto& registry = _ecs_manager.getRegistry();
-        auto view = registry.view<Components::NetworkId, Components::Player>();
-        std::vector<entt::entity> to_remove;
-        for (auto entity : view) {
-            auto& net_id = view.get<Components::NetworkId>(entity);
-            if (current_ids.find(net_id.id) == current_ids.end()) {
-                to_remove.push_back(entity);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, ships]() {
+            std::set<int> current_ids;
+            for (const auto& pair : ships) {
+                current_ids.insert(pair.second.client_id);
             }
-        }
-        for (auto entity : to_remove) {
-            auto& net_id = registry.get<Components::NetworkId>(entity);
-            _ecs_manager.removePlayerShip(net_id.id);
-        }
-        static bool shop_created = false;
-        if (!shop_created && !ships.empty()) {
-            _ecs_manager.createShop(_window_width, _window_height * 0.1f, _shop_texture);
-            shop_created = true;
-        }
-        // Update or create ships
-        for (const auto& pair : ships) {
-            int client_id = pair.second.client_id;
-            float x = pair.second.x;
-            float y = pair.second.y;
-            auto entity = _ecs_manager.getEntityByClientId(client_id);
-            if (entity != entt::null && registry.valid(entity)) {
-                _ecs_manager.updatePlayerPosition(client_id, x, y);
-            } else {
-                _ecs_manager.createPlayerShip(client_id, x, y, _ship_texture);
+            auto& registry = _ecs_manager.getRegistry();
+            auto view = registry.view<Components::NetworkId, Components::Player>();
+            std::vector<entt::entity> to_remove;
+            for (auto entity : view) {
+                auto& net_id = view.get<Components::NetworkId>(entity);
+                if (current_ids.find(net_id.id) == current_ids.end()) {
+                    to_remove.push_back(entity);
+                }
             }
-        }
+            for (auto entity : to_remove) {
+                auto& net_id = registry.get<Components::NetworkId>(entity);
+                _ecs_manager.removePlayerShip(net_id.id);
+            }
+            static bool shop_created = false;
+            if (!shop_created && !ships.empty()) {
+                _ecs_manager.createShop(_window_width, _window_height * 0.1f, _shop_texture);
+                shop_created = true;
+            }
+            // Update or create ships
+            for (const auto& pair : ships) {
+                int client_id = pair.second.client_id;
+                float x = pair.second.x;
+                float y = pair.second.y;
+                auto entity = _ecs_manager.getEntityByClientId(client_id);
+                if (entity != entt::null && registry.valid(entity)) {
+                    _ecs_manager.updatePlayerPosition(client_id, x, y);
+                } else {
+                    _ecs_manager.createPlayerShip(client_id, x, y, _ship_texture);
+                }
+            }
+        });
     });
 
     _client.setGameStartCallback([this](int32_t level) {
-        handleGameStart(level);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, level]() {
+            handleGameStart(level);
+        });
     });
 
     _client.setConnectionRefusedCallback([this]() {
-        _client.stop();
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this]() {
+            _client.stop();
+        });
     });
 
     _client.setOnMissileSpawn([this](int32_t id, float x, float y, int type, float vx) {
-        if (type == 1) _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture);
-        else if (type == 2) _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture);
-        else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id, x, y, type, vx]() {
+            if (type == 1) _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture);
+            else if (type == 2) _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture);
+            else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
+        });
     });
 
     _client.setOnMissileDispawn([this](int32_t id) {
-        _ecs_manager.removeMissile(id);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id]() {
+            _ecs_manager.removeMissile(id);
+        });
     });
 
     _client.setOnEnemySpawn([this](int32_t id, float x, float y, uint8_t type) {
-        _ecs_manager.createEnemy(id, x, y, type, _enemy_textures);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id, x, y, type]() {
+            _ecs_manager.createEnemy(id, x, y, type, _enemy_textures);
+        });
     });
 
     _client.setOnEnemyUpdate([this](const std::vector<BINARY::EnemyPosition>& enemies) {
-        for (const auto& enemy : enemies) {
-            _ecs_manager.updateEnemyPosition(enemy.id, enemy.x, enemy.y);
-        }
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, enemies]() {
+            for (const auto& enemy : enemies) {
+                _ecs_manager.updateEnemyPosition(enemy.id, enemy.x, enemy.y);
+            }
+        });
     });
 
     _client.setOnEnemyDestroy([this](int32_t id) {
-        _ecs_manager.removeEnemy(id);
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id]() {
+            _ecs_manager.removeEnemy(id);
+        });
     });
 }

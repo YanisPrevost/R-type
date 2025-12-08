@@ -147,6 +147,7 @@ void GameController::handleEvents()
 
 void GameController::update()
 {
+    processPendingActions();
     static sf::Clock deltaClock;
     float deltaTime = deltaClock.restart().asSeconds();
 
@@ -224,4 +225,13 @@ void GameController::setCursor(bool hand)
     } else {
         _window.setMouseCursor(_cursor_arrow);
     }
+}
+
+void GameController::processPendingActions()
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    for (const auto& action : _pending_actions) {
+        action();
+    }
+    _pending_actions.clear();
 }
