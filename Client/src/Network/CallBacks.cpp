@@ -65,6 +65,21 @@ void ManageData::setOnLobbyCreated(std::function<void(uint16_t)> callback)
     _on_lobby_created = callback;
 }
 
+void ManageData::setOnEnemySpawn(std::function<void(int32_t, float, float, uint8_t)> callback)
+{
+    _on_enemy_spawn = callback;
+}
+
+void ManageData::setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback)
+{
+    _on_enemy_update = callback;
+}
+
+void ManageData::setOnEnemyDestroy(std::function<void(int32_t)> callback)
+{
+    _on_enemy_destroy = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -120,4 +135,19 @@ void ManageClient::setOnLobbyList(std::function<void(const std::vector<BINARY::L
 void ManageClient::setOnLobbyCreated(std::function<void(uint16_t)> callback)
 {
     _data_manager->setOnLobbyCreated(callback);
+}
+
+void ManageClient::setOnEnemySpawn(std::function<void(int32_t, float, float, uint8_t)> callback)
+{
+    _data_manager->setOnEnemySpawn(callback);
+}
+
+void ManageClient::setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback)
+{
+    _data_manager->setOnEnemyUpdate(callback);
+}
+
+void ManageClient::setOnEnemyDestroy(std::function<void(int32_t)> callback)
+{
+    _data_manager->setOnEnemyDestroy(callback);
 }

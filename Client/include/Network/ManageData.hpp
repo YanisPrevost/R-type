@@ -37,6 +37,9 @@ class ManageData {
         std::function<void(int32_t)> _on_game_start;
         std::function<void(int32_t id, float x, float y, int type, float vx)> _on_missile_spawn;
         std::function<void(int32_t id)> _on_missile_dispawn;
+        std::function<void(int32_t id, float x, float y, uint8_t type)> _on_enemy_spawn;
+        std::function<void(const std::vector<BINARY::EnemyPosition>&)> _on_enemy_update;
+        std::function<void(int32_t id)> _on_enemy_destroy;
         std::function<void()> _on_connection_refused;
         std::function<void(const std::vector<BINARY::LobbyInfo>&)> _on_lobby_list;
         std::function<void(uint16_t)> _on_lobby_created;
@@ -83,6 +86,9 @@ class ManageData {
         void handleConnectionRefused();
         void handleMissileSpawn(const uint8_t* data, size_t length);
         void handleMissileDispawn(const uint8_t* data, size_t length);
+        void handleEnemySpawn(const uint8_t* data, size_t length);
+        void handleEnemyUpdate(const uint8_t* data, size_t length);
+        void handleEnemyDestroy(const uint8_t* data, size_t length);
         void handleResLobbyList(const uint8_t* data, size_t length);
         void handleResLobbyCreated(const uint8_t* data, size_t length);
 
@@ -101,6 +107,9 @@ class ManageData {
         void setConnectionRefusedCallback(std::function<void()> callback);
         void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);
+        void setOnEnemySpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
+        void setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback);
+        void setOnEnemyDestroy(std::function<void(int32_t)> callback);
         void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
         void setOnLobbyCreated(std::function<void(uint16_t)> callback);
 

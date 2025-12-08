@@ -8,6 +8,7 @@
 #include "../../include/ECS/EntityFactory.hpp"
 #include "../../include/ECS/Components.hpp"
 #include <iostream>
+#include <map>
 
 namespace EntityFactory {
 
@@ -141,6 +142,55 @@ namespace EntityFactory {
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot, true);
         }
+        return entity;
+    }
+
+    entt::entity createEnemy(entt::registry& registry, int32_t network_id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& enemy_textures)
+    {
+        auto entity = registry.create();
+        registry.emplace<Components::Position>(entity, x, y);
+        registry.emplace<Components::NetworkId>(entity, network_id);
+        registry.emplace<Components::Enemy>(entity);
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+        Components::EnemyType enemy_type = static_cast<Components::EnemyType>(type);
+        registry.emplace<Components::EnemyTypeComponent>(entity, enemy_type);
+
+        auto texture_it = enemy_textures.find(type);
+        if (texture_it == enemy_textures.end()) {
+            std::cerr << "[ERROR] Texture not found for enemy type " << static_cast<int>(type) << std::endl;
+            registry.destroy(entity);
+            return entt::null;
+        }
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = texture_it->second;
+        sprite.current_frame = 0;
+        sprite.color_offset_y = 0;
+        sprite.sprite.setTexture(*sprite.texture);
+        sprite.scale = 2.5f;
+
+        if (enemy_type == Components::EnemyType::Basic) {
+            sprite.total_frames = 7;
+            sprite.frame_width = 21;
+            sprite.frame_height = 24;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 21, 24));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
+        } else if (enemy_type == Components::EnemyType::Fast) {
+            sprite.total_frames = 16;
+            sprite.frame_width = 33;
+            sprite.frame_height = 34;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 34));
+            registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
+        } else if (enemy_type == Components::EnemyType::Tank) {
+            sprite.total_frames = 6;
+            sprite.frame_width = 33;
+            sprite.frame_height = 29;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 29));
+            registry.emplace<Components::Animation>(entity, 0.12f, Components::Animation::Type::Loop);
+        }
+        sprite.sprite.setScale(sprite.scale, sprite.scale);
+
         return entity;
     }
 

@@ -20,7 +20,8 @@ ManageData::~ManageData()
 
 float ManageData::getPacketLoss() const
 {
-    if (_total_packets_received == 0) return 0.0f;
+    if (_total_packets_received == 0)
+        return 0.0f;
     return (static_cast<float>(_packets_lost) / static_cast<float>(_total_packets_received + _packets_lost)) * 100.0f;
 }
 

@@ -57,18 +57,21 @@ void Broadcaster::broadcastPlayerCount()
 
 void Broadcaster::broadcastShipPositions()
 {
-    broadcastComponentData<Components::Position, BINARY::ShipPosition>(
-        [](const Components::Position& pos, int netId) {
-            BINARY::ShipPosition ship;
-            ship.client_id = netId;
-            ship.x = pos.x;
-            ship.y = pos.y;
-            return ship;
-        },
-        [this](const std::vector<BINARY::ShipPosition>& ships) {
-            return BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
-        }
-    );
+    std::vector<BINARY::ShipPosition> ships;
+    auto view = _registry.view<Components::Position, Components::NetworkId, Components::Player>();
+
+    for (auto entity : view) {
+        const auto& pos = view.get<Components::Position>(entity);
+        const auto& netId = view.get<Components::NetworkId>(entity);
+        BINARY::ShipPosition ship;
+        ship.client_id = netId.id;
+        ship.x = pos.x;
+        ship.y = pos.y;
+        ships.push_back(ship);
+    }
+
+    auto message = BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
+    broadcastToAll(message);
 }
 
 void Broadcaster::broadcastPlayerNames()
@@ -106,5 +109,37 @@ void Broadcaster::broadcastGameStart(int32_t level)
 void Broadcaster::broadcastMissileDispawn(int32_t id)
 {
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastEnemySpawn(int32_t id, float x, float y, uint8_t type)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastEnemyPositions()
+{
+    auto view = _registry.view<Components::Enemy, Components::Position, Components::NetworkId>();
+    std::vector<BINARY::EnemyPosition> enemies;
+
+    for (auto entity : view) {
+        const auto& pos = view.get<Components::Position>(entity);
+        const auto& netId = view.get<Components::NetworkId>(entity);
+        BINARY::EnemyPosition enemy;
+        enemy.id = netId.id;
+        enemy.x = pos.x;
+        enemy.y = pos.y;
+        enemies.push_back(enemy);
+    }
+    if (!enemies.empty()) {
+        auto data = BINARY::BinaryProtocol::serializeEnemyUpdate(enemies);
+        broadcastToAll(data);
+    }
+}
+
+void Broadcaster::broadcastEnemyDestroy(int32_t id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemyDestroy(id);
     broadcastToAll(data);
 }

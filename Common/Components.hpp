@@ -66,6 +66,23 @@ namespace Components {
         IsReady(bool r = false) : ready(r) {}
     };
 
+    struct Health {
+        int current;
+        int max;
+        Health(int hp = 100) : current(hp), max(hp) {}
+    };
+
+    enum class EnemyType : uint8_t {
+        Basic = 1,      // Ennemi de base
+        Fast = 2,       // Ennemi rapide
+        Tank = 3        // Ennemi résistant
+    };
+
+    struct EnemyTypeComponent {
+        EnemyType type;
+        EnemyTypeComponent(EnemyType t = EnemyType::Basic) : type(t) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};

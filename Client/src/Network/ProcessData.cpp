@@ -25,6 +25,9 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::CONNECTION_REFUSED] = makeSimpleHandler([this]() { handleConnectionRefused(); });
     _message_handlers[BINARY::MessageType::MISSILE_SPAWN] = makeDataHandler([this](auto* data, auto len) { handleMissileSpawn(data, len); });
     _message_handlers[BINARY::MessageType::MISSILE_DISPAWN] = makeDataHandler([this](auto* data, auto len) { handleMissileDispawn(data, len); });
+    _message_handlers[BINARY::MessageType::ENEMY_SPAWN] = makeDataHandler([this](auto* data, auto len) { handleEnemySpawn(data, len); });
+    _message_handlers[BINARY::MessageType::ENEMY_UPDATE] = makeDataHandler([this](auto* data, auto len) { handleEnemyUpdate(data, len); });
+    _message_handlers[BINARY::MessageType::ENEMY_DESTROY] = makeDataHandler([this](auto* data, auto len) { handleEnemyDestroy(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
 }
@@ -208,6 +211,39 @@ void ManageData::handleMissileDispawn(const uint8_t* data, size_t length)
     }
     if (_on_missile_dispawn) {
         _on_missile_dispawn(id);
+    }
+}
+
+void ManageData::handleEnemySpawn(const uint8_t* data, size_t length)
+{
+    auto spawnData = BINARY::BinaryProtocol::deserializeEnemySpawn(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] ENEMY_SPAWN: ID " << spawnData.id << " Type " << (int)spawnData.type << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
+    }
+    if (_on_enemy_spawn) {
+        _on_enemy_spawn(spawnData.id, spawnData.x, spawnData.y, spawnData.type);
+    }
+}
+
+void ManageData::handleEnemyUpdate(const uint8_t* data, size_t length)
+{
+    auto enemies = BINARY::BinaryProtocol::deserializeEnemyUpdate(data, length);
+
+    if (_on_enemy_update) {
+        _on_enemy_update(enemies);
+    }
+}
+
+void ManageData::handleEnemyDestroy(const uint8_t* data, size_t length)
+{
+    int32_t id = BINARY::BinaryProtocol::deserializeEnemyDestroy(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] ENEMY_DESTROY: ID " << id << std::endl;
+    }
+    if (_on_enemy_destroy) {
+        _on_enemy_destroy(id);
     }
 }
 

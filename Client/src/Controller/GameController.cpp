@@ -69,6 +69,20 @@ void GameController::loadSharedResources()
     if (!_explode3_texture.loadFromFile("assets/spaceship/missiles/Explode_3.png")) {
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_3.png" << std::endl;
     }
+    if (!_enemie1_texture.loadFromFile("assets/spaceship/Enemies/enemie1.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie1.png" << std::endl;
+    }
+    if (!_enemie2_texture.loadFromFile("assets/spaceship/Enemies/enemie2.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie2.png" << std::endl;
+    }
+    if (!_enemie3_texture.loadFromFile("assets/spaceship/Enemies/enemie3.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie3.png" << std::endl;
+    }
+    _enemy_textures = {
+        {1, &_enemie1_texture},
+        {2, &_enemie2_texture},
+        {3, &_enemie3_texture}
+    };
 }
 
 void GameController::initMenus()

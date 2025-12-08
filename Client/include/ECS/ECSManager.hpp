@@ -16,6 +16,7 @@ class ECSManager {
         entt::registry _registry;
         std::map<int, entt::entity> _network_entities;
         std::map<int, entt::entity> _missiles;
+        std::map<int, entt::entity> _enemies;
     public:
         ECSManager() = default;
         ~ECSManager() = default;
@@ -29,6 +30,10 @@ class ECSManager {
         entt::entity createMissile(int32_t id, float x, float y, int type, float vx, const sf::Texture& texture);
         void removeMissile(int32_t id);
         entt::entity createExplosion(float x, float y, int type, const sf::Texture& texture);
+
+        entt::entity createEnemy(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& enemy_textures);
+        void updateEnemyPosition(int32_t id, float x, float y);
+        void removeEnemy(int32_t id);
 
         void update(float dt, float window_width = 0, float window_height = 0);
         void render(sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0);

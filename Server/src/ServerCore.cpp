@@ -36,6 +36,7 @@ void ServerCore::initialize()
     _client_manager = std::make_unique<ClientManager>(_registry);
     _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _registry, _is_debug_mode);
     _message_handler->setServerCore(this);
+    _level_manager = std::make_unique<Gameplay::LevelManager>();
 }
 
 int ServerCore::getSocketFd() const
@@ -62,10 +63,15 @@ void ServerCore::updateSystems(float deltaTime)
 {
     auto dead_entities = Systems::Movement(_registry, deltaTime);
     for (auto entity : dead_entities) {
-        int32_t missile_id = _message_handler->getMissileId(entity);
-        if (missile_id != -1) {
-            _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
-            _message_handler->removeMissileIdMapping(entity);
+        if (_registry.any_of<Components::Missile>(entity)) {
+            int32_t missile_id = _message_handler->getMissileId(entity);
+            if (missile_id != -1) {
+                _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
+                _message_handler->removeMissileIdMapping(entity);
+            }
+        } else if (_registry.any_of<Components::Enemy>(entity)) {
+            auto& netId = _registry.get<Components::NetworkId>(entity);
+            _message_handler->getBroadcaster()->broadcastEnemyDestroy(netId.id);
         }
         _registry.destroy(entity);
     }
@@ -135,6 +141,13 @@ void ServerCore::updateGameState(float deltaTime)
     updateSystems(deltaTime);
     _client_manager->checkClientTimeouts();
 
+    if (_level_manager && _level_manager->isLevelActive()) {
+        auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
+            _message_handler->getBroadcaster()->broadcastEnemySpawn(id, x, y, type);
+        };
+        _level_manager->update(_registry, deltaTime, broadcastCallback);
+    }
+
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();
         _player_count_ref->store(count);
@@ -142,7 +155,7 @@ void ServerCore::updateGameState(float deltaTime)
             std::lock_guard<std::mutex> lock(g_console_mutex);
         }
     }
-}
+} // 540
 
 void ServerCore::checkAndStartGame()
 {
@@ -151,6 +164,10 @@ void ServerCore::checkAndStartGame()
         if (_game_started_ref) {
             _game_started_ref->store(true);
         }
+        // Charge et démarre le niveau 1
+        if (_level_manager->loadLevel(1)) {
+            _level_manager->startLevel();
+        } // next level ici
         _message_handler->getBroadcaster()->broadcastGameStart(1);
         {
             std::lock_guard<std::mutex> lock(g_console_mutex);
@@ -163,7 +180,10 @@ void ServerCore::broadcastGameData()
 {
     if (_client_manager->getClientCount() > 0) {
         _message_handler->getBroadcaster()->broadcastShipPositions();
-        // Autre broadcasts en boucle ici si nécessaire
+        if (_level_manager && _level_manager->isLevelActive()) {
+            Systems::EnemyMovement(_registry, ServerConfig::TICK_INTERVAL_MS.count() / 1000.0f);
+            _message_handler->getBroadcaster()->broadcastEnemyPositions();
+        }
     }
 }
 
