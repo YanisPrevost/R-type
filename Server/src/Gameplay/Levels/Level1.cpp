@@ -20,12 +20,11 @@ namespace Gameplay {
     void Level1::initializeSpawnQueue()
     {
         _spawnQueue.clear();
-
+        // spawnTime, type, pos.x, pos.y, velocity.x, velocity.y, spawned?
         _spawnQueue.emplace_back(2.0f, 1, 1920.0f, 200.0f, -150.0f, 0.0f);   // Basic
-        _spawnQueue.emplace_back(4.0f, 2, 1920.0f, 300.0f, -150.0f, 0.0f);   // Basic
-        _spawnQueue.emplace_back(6.0f, 3, 1920.0f, 400.0f, -150.0f, 0.0f);   // Basic
+        _spawnQueue.emplace_back(4.0f, 2, 1920.0f, 300.0f, -150.0f, 0.0f);   // Fast
+        _spawnQueue.emplace_back(6.0f, 3, 1920.0f, 400.0f, -150.0f, 0.0f);   // Tank
 
-        std::cout << "[Level1] " << _spawnQueue.size() << " ennemis programmés" << std::endl;
     }
 
     void Level1::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
@@ -39,7 +38,6 @@ namespace Gameplay {
                     broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
                 }
                 spawnDef.spawned = true;
-                std::cout << "[Level1] Ennemi spawné - Type: " << (int)spawnDef.type << " ID: " << netId.id << " Pos: (" << spawnDef.x << ", " << spawnDef.y << ")" << std::endl;
             }
         }
         bool allSpawned = true;
@@ -51,7 +49,7 @@ namespace Gameplay {
         }
         if (allSpawned && !_completed) {
             _completed = true;
-            std::cout << "[Level1] Tous les ennemis ont été spawnés!" << std::endl;
+            std::cout << "[Level1] Tous les ennemis sont apparus!" << std::endl;
         }
     }
 
