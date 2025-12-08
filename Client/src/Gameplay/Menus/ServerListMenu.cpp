@@ -151,6 +151,10 @@ void ServerListMenu::render(sf::RenderWindow& window)
     } else {
         for (auto& item : _lobbyButtons) {
             if (item.button) item.button->render(window);
+            if (item.infoText.getString() == "5/5")
+                item.infoText.setFillColor(sf::Color::Red);
+            else
+                item.infoText.setFillColor(sf::Color::Green);
             window.draw(item.infoText);
         }
     }
