@@ -48,4 +48,7 @@ class ServerListMenu : public BaseMenu {
 
         sf::Sprite _backgroundSprite;
         sf::Texture _backgroundTexture;
+
+        sf::Cursor _cursor_hand;
+        sf::Cursor _cursor_arrow;
 };

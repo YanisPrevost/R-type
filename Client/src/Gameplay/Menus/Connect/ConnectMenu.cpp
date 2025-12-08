@@ -147,7 +147,7 @@ int ConnectMenu::handleClick(int x, int y)
     return 0;
 }
 
-int ConnectMenu::handleHover(int x, int y)
+bool ConnectMenu::handleHover(int x, int y)
 {
     bool connectHover = _connect_button.isHovered(x, y);
     bool backHover = _back_button.isHovered(x, y);
@@ -161,13 +161,7 @@ int ConnectMenu::handleHover(int x, int y)
     _portField->applyHover(portFieldHover);
     _pseudoField->applyHover(pseudoFieldHover);
 
-    if (backHover) return 1;
-    if (connectHover) return 2;
-    if (ipFieldHover) return 3;
-    if (portFieldHover) return 4;
-    if (pseudoFieldHover) return 5;
-
-    return 0;
+    return connectHover || backHover || ipFieldHover || portFieldHover || pseudoFieldHover;
 }
 
 void ConnectMenu::handleTextInput(sf::Uint32 unicode)

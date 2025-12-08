@@ -50,5 +50,5 @@ class HomeMenu : public BaseMenu {
         void render(sf::RenderWindow& window) override;
         void update(float deltaTime);
         int handleClick(int x, int y);
-        int handleHover(int x, int y);
+        bool handleHover(int x, int y);
 };

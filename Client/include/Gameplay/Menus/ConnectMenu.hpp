@@ -30,7 +30,7 @@ public:
     void render(sf::RenderWindow& window) override;
 
     int handleClick(int x, int y);
-    int handleHover(int x, int y);
+    bool handleHover(int x, int y);
     void handleTextInput(sf::Uint32 unicode);
 
     std::string getPseudoInput() const { return _pseudoField->getValue(); }

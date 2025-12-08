@@ -39,6 +39,11 @@ void GameController::initWindow()
     _window.create(sf::VideoMode(_window_width, _window_height), "R-Type");
     _window.setFramerateLimit(60);
     _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
+
+    if (_cursor_arrow.loadFromSystem(sf::Cursor::Arrow)) {
+        _window.setMouseCursor(_cursor_arrow);
+    }
+    _cursor_hand.loadFromSystem(sf::Cursor::Hand);
 }
 
 void GameController::loadSharedResources()
@@ -195,5 +200,14 @@ void GameController::run()
         handleEvents();
         update();
         render();
+    }
+}
+
+void GameController::setCursor(bool hand)
+{
+    if (hand) {
+        _window.setMouseCursor(_cursor_hand);
+    } else {
+        _window.setMouseCursor(_cursor_arrow);
     }
 }

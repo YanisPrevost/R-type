@@ -47,6 +47,6 @@ class SettingsMenu : public BaseMenu {
         void updatePositions(unsigned int width, unsigned int height) override;
         void render(sf::RenderWindow& window) override;
         int handleClick(int x, int y);
-        int handleHover(int x, int y);
+        bool handleHover(int x, int y);
         void setVolumeText(float volume);
 };

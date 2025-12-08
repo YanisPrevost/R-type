@@ -83,5 +83,5 @@ class LobbyMenu : public BaseMenu {
         void clearChat() { _chat_messages.clear(); }
 
         int handleClick(int x, int y);
-        int handleHover(int x, int y);
+        bool handleHover(int x, int y);
 };

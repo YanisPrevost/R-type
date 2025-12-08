@@ -79,6 +79,10 @@ class GameController {
         DebugHUD _debug_hud;
         bool _is_ready;
 
+        sf::Cursor _cursor_arrow;
+        sf::Cursor _cursor_hand;
+        void setCursor(bool hand);
+
         void initWindow();
         void initMenus();
         void loadSharedResources();

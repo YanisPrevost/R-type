@@ -14,6 +14,9 @@ ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageCl
     // Charge les polices avant toute création de textes/boutons
     loadFont();
 
+    _cursor_hand.loadFromSystem(sf::Cursor::Hand);
+    _cursor_arrow.loadFromSystem(sf::Cursor::Arrow);
+
     // Title
     _titleText.setFont(_retro);
     _titleText.setString("SERVER LIST");
@@ -167,23 +170,26 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
 
     // Mouse moved -> hover detection & applyHover
     if (event.type == sf::Event::MouseMoved) {
+        bool anyHover = false;
         // Refresh
         if (_refreshButton) {
             bool hover = _refreshButton->isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
             _refreshButton->applyHover(hover);
+            if (hover) anyHover = true;
         }
 
         // Create
         if (_createButton) {
             bool hover = _createButton->isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
             _createButton->applyHover(hover);
+            if (hover) anyHover = true;
         }
 
         // Back
         if (_backButton) {
             bool hover = _backButton->isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
             _backButton->applyHover(hover);
-
+            if (hover) anyHover = true;
         }
 
         // Lobbies
@@ -191,7 +197,14 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
             if (item.button) {
                 bool hover = item.button->isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
                 item.button->applyHover(hover);
+                if (hover) anyHover = true;
             }
+        }
+
+        if (anyHover) {
+            window.setMouseCursor(_cursor_hand);
+        } else {
+            window.setMouseCursor(_cursor_arrow);
         }
     }
 

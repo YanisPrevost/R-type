@@ -230,14 +230,15 @@ int LobbyMenu::handleClick(int x, int y)
     return 0;
 }
 
-int LobbyMenu::handleHover(int x, int y)
+bool LobbyMenu::handleHover(int x, int y)
 {
     bool readyHover = _ready_button.isHovered(x, y);
+    bool chatHover = _chat_input.isHovered(x, y);
 
     _ready_button.applyHover(readyHover);
+    _chat_input.applyHover(chatHover);
 
-    if (readyHover) return 1;
-    return 0;
+    return readyHover || chatHover;
 }
 
 void LobbyMenu::addChatMessage(const std::string& message)

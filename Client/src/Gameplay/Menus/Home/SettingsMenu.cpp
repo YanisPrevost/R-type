@@ -128,7 +128,7 @@ int SettingsMenu::handleClick(int x, int y)
     return 0;
 }
 
-int SettingsMenu::handleHover(int x, int y)
+bool SettingsMenu::handleHover(int x, int y)
 {
     bool backHover = _back_button.isHovered(x, y);
     bool volumeUpHover = _volume_up_button.isHovered(x, y);
@@ -148,15 +148,7 @@ int SettingsMenu::handleHover(int x, int y)
     _4by3_button.applyHover(fourByThreeHover);
     _setting_button.applyHover(settingHover);
 
-    if (backHover) return 1;
-    if (volumeUpHover) return 2;
-    if (volumeDownHover) return 3;
-    if (volumeHover) return 4;
-    if (ratioHover) return 5;
-    if (sixteenByNineHover) return 6;
-    if (fourByThreeHover) return 7;
-    if (settingHover) return 8;
-    return 0;
+    return backHover || volumeUpHover || volumeDownHover || volumeHover || ratioHover || sixteenByNineHover || fourByThreeHover || settingHover;
 }
 
 void SettingsMenu::setVolumeText(float volume)

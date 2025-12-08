@@ -44,7 +44,8 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseMoved) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        _home_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        bool hovered = _home_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        setCursor(hovered);
     }
 }
 
@@ -76,7 +77,8 @@ void GameController::handleSettingsMenuEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseMoved) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        _settings_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        bool hovered = _settings_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        setCursor(hovered);
     }
 }
 
@@ -111,7 +113,8 @@ void GameController::handleConnectionMenuEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseMoved) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        _connect_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        bool hovered = _connect_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        setCursor(hovered);
     }
 
     if (event.type == sf::Event::TextEntered) {
@@ -177,7 +180,8 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseMoved) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        _lobby_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        bool hovered = _lobby_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        setCursor(hovered);
     }
 
 }

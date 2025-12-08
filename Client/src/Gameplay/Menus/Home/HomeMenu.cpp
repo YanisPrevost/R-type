@@ -167,7 +167,7 @@ int HomeMenu::handleClick(int x, int y)
     return 0;
 }
 
-int HomeMenu::handleHover(int x, int y)
+bool HomeMenu::handleHover(int x, int y)
 {
     bool playHover = _play_button.isHovered(x, y);
     bool settingsHover = _settings_button.isHovered(x, y);
@@ -181,8 +181,5 @@ int HomeMenu::handleHover(int x, int y)
     _volume_up_button.applyHover(volumeUpHover);
     _volume_down_button.applyHover(volumeDownHover);
 
-    if (playHover) return 1;
-    if (settingsHover) return 2;
-    if (quitHover) return 3;
-    return 0;
+    return playHover || settingsHover || quitHover || volumeUpHover || volumeDownHover;
 }
