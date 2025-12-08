@@ -57,18 +57,21 @@ void Broadcaster::broadcastPlayerCount()
 
 void Broadcaster::broadcastShipPositions()
 {
-    broadcastComponentData<Components::Position, BINARY::ShipPosition>(
-        [](const Components::Position& pos, int netId) {
-            BINARY::ShipPosition ship;
-            ship.client_id = netId;
-            ship.x = pos.x;
-            ship.y = pos.y;
-            return ship;
-        },
-        [this](const std::vector<BINARY::ShipPosition>& ships) {
-            return BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
-        }
-    );
+    std::vector<BINARY::ShipPosition> ships;
+    auto view = _registry.view<Components::Position, Components::NetworkId, Components::Player>();
+
+    for (auto entity : view) {
+        const auto& pos = view.get<Components::Position>(entity);
+        const auto& netId = view.get<Components::NetworkId>(entity);
+        BINARY::ShipPosition ship;
+        ship.client_id = netId.id;
+        ship.x = pos.x;
+        ship.y = pos.y;
+        ships.push_back(ship);
+    }
+
+    auto message = BINARY::BinaryProtocol::serializeShips(ships, _sequence_id++);
+    broadcastToAll(message);
 }
 
 void Broadcaster::broadcastPlayerNames()

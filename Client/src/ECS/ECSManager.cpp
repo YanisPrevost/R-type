@@ -56,8 +56,7 @@ entt::entity ECSManager::createExplosion(float x, float y, int type, const sf::T
     return EntityFactory::createExplosion(_registry, x, y, type, texture);
 }
 
-entt::entity ECSManager::createEnemy(int32_t id, float x, float y, uint8_t type,
-                                    const std::map<uint8_t, const sf::Texture*>& enemy_textures)
+entt::entity ECSManager::createEnemy(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& enemy_textures)
 {
     auto entity = EntityFactory::createEnemy(_registry, id, x, y, type, enemy_textures);
     if (entity != entt::null) {

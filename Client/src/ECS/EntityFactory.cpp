@@ -166,15 +166,10 @@ namespace EntityFactory {
 
         auto& sprite = registry.emplace<Components::Sprite>(entity);
         sprite.texture = texture_it->second;
-        sprite.scale = 2.0f;
         sprite.current_frame = 0;
         sprite.color_offset_y = 0;
         sprite.sprite.setTexture(*sprite.texture);
-        
-        std::cerr << "[DEBUG] Creating enemy type " << static_cast<int>(type) 
-                  << " at (" << x << ", " << y << ")"
-                  << " with texture ptr: " << sprite.texture
-                  << " size: " << sprite.texture->getSize().x << "x" << sprite.texture->getSize().y << std::endl;
+        sprite.scale = 1.5f;
 
         if (enemy_type == Components::EnemyType::Basic) {
             sprite.total_frames = 7;
@@ -182,24 +177,18 @@ namespace EntityFactory {
             sprite.frame_height = 24;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 21, 24));
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
-            registry.emplace<Components::Health>(entity, 50);
-            registry.emplace<Components::Hitbox>(entity, 50.0f, 50.0f);
         } else if (enemy_type == Components::EnemyType::Fast) {
             sprite.total_frames = 16;
             sprite.frame_width = 33;
             sprite.frame_height = 34;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 34));
             registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
-            registry.emplace<Components::Health>(entity, 30);
-            registry.emplace<Components::Hitbox>(entity, 40.0f, 40.0f);
         } else if (enemy_type == Components::EnemyType::Tank) {
             sprite.total_frames = 6;
             sprite.frame_width = 33;
             sprite.frame_height = 29;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 29));
             registry.emplace<Components::Animation>(entity, 0.12f, Components::Animation::Type::Loop);
-            registry.emplace<Components::Health>(entity, 150);
-            registry.emplace<Components::Hitbox>(entity, 70.0f, 70.0f);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
 
