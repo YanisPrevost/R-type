@@ -66,28 +66,21 @@ namespace Components {
         IsReady(bool r = false) : ready(r) {}
     };
 
-    enum class EnemyType : uint8_t {
-        BASIC = 1,
-        SMALL = 2,
-        MEDIUM = 3
-    };
-
-    struct Enemy_Type {
-        EnemyType type;
-        Enemy_Type(EnemyType t = EnemyType::BASIC) : type(t) {}
-    };
-
     struct Health {
         int current;
         int max;
         Health(int hp = 100) : current(hp), max(hp) {}
     };
 
-    struct AIPattern {
-        float movement_time;      // Temps écoulé pour les calculs de mouvement
-        float direction_timer;    // Timer pour changer de direction (ZIGZAG)
-        int direction;            // Direction actuelle (1 ou -1)
-        AIPattern() : movement_time(0.0f), direction_timer(0.0f), direction(1) {}
+    enum class EnemyType : uint8_t {
+        Basic = 1,
+        Fast = 2,
+        Tank = 3
+    };
+
+    struct EnemyTypeComponent {
+        EnemyType type;
+        EnemyTypeComponent(EnemyType t = EnemyType::Basic) : type(t) {}
     };
 
     // Tags

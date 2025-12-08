@@ -2,47 +2,38 @@
 ** EPITECH PROJECT, 2025
 ** R-Type Server
 ** File description:
-** LevelManager.hpp
+** LevelManager.hpp - Gestionnaire de niveaux
 */
 
 #pragma once
 
-#include "BaseLevel.hpp"
+#include "ILevel.hpp"
 #include "../../External/entt.hpp"
 #include <memory>
 #include <functional>
-#include <cstdint>
 
-namespace Gameplay
-{
-    class LevelManager {
-        private:
-            int _current_level;
-            std::unique_ptr<BaseLevel> _active_level;
-            bool _level_initialized;
+namespace Gameplay {
 
-        public:
-            LevelManager();
-            ~LevelManager();
+class LevelManager {
+    private:
+        std::unique_ptr<ILevel> _currentLevel;
+        int _currentLevelNumber;
+        float _levelStartTime;
+        float _totalTime;
+        bool _levelActive;
 
-            void startLevel(
-                int level_number,
-                entt::registry& registry,
-                std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-            );
+    public:
+        LevelManager();
+        ~LevelManager() = default;
 
-            void update(
-                entt::registry& registry,
-                float deltaTime,
-                std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-            );
-
-            int getCurrentLevel() const;
-            bool isLevelActive() const;
-            bool isLevelCompleted() const;
-
-        private:
-            std::unique_ptr<BaseLevel> createLevel(int level_number);
+        bool loadLevel(int levelNumber);
+        void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback);
+        void startLevel();
+        void stopLevel();
+        bool isLevelActive() const { return _levelActive; }
+        int getCurrentLevelNumber() const { return _currentLevelNumber; }
+        bool hasLevel() const { return _currentLevel != nullptr; }
+        void resetCurrentLevel();
     };
 
 } // namespace Gameplay

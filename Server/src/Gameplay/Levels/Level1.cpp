@@ -2,72 +2,67 @@
 ** EPITECH PROJECT, 2025
 ** R-Type Server
 ** File description:
-** Level1.cpp
+** Level1.cpp - Implémentation du niveau 1
 */
 
-#include "../../../include/Gameplay/Levels/Level1.hpp"
-#include "../../../include/ECS/SpawnSystem.hpp"
+#include "../../include/Gameplay/Levels/Level1.hpp"
+#include "../../include/ECS/EntityFactory.hpp"
 #include "../../../Common/Components.hpp"
+#include <iostream>
 
-namespace Gameplay
-{
-    Level1::Level1()
-        : _initialized(false), _completed(false)
+namespace Gameplay {
+
+    Level1::Level1() : _nextEnemyId(10000), _completed(false)
     {
+        initializeSpawnQueue();
     }
 
-    void Level1::initialize(
-        entt::registry& registry,
-        std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-    )
+    void Level1::initializeSpawnQueue()
     {
-        if (_initialized) {
-            return;
+        _spawnQueue.clear();
+
+        _spawnQueue.emplace_back(2.0f, 1, 1920.0f, 200.0f, -150.0f, 0.0f);   // Basic
+        _spawnQueue.emplace_back(4.0f, 1, 1920.0f, 300.0f, -150.0f, 0.0f);   // Basic
+        _spawnQueue.emplace_back(6.0f, 1, 1920.0f, 400.0f, -150.0f, 0.0f);   // Basic
+
+        std::cout << "[Level1] " << _spawnQueue.size() << " ennemis programmés" << std::endl;
+    }
+
+    void Level1::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        // Parcourt la queue de spawn
+        for (auto& spawnDef : _spawnQueue) {
+            if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
+                auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy);
+                auto& netId = registry.get<Components::NetworkId>(entity);
+                if (broadcastCallback) {
+                    broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
+                }
+                spawnDef.spawned = true;
+                std::cout << "[Level1] Ennemi spawné - Type: " << (int)spawnDef.type << " ID: " << netId.id << " Pos: (" << spawnDef.x << ", " << spawnDef.y << ")" << std::endl;
+            }
         }
-
-        Systems::SpawnSystem::spawnEnemy(
-            registry,
-            Components::EnemyType::BASIC,
-            800.0f,
-            200.0f,
-            broadcastCallback
-        );
-
-        Systems::SpawnSystem::spawnEnemy(
-            registry,
-            Components::EnemyType::SMALL,
-            900.0f,
-            400.0f,
-            broadcastCallback
-        );
-
-        Systems::SpawnSystem::spawnEnemy(
-            registry,
-            Components::EnemyType::MEDIUM,
-            1000.0f,
-            600.0f,
-            broadcastCallback
-        );
-
-        _initialized = true;
-    }
-
-    void Level1::update(
-        entt::registry& registry,
-        float deltaTime,
-        std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-    )
-    {
-        auto view = registry.view<Components::Enemy>();
-        
-        if (view.empty()) {
+        bool allSpawned = true;
+        for (const auto& spawnDef : _spawnQueue) {
+            if (!spawnDef.spawned) {
+                allSpawned = false;
+                break;
+            }
+        }
+        if (allSpawned && !_completed) {
             _completed = true;
+            std::cout << "[Level1] Tous les ennemis ont été spawnés!" << std::endl;
         }
     }
 
-    bool Level1::isCompleted() const
+    void Level1::reset()
     {
-        return _completed;
+        _completed = false;
+        _nextEnemyId = 10000;
+        for (auto& spawnDef : _spawnQueue) {
+            spawnDef.spawned = false;
+        }
+        std::cout << "[Level1] Niveau réinitialisé" << std::endl;
     }
 
 } // namespace Gameplay

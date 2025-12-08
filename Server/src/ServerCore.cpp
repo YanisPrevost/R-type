@@ -63,10 +63,15 @@ void ServerCore::updateSystems(float deltaTime)
 {
     auto dead_entities = Systems::Movement(_registry, deltaTime);
     for (auto entity : dead_entities) {
-        int32_t missile_id = _message_handler->getMissileId(entity);
-        if (missile_id != -1) {
-            _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
-            _message_handler->removeMissileIdMapping(entity);
+        if (_registry.any_of<Components::Missile>(entity)) {
+            int32_t missile_id = _message_handler->getMissileId(entity);
+            if (missile_id != -1) {
+                _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
+                _message_handler->removeMissileIdMapping(entity);
+            }
+        } else if (_registry.any_of<Components::Enemy>(entity)) {
+            auto& netId = _registry.get<Components::NetworkId>(entity);
+            _message_handler->getBroadcaster()->broadcastEnemyDestroy(netId.id);
         }
         _registry.destroy(entity);
     }
@@ -138,8 +143,7 @@ void ServerCore::updateGameState(float deltaTime)
 
     if (_level_manager && _level_manager->isLevelActive()) {
         auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
-            auto msg = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
-            _message_handler->getBroadcaster()->broadcastToAll(msg);
+            _message_handler->getBroadcaster()->broadcastEnemySpawn(id, x, y, type);
         };
         _level_manager->update(_registry, deltaTime, broadcastCallback);
     }
@@ -151,7 +155,7 @@ void ServerCore::updateGameState(float deltaTime)
             std::lock_guard<std::mutex> lock(g_console_mutex);
         }
     }
-}
+} // 540
 
 void ServerCore::checkAndStartGame()
 {
@@ -160,14 +164,11 @@ void ServerCore::checkAndStartGame()
         if (_game_started_ref) {
             _game_started_ref->store(true);
         }
+        // Charge et démarre le niveau 1
+        if (_level_manager->loadLevel(1)) {
+            _level_manager->startLevel();
+        } // next level ici
         _message_handler->getBroadcaster()->broadcastGameStart(1);
-        
-        auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
-            auto msg = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
-            _message_handler->getBroadcaster()->broadcastToAll(msg);
-        };
-        _level_manager->startLevel(1, _registry, broadcastCallback);
-        
         {
             std::lock_guard<std::mutex> lock(g_console_mutex);
             std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;
@@ -179,7 +180,10 @@ void ServerCore::broadcastGameData()
 {
     if (_client_manager->getClientCount() > 0) {
         _message_handler->getBroadcaster()->broadcastShipPositions();
-        // Autre broadcasts en boucle ici si nécessaire
+        if (_level_manager && _level_manager->isLevelActive()) {
+            Systems::EnemyMovement(_registry, ServerConfig::TICK_INTERVAL_MS.count() / 1000.0f);
+            _message_handler->getBroadcaster()->broadcastEnemyPositions();
+        }
     }
 }
 

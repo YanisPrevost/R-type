@@ -108,3 +108,35 @@ void Broadcaster::broadcastMissileDispawn(int32_t id)
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeMissileDispawn(id);
     broadcastToAll(data);
 }
+
+void Broadcaster::broadcastEnemySpawn(int32_t id, float x, float y, uint8_t type)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastEnemyPositions()
+{
+    auto view = _registry.view<Components::Enemy, Components::Position, Components::NetworkId>();
+    std::vector<BINARY::EnemyPosition> enemies;
+
+    for (auto entity : view) {
+        const auto& pos = view.get<Components::Position>(entity);
+        const auto& netId = view.get<Components::NetworkId>(entity);
+        BINARY::EnemyPosition enemy;
+        enemy.id = netId.id;
+        enemy.x = pos.x;
+        enemy.y = pos.y;
+        enemies.push_back(enemy);
+    }
+    if (!enemies.empty()) {
+        auto data = BINARY::BinaryProtocol::serializeEnemyUpdate(enemies);
+        broadcastToAll(data);
+    }
+}
+
+void Broadcaster::broadcastEnemyDestroy(int32_t id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemyDestroy(id);
+    broadcastToAll(data);
+}

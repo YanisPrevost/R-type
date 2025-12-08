@@ -53,38 +53,38 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
     return missile;
 }
 
-entt::entity EntityFactory::createEnemy(entt::registry& registry, int networkId, float x, float y, Components::EnemyType type)
+entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networkId, uint8_t type, float x, float y, float vx, float vy)
 {
-    auto enemy = registry.create();
+    auto entity = registry.create();
 
     // Composants de base
-    registry.emplace<Components::Position>(enemy, x, y);
-    registry.emplace<Components::Velocity>(enemy, 0.0f, 0.0f);
-    registry.emplace<Components::NetworkId>(enemy, networkId);
-    registry.emplace<Components::Enemy_Type>(enemy, type);
-    registry.emplace<Components::Enemy>(enemy);
+    registry.emplace<Components::Position>(entity, x, y);
+    registry.emplace<Components::Velocity>(entity, vx, vy);
+    registry.emplace<Components::NetworkId>(entity, networkId);
+    registry.emplace<Components::Enemy>(entity);
 
-    float hitboxWidth = 33.0f;
-    float hitboxHeight;
-    int health = 100;
-    switch (type) {
-        case Components::EnemyType::BASIC:
-            health = 50;
-            hitboxWidth = 21.0f;
-            hitboxHeight = 24.0f;
+    // Type d'ennemi
+    Components::EnemyType enemyType = static_cast<Components::EnemyType>(type);
+    registry.emplace<Components::EnemyTypeComponent>(entity, enemyType);
+
+    // Stats selon le type
+    switch (enemyType) {
+        case Components::EnemyType::Basic:
+            registry.emplace<Components::Health>(entity, 50);      // 50 HP
+            registry.emplace<Components::Hitbox>(entity, 21.0f, 24.0f);
+            registry.emplace<Components::Damage>(entity, 10);
             break;
-        case Components::EnemyType::SMALL:
-            health = 75;
-            hitboxHeight = 34.0f;
+        case Components::EnemyType::Fast:
+            registry.emplace<Components::Health>(entity, 30);      // 30 HP
+            registry.emplace<Components::Hitbox>(entity, 33.0f, 34.0f);
+            registry.emplace<Components::Damage>(entity, 15);
             break;
-        case Components::EnemyType::MEDIUM:
-            health = 100;
-            hitboxHeight = 29.0f;
+        case Components::EnemyType::Tank:
+            registry.emplace<Components::Health>(entity, 150);     // 150 HP
+            registry.emplace<Components::Hitbox>(entity, 33.0f, 29.0f);
+            registry.emplace<Components::Damage>(entity, 25);
             break;
     }
-    registry.emplace<Components::Hitbox>(enemy, hitboxWidth, hitboxHeight);
-    registry.emplace<Components::Health>(enemy, health);
-    registry.emplace<Components::AIPattern>(enemy);
 
-    return enemy;
+    return entity;
 }

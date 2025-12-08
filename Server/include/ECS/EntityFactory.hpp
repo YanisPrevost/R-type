@@ -14,5 +14,5 @@ class EntityFactory {
     public:
         static entt::entity createPlayer(entt::registry& registry, int networkId);
         static entt::entity createMissile(entt::registry& registry, int ownerId, float x, float y, Components::M_Type type);
-        static entt::entity createEnemy(entt::registry& registry, int networkId, float x, float y, Components::EnemyType type);
+        static entt::entity createEnemy(entt::registry& registry, int32_t networkId, uint8_t type, float x, float y, float vx, float vy);
 };

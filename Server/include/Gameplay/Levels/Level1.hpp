@@ -2,36 +2,31 @@
 ** EPITECH PROJECT, 2025
 ** R-Type Server
 ** File description:
-** Level1.hpp
+** Level1.hpp - Premier niveau avec 3 types d'ennemis
 */
 
 #pragma once
 
-#include "../../Gameplay/BaseLevel.hpp"
+#include "../ILevel.hpp"
+#include <vector>
 
-namespace Gameplay
-{
-    class Level1 : public BaseLevel {
-        private:
-            bool _initialized;
-            bool _completed;
+namespace Gameplay {
 
-        public:
-            Level1();
-            ~Level1() override = default;
-
-            void initialize(
-                entt::registry& registry,
-                std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-            ) override;
-
-            void update(
-                entt::registry& registry,
-                float deltaTime,
-                std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-            ) override;
-
-            bool isCompleted() const override;
+class Level1 : public ILevel {
+    private:
+        std::vector<EnemySpawnDefinition> _spawnQueue;
+        int32_t _nextEnemyId;
+        bool _completed;
+    public:
+        Level1();
+        ~Level1() override = default;
+        void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+        int getLevelNumber() const override { return 1; }
+        const char* getLevelName() const override { return "Level 1 - Formation de Base"; }
+        void reset() override;
+        bool isCompleted() const override { return _completed; }
+    private:
+        void initializeSpawnQueue();
     };
 
 } // namespace Gameplay

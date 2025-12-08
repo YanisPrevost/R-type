@@ -2,75 +2,79 @@
 ** EPITECH PROJECT, 2025
 ** R-Type Server
 ** File description:
-** LevelManager.cpp
+** LevelManager.cpp - Implémentation du gestionnaire de niveaux
 */
 
-#include "../../include/Gameplay/LevelManager.hpp"
-#include "../../include/Gameplay/Levels/Level1.hpp"
+#include "../include/Gameplay/LevelManager.hpp"
+#include "../include/Gameplay/Levels/Level1.hpp"
+#include "../include/Gameplay/Levels/Level2.hpp"
+#include "../include/Gameplay/Levels/Level3.hpp"
+#include <iostream>
 
-namespace Gameplay
-{
-    LevelManager::LevelManager()
-        : _current_level(0), _active_level(nullptr), _level_initialized(false)
+namespace Gameplay {
+
+    LevelManager::LevelManager() : _currentLevel(nullptr), _currentLevelNumber(0), _levelStartTime(0.0f), _totalTime(0.0f), _levelActive(false)
     {
     }
 
-    LevelManager::~LevelManager()
+    bool LevelManager::loadLevel(int levelNumber)
     {
-    }
-
-    void LevelManager::startLevel(
-        int level_number,
-        entt::registry& registry,
-        std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-    )
-    {
-        _current_level = level_number;
-        _active_level = createLevel(level_number);
-        _level_initialized = false;
-
-        if (_active_level) {
-            _active_level->initialize(registry, broadcastCallback);
-            _level_initialized = true;
-        }
-    }
-
-    void LevelManager::update(
-        entt::registry& registry,
-        float deltaTime,
-        std::function<void(int32_t id, float x, float y, uint8_t type)> broadcastCallback
-    )
-    {
-        if (_active_level && _level_initialized) {
-            _active_level->update(registry, deltaTime, broadcastCallback);
-        }
-    }
-
-    int LevelManager::getCurrentLevel() const
-    {
-        return _current_level;
-    }
-
-    bool LevelManager::isLevelActive() const
-    {
-        return _active_level != nullptr && _level_initialized;
-    }
-
-    bool LevelManager::isLevelCompleted() const
-    {
-        if (_active_level) {
-            return _active_level->isCompleted();
-        }
-        return false;
-    }
-
-    std::unique_ptr<BaseLevel> LevelManager::createLevel(int level_number)
-    {
-        switch (level_number) {
+        _currentLevel.reset();
+        _currentLevelNumber = 0;
+        _levelActive = false;
+        _levelStartTime = 0.0f;
+        switch (levelNumber) {
             case 1:
-                return std::make_unique<Level1>();
+                _currentLevel = std::make_unique<Level1>();
+                break;
+            case 2:
+                _currentLevel = std::make_unique<Level2>();
+                break;
+            case 3:
+                _currentLevel = std::make_unique<Level3>();
+                break;
             default:
-                return nullptr;
+                std::cerr << "[LevelManager] Niveau " << levelNumber << " non trouvé!" << std::endl;
+                return false;
+        }
+        _currentLevelNumber = levelNumber;
+        std::cout << "[LevelManager] Niveau " << levelNumber << " chargé: " << _currentLevel->getLevelName() << std::endl;
+        return true;
+    }
+
+    void LevelManager::update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        if (!_currentLevel || !_levelActive) {
+            return;
+        }
+        _totalTime += deltaTime;
+        float levelTime = _totalTime - _levelStartTime;
+        _currentLevel->update(registry, levelTime, broadcastCallback);
+    }
+
+    void LevelManager::startLevel()
+    {
+        if (!_currentLevel) {
+            std::cerr << "[LevelManager] Impossible de démarrer: aucun niveau chargé!" << std::endl;
+            return;
+        }
+        _levelActive = true;
+        _levelStartTime = _totalTime;
+        std::cout << "[LevelManager] Niveau " << _currentLevelNumber << " démarré!" << std::endl;
+    }
+
+    void LevelManager::stopLevel()
+    {
+        _levelActive = false;
+        std::cout << "[LevelManager] Niveau arrêté." << std::endl;
+    }
+
+    void LevelManager::resetCurrentLevel()
+    {
+        if (_currentLevel) {
+            _currentLevel->reset();
+            _levelStartTime = _totalTime;
+            std::cout << "[LevelManager] Niveau " << _currentLevelNumber << " réinitialisé." << std::endl;
         }
     }
 

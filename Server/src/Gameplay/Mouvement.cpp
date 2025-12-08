@@ -8,6 +8,8 @@
 #include "../../include/ECS/Systems.hpp"
 #include "../../Common/Components.hpp"
 #include "../../include/ServerCore.hpp"
+#include <random>
+#include <cmath>
 
 namespace Systems {
 
@@ -40,4 +42,48 @@ namespace Systems {
         return to_destroy;
     }
 
+    void EnemyMovement(entt::registry& registry, float deltaTime)
+    {
+        auto view = registry.view<Components::Enemy, Components::Position, Components::Velocity>();
+        static std::random_device rd;
+        static std::mt19937 gen(rd());
+        static std::uniform_real_distribution<float> change_dir(0.0f, 1.0f);
+        static std::uniform_real_distribution<float> angle_dist(-0.5f, 0.5f);
+
+        for (auto entity : view) {
+            auto& pos = view.get<Components::Position>(entity);
+            auto& vel = view.get<Components::Velocity>(entity);
+
+            pos.x += vel.vx * deltaTime;
+            pos.y += vel.vy * deltaTime;
+
+            if (change_dir(gen) < 0.02f) {
+                float currentSpeed = std::sqrt(vel.vx * vel.vx + vel.vy * vel.vy);
+                float angleChange = angle_dist(gen);
+                float currentAngle = std::atan2(vel.vy, vel.vx);
+                float newAngle = currentAngle + angleChange;
+                vel.vx = currentSpeed * std::cos(newAngle);
+                vel.vy = currentSpeed * std::sin(newAngle);
+            }
+
+            if (pos.x > 1000.0f) {
+                if (pos.x > ServerConfig::MAP_WIDTH - 50.0f) {
+                    pos.x = ServerConfig::MAP_WIDTH - 50.0f;
+                    vel.vx = -std::abs(vel.vx);
+                }
+            } else {
+                if (vel.vx < 0) {
+                    vel.vx = -vel.vx * 0.8f;
+                }
+            }
+
+            if (pos.y < 50.0f) {
+                pos.y = 50.0f;
+                vel.vy = std::abs(vel.vy);
+            } else if (pos.y > 1030.0f) {
+                pos.y = 1030.0f;
+                vel.vy = -std::abs(vel.vy);
+            }
+        }
+    }
 }
