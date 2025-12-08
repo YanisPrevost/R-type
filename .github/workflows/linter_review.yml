@@ -1,0 +1,54 @@
+---
+name: Lint Code Base
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions: {}
+
+jobs:
+  build:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          # Super-linter a besoin de l'historique complet pour voir les diffs
+          fetch-depth: 0
+
+      - name: Super-Linter
+        uses: super-linter/super-linter@v7
+        env:
+          # Token par défaut (rien à configurer de ton côté)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+          # --- LANGAGES ACTIVÉS ---
+          # C++ (Formatage et Linting)
+          VALIDATE_CPP: true
+          VALIDATE_CLANG_FORMAT: true
+          # Build system
+          VALIDATE_CMAKE: true
+          # Scripts & Docs (vu que tu as des .sh, .ps1 et .md)
+          VALIDATE_BASH: true
+          VALIDATE_POWERSHELL: true
+          VALIDATE_MARKDOWN: true
+
+          # --- EXCLUSIONS ---
+          # Important : On ignore le dossier de compilation, les libs externes et les assets
+          FILTER_REGEX_EXCLUDE: .*build/.*|.*External/.*|.*assets/.*
+
+          # --- OPTIONS ---
+          # false = Vérifie uniquement les fichiers modifiés dans le commit/PR (plus rapide)
+          # true = Vérifie tout le projet à chaque fois
+          VALIDATE_ALL_CODEBASE: true
+          DEFAULT_BRANCH: main
