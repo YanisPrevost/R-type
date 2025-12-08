@@ -16,6 +16,7 @@
 #include "Network/UdpSocket.hpp"
 #include "Network/ClientManager.hpp"
 #include "Network/MessageHandler.hpp"
+#include "Gameplay/LevelManager.hpp"
 #include "ServerConfig.hpp"
 #include <mutex>
 
@@ -29,6 +30,7 @@ class ServerCore {
         std::unique_ptr<UdpSocket> _socket;
         std::unique_ptr<ClientManager> _client_manager;
         std::unique_ptr<MessageHandler> _message_handler;
+        std::unique_ptr<Gameplay::LevelManager> _level_manager;
         std::thread _broadcast_thread;
         // ECS
         entt::registry _registry;

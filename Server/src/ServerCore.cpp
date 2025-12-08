@@ -36,6 +36,7 @@ void ServerCore::initialize()
     _client_manager = std::make_unique<ClientManager>(_registry);
     _message_handler = std::make_unique<MessageHandler>(*_client_manager, *_socket, _registry, _is_debug_mode);
     _message_handler->setServerCore(this);
+    _level_manager = std::make_unique<Gameplay::LevelManager>();
 }
 
 int ServerCore::getSocketFd() const
@@ -135,6 +136,14 @@ void ServerCore::updateGameState(float deltaTime)
     updateSystems(deltaTime);
     _client_manager->checkClientTimeouts();
 
+    if (_level_manager && _level_manager->isLevelActive()) {
+        auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
+            auto msg = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
+            _message_handler->getBroadcaster()->broadcastToAll(msg);
+        };
+        _level_manager->update(_registry, deltaTime, broadcastCallback);
+    }
+
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();
         _player_count_ref->store(count);
@@ -152,6 +161,13 @@ void ServerCore::checkAndStartGame()
             _game_started_ref->store(true);
         }
         _message_handler->getBroadcaster()->broadcastGameStart(1);
+        
+        auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
+            auto msg = BINARY::BinaryProtocol::serializeEnemySpawn(id, x, y, type);
+            _message_handler->getBroadcaster()->broadcastToAll(msg);
+        };
+        _level_manager->startLevel(1, _registry, broadcastCallback);
+        
         {
             std::lock_guard<std::mutex> lock(g_console_mutex);
             std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;

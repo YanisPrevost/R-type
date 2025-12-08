@@ -17,7 +17,11 @@ set(SERVER_SOURCES
     src/Network/Broadcaster.cpp
     src/Gameplay/Mouvement.cpp
     src/Gameplay/Collisions.cpp
+    src/Gameplay/Enemies.cpp
+    src/Gameplay/LevelManager.cpp
+    src/Gameplay/Levels/Level1.cpp
     src/ECS/EntityFactory.cpp
+    src/ECS/SpawnSystem.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
 )

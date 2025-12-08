@@ -166,6 +166,38 @@ std::vector<uint8_t> BinaryProtocol::serializeMissileDispawn(int32_t id)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeEnemySpawn(int32_t id, float x, float y, uint8_t type)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_SPAWN));
+    writeInt32(buffer, id);
+    writeFloat(buffer, x);
+    writeFloat(buffer, y);
+    writeUint8(buffer, type);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeEnemyUpdate(const std::vector<EnemyPosition>& enemies)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_UPDATE));
+    writeInt32(buffer, static_cast<int32_t>(enemies.size()));
+    for (const auto& enemy : enemies) {
+        writeInt32(buffer, enemy.id);
+        writeFloat(buffer, enemy.x);
+        writeFloat(buffer, enemy.y);
+    }
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeEnemyDestroy(int32_t id)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_DESTROY));
+    writeInt32(buffer, id);
+    return buffer;
+}
+
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
     if (length < 1) {
@@ -332,6 +364,51 @@ int32_t BinaryProtocol::deserializeMissileDispawn(const uint8_t* data, size_t le
 {
     if (length < 5) {  // 1 byte type + 4 bytes id
         throw std::runtime_error("Invalid MISSILE_DISPAWN message: too short");
+    }
+    size_t offset = 1;
+    return readInt32(data, offset);
+}
+
+EnemySpawnData BinaryProtocol::deserializeEnemySpawn(const uint8_t* data, size_t length)
+{
+    if (length < 14) {  // 1 byte type + 4 (id) + 4 (x) + 4 (y) + 1 (type)
+        throw std::runtime_error("Invalid ENEMY_SPAWN message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    EnemySpawnData dataStruct;
+    dataStruct.id = readInt32(data, offset);
+    dataStruct.x = readFloat(data, offset);
+    dataStruct.y = readFloat(data, offset);
+    dataStruct.type = readUint8(data, offset);
+    return dataStruct;
+}
+
+std::vector<EnemyPosition> BinaryProtocol::deserializeEnemyUpdate(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes count
+        throw std::runtime_error("Invalid ENEMY_UPDATE message: too short");
+    }
+    size_t offset = 1;  // Skip message type
+    int32_t enemy_count = readInt32(data, offset);
+    std::vector<EnemyPosition> enemies;
+    enemies.reserve(enemy_count);
+    for (int32_t i = 0; i < enemy_count; ++i) {
+        if (offset + 12 > length) {  // 4 + 4 + 4 bytes per enemy
+            throw std::runtime_error("Invalid ENEMY_UPDATE message: incomplete enemy data");
+        }
+        EnemyPosition enemy;
+        enemy.id = readInt32(data, offset);
+        enemy.x = readFloat(data, offset);
+        enemy.y = readFloat(data, offset);
+        enemies.push_back(enemy);
+    }
+    return enemies;
+}
+
+int32_t BinaryProtocol::deserializeEnemyDestroy(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes id
+        throw std::runtime_error("Invalid ENEMY_DESTROY message: too short");
     }
     size_t offset = 1;
     return readInt32(data, offset);
