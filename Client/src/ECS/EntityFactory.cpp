@@ -145,8 +145,7 @@ namespace EntityFactory {
         return entity;
     }
 
-    entt::entity createEnemy(entt::registry& registry, int32_t network_id, float x, float y, uint8_t type,
-                            const std::map<uint8_t, const sf::Texture*>& enemy_textures)
+    entt::entity createEnemy(entt::registry& registry, int32_t network_id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& enemy_textures)
     {
         auto entity = registry.create();
         registry.emplace<Components::Position>(entity, x, y);
@@ -169,7 +168,7 @@ namespace EntityFactory {
         sprite.current_frame = 0;
         sprite.color_offset_y = 0;
         sprite.sprite.setTexture(*sprite.texture);
-        sprite.scale = 1.5f;
+        sprite.scale = 2.5f;
 
         if (enemy_type == Components::EnemyType::Basic) {
             sprite.total_frames = 7;
