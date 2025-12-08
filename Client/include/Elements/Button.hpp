@@ -42,11 +42,11 @@ class Button {
 
         ~Button() = default;
 
-        void render(sf::RenderWindow& window);
+        virtual void render(sf::RenderWindow& window);
         bool isClicked(int x, int y);
         bool isHovered(int x, int y);
 
-        void applyHover(bool hover);
+        virtual void applyHover(bool hover);
 
         void setPosition(const sf::Vector2f& position);
         void setTexture(const sf::Texture& texture);
@@ -55,4 +55,38 @@ class Button {
         void changehooverTexture(const sf::Texture& hoverTexture);
 
         std::string getName() const { return _name; }
+        sf::Sprite& getSprite() { return _sprite; }
+};
+
+class DynamicButton : public Button {
+private:
+    sf::Text _text;
+    sf::Font _font;
+    sf::Color _textColor;
+
+    float _defaultScale = 1.f;
+    float _hoverScale = 1.05f;
+
+    void centerText();
+
+public:
+    DynamicButton(const std::string& textureFile,
+                  const std::string& hoverTextureFile,
+                  const std::string& buttonName,
+                  const sf::Vector2f& position,
+                  const sf::Vector2f& size,
+                  const sf::Font& font,
+                  const std::string& displayedText,
+                  unsigned int charSize = 24,
+                  const sf::Color& textColor = sf::Color::White,
+                  const std::string& clickSoundFile = "assets/sound/button_click.ogg",
+                  const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
+
+    void setText(const std::string& newText);
+    void setTextColor(const sf::Color& color);
+    void setCharacterSize(unsigned int size);
+    void setFont(const sf::Font& font);
+
+    void render(sf::RenderWindow& window) override;
+    void applyHover(bool hover) override;
 };

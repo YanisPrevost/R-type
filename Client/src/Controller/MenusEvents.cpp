@@ -123,7 +123,11 @@ void GameController::handleServerListEvents(const sf::Event& event)
 {
     uint16_t port = _server_list_menu->handleEvents(const_cast<sf::Event&>(event), _window);
 
-    if (port != 0) {
+    if (_server_list_menu->is_back_button_clicked) {
+        _current_state = MAIN_MENU;
+        _server_list_menu->is_back_button_clicked = false;
+        return;
+    } else if (port != 0) {
         std::string ip = _connect_menu->getIpInput();
         _ecs_manager.clear();
         _client.connectToServer(ip, port);

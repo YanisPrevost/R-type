@@ -109,3 +109,76 @@ void Button::changehooverTexture(const sf::Texture& hoverTexture)
 {
     _hover_texture = hoverTexture;
 }
+
+DynamicButton::DynamicButton(const std::string& textureFile,
+                             const std::string& hoverTextureFile,
+                             const std::string& buttonName,
+                             const sf::Vector2f& position,
+                             const sf::Vector2f& size,
+                             const sf::Font& font,
+                             const std::string& displayedText,
+                             unsigned int charSize,
+                             const sf::Color& textColor,
+                             const std::string& clickSoundFile,
+                             const std::string& hoverSoundFile)
+    : Button(textureFile, hoverTextureFile, buttonName, position, size, clickSoundFile, hoverSoundFile),
+      _font(font),
+      _textColor(textColor)
+{
+    _text.setFont(_font);
+    _text.setString(displayedText);
+    _text.setFillColor(_textColor);
+    _text.setCharacterSize(charSize);
+
+    centerText();
+}
+
+void DynamicButton::setText(const std::string& newText) {
+    _text.setString(newText);
+    centerText();
+}
+
+void DynamicButton::setTextColor(const sf::Color& color) {
+    _textColor = color;
+    _text.setFillColor(_textColor);
+}
+
+void DynamicButton::setCharacterSize(unsigned int size) {
+    _text.setCharacterSize(size);
+    centerText();
+}
+
+void DynamicButton::setFont(const sf::Font& font) {
+    _font = font;
+    _text.setFont(_font);
+    centerText();
+}
+
+void DynamicButton::render(sf::RenderWindow& window) {
+    Button::render(window);
+    window.draw(_text);
+}
+
+void DynamicButton::centerText() {
+    const sf::Sprite& sprite = getSprite();
+    sf::FloatRect spriteBounds = sprite.getGlobalBounds();
+    sf::FloatRect textBounds = _text.getLocalBounds();
+
+    _text.setOrigin(textBounds.left + textBounds.width / 2.f,
+                    textBounds.top + textBounds.height / 2.f);
+
+    _text.setPosition(spriteBounds.left + spriteBounds.width / 2.f,
+                      spriteBounds.top + spriteBounds.height / 2.f);
+}
+
+void DynamicButton::applyHover(bool hover) {
+    Button::applyHover(hover);
+
+    if (hover) {
+        _text.setScale(_hoverScale, _hoverScale);
+    } else {
+        _text.setScale(_defaultScale, _defaultScale);
+    }
+
+    centerText();
+}
