@@ -40,6 +40,7 @@ ssize_t UdpSocket::receiveFrom(char* buffer, size_t buffer_size, struct sockaddr
     if (bytes_received < 0) {
         std::cerr << "[SERVER] Erreur lors de la réception: " << NetworkSocket::getLastErrorMessage() << std::endl;
         return -1;
+
     }
     return bytes_received;
 }
