@@ -51,17 +51,15 @@ void GameController::setupNetworkCallbacks()
     _client.setReadyStatesCallback([this](const std::map<int, bool>& ready_states) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, ready_states]() {
-            // Met à jour les états "ready" dans l'ECS
             auto& registry = _ecs_manager.getRegistry();
             for (const auto& [client_id, is_ready] : ready_states) {
                 auto entity = _ecs_manager.getEntityByClientId(client_id);
                 if (entity != entt::null && registry.valid(entity)) {
                     auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                    if (ready_comp) {
+                    if (ready_comp)
                         ready_comp->ready = is_ready;
-                    } else {
+                    else
                         registry.emplace<Components::IsReady>(entity, is_ready);
-                    }
                 }
             }
         });
