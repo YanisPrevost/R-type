@@ -13,6 +13,7 @@
 namespace Gameplay {
 
 class Level3 : public ILevel {
+
     private:
         std::vector<EnemySpawnDefinition> _spawnQueue;
         int32_t _nextEnemyId;

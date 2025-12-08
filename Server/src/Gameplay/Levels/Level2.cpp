@@ -30,7 +30,7 @@ namespace Gameplay {
                 auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy);
                 auto& netId = registry.get<Components::NetworkId>(entity);
                 if (broadcastCallback) {
-                    broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
+                    broadcastCallback(netId.id, spawnDef.x, spawnDef.y, static_cast<uint8_t>(spawnDef.type));
                 }
                 spawnDef.spawned = true;
             }

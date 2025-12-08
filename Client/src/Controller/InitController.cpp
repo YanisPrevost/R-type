@@ -56,14 +56,12 @@ void GameController::setupNetworkCallbacks()
     });
 
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
-        // Collect current player IDs
         std::set<int> current_ids;
         for (const auto& pair : ships) {
             current_ids.insert(pair.second.client_id);
         }
-        // Remove disconnected players
         auto& registry = _ecs_manager.getRegistry();
-        auto view = registry.view<Components::NetworkId>();
+        auto view = registry.view<Components::NetworkId, Components::Player>();
         std::vector<entt::entity> to_remove;
         for (auto entity : view) {
             auto& net_id = view.get<Components::NetworkId>(entity);
@@ -75,7 +73,6 @@ void GameController::setupNetworkCallbacks()
             auto& net_id = registry.get<Components::NetworkId>(entity);
             _ecs_manager.removePlayerShip(net_id.id);
         }
-        // Créer le shop si ce n'est pas déjà fait
         static bool shop_created = false;
         if (!shop_created && !ships.empty()) {
             _ecs_manager.createShop(_window_width, _window_height * 0.1f, _shop_texture);
@@ -111,5 +108,19 @@ void GameController::setupNetworkCallbacks()
 
     _client.setOnMissileDispawn([this](int32_t id) {
         _ecs_manager.removeMissile(id);
+    });
+
+    _client.setOnEnemySpawn([this](int32_t id, float x, float y, uint8_t type) {
+        _ecs_manager.createEnemy(id, x, y, type, _enemy_textures);
+    });
+
+    _client.setOnEnemyUpdate([this](const std::vector<BINARY::EnemyPosition>& enemies) {
+        for (const auto& enemy : enemies) {
+            _ecs_manager.updateEnemyPosition(enemy.id, enemy.x, enemy.y);
+        }
+    });
+
+    _client.setOnEnemyDestroy([this](int32_t id) {
+        _ecs_manager.removeEnemy(id);
     });
 }

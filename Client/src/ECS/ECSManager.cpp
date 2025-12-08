@@ -56,6 +56,41 @@ entt::entity ECSManager::createExplosion(float x, float y, int type, const sf::T
     return EntityFactory::createExplosion(_registry, x, y, type, texture);
 }
 
+entt::entity ECSManager::createEnemy(int32_t id, float x, float y, uint8_t type,
+                                    const std::map<uint8_t, const sf::Texture*>& enemy_textures)
+{
+    auto entity = EntityFactory::createEnemy(_registry, id, x, y, type, enemy_textures);
+    if (entity != entt::null) {
+        _enemies[id] = entity;
+    }
+    return entity;
+}
+
+void ECSManager::updateEnemyPosition(int32_t id, float x, float y)
+{
+    auto it = _enemies.find(id);
+    if (it != _enemies.end()) {
+        entt::entity entity = it->second;
+        if (_registry.valid(entity)) {
+            auto& pos = _registry.get<Components::Position>(entity);
+            pos.x = x;
+            pos.y = y;
+        }
+    }
+}
+
+void ECSManager::removeEnemy(int32_t id)
+{
+    auto it = _enemies.find(id);
+    if (it != _enemies.end()) {
+        entt::entity entity = it->second;
+        _enemies.erase(it);
+        if (_registry.valid(entity)) {
+            _registry.destroy(entity);
+        }
+    }
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);

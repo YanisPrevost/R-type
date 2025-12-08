@@ -73,9 +73,9 @@ namespace Components {
     };
 
     enum class EnemyType : uint8_t {
-        Basic = 1,
-        Fast = 2,
-        Tank = 3
+        Basic = 1,      // Ennemi de base
+        Fast = 2,       // Ennemi rapide
+        Tank = 3        // Ennemi résistant
     };
 
     struct EnemyTypeComponent {

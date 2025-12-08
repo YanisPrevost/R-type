@@ -22,8 +22,8 @@ namespace Gameplay {
         _spawnQueue.clear();
 
         _spawnQueue.emplace_back(2.0f, 1, 1920.0f, 200.0f, -150.0f, 0.0f);   // Basic
-        _spawnQueue.emplace_back(4.0f, 1, 1920.0f, 300.0f, -150.0f, 0.0f);   // Basic
-        _spawnQueue.emplace_back(6.0f, 1, 1920.0f, 400.0f, -150.0f, 0.0f);   // Basic
+        _spawnQueue.emplace_back(4.0f, 2, 1920.0f, 300.0f, -150.0f, 0.0f);   // Basic
+        _spawnQueue.emplace_back(6.0f, 3, 1920.0f, 400.0f, -150.0f, 0.0f);   // Basic
 
         std::cout << "[Level1] " << _spawnQueue.size() << " ennemis programmés" << std::endl;
     }
