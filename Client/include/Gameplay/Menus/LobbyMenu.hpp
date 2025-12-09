@@ -82,6 +82,7 @@ class LobbyMenu : public BaseMenu {
         void setClient(ManageClient* client) { _client = client; }
         void setReadyState(bool is_ready);
         void clearChat() { _chat_messages.clear(); }
+        void setShopOpen(bool open) { _is_shop_open = open; _just_opened = open; }
 
         int handleClick(int x, int y);
         bool handleHover(int x, int y);

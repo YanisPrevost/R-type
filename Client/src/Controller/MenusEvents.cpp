@@ -152,6 +152,7 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     if (event.type == sf::Event::KeyPressed) {
         _lobby_menu->handleShopInteraction(_ecs_manager.getRegistry(), event.key);
         if (event.key.code == sf::Keyboard::Escape) {
+            _lobby_menu->setShopOpen(false);
             _client.stop();
             _ecs_manager.clear();
             _current_state = MAIN_MENU;
