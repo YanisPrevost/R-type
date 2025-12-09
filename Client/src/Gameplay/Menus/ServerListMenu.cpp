@@ -27,7 +27,7 @@ ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageCl
 
     // No Lobby Text
     _noLobbyText.setFont(_retro);
-    _noLobbyText.setString("Aucun Lobby, créer en un");
+    _noLobbyText.setString("No lobbies available.");
     _noLobbyText.setCharacterSize(30);
     _noLobbyText.setFillColor(sf::Color(200, 200, 200));
 

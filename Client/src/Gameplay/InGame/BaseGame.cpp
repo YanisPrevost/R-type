@@ -86,7 +86,11 @@ void BaseGame::renderDeathScreen(sf::RenderWindow& window)
 {
     if (!_is_dead)
         return;
-    sf::RectangleShape overlay(sf::Vector2f(static_cast<float>(_window_width), static_cast<float>(_window_height)));
+    sf::View originalView = window.getView();
+    sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
+
+    window.setView(uiView);
+    sf::RectangleShape overlay(sf::Vector2f(1920, 1080));
     overlay.setFillColor(sf::Color(0, 0, 0, 180));
     window.draw(overlay);
     window.draw(_death_text);
@@ -94,6 +98,7 @@ void BaseGame::renderDeathScreen(sf::RenderWindow& window)
         _leave_button->render(window);
     if (_watch_button)
         _watch_button->render(window);
+    window.setView(originalView);
 }
 
 void BaseGame::handleDeathScreenClick(int x, int y, std::function<void()> onLeave, std::function<void()> onWatch)

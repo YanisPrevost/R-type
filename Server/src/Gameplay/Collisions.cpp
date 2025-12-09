@@ -24,22 +24,22 @@ namespace Systems {
     }
 
     void CollisionSystem::processMissileEnemyCollision(entt::entity missile_entity, entt::entity enemy_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id)
-        {
-            auto& enemy_pos = _registry.get<Components::Position>(enemy_entity);
-            const auto& enemy_hitbox = _registry.get<Components::Hitbox>(enemy_entity);
-            auto& enemy_health = _registry.get<Components::Health>(enemy_entity);
-            const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);
+    {
+        auto& enemy_pos = _registry.get<Components::Position>(enemy_entity);
+        const auto& enemy_hitbox = _registry.get<Components::Hitbox>(enemy_entity);
+        auto& enemy_health = _registry.get<Components::Health>(enemy_entity);
+        const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);
 
-            if (!checkAABBCollision(missile_pos.x, missile_pos.y, missile_hitbox.width, missile_hitbox.height, enemy_pos.x, enemy_pos.y, enemy_hitbox.width, enemy_hitbox.height)) {
-                return;
-            }
-            applyDamage(missile_entity, enemy_health);
-            notifyEnemyHit(enemy_net_id.id, missile_net_id.id, missile_type, enemy_health, enemy_pos);
-            _missiles_to_destroy.push_back(missile_entity);
-            if (enemy_health.current <= 0) {
-                _enemies_to_destroy.push_back(enemy_entity);
-            }
+        if (!checkAABBCollision(missile_pos.x, missile_pos.y, missile_hitbox.width, missile_hitbox.height, enemy_pos.x, enemy_pos.y, enemy_hitbox.width, enemy_hitbox.height)) {
+            return;
         }
+        applyDamage(missile_entity, enemy_health);
+        notifyEnemyHit(enemy_net_id.id, missile_net_id.id, missile_type, enemy_health, enemy_pos);
+        _missiles_to_destroy.push_back(missile_entity);
+        if (enemy_health.current <= 0) {
+            _enemies_to_destroy.push_back(enemy_entity);
+        }
+    }
 
     void CollisionSystem::applyDamage(entt::entity missile_entity, Components::Health& enemy_health)
     {

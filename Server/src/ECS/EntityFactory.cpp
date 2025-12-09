@@ -35,17 +35,17 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
     switch (type) {
         case Components::M_Type::Basic:
             speed = 1500.0f;
-            dmg = 100;
+            dmg = 20;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 12.0f); // 16x6 * 2
             break;
         case Components::M_Type::Rocket:
-            speed = 900.0f;
-            dmg = 100;
+            speed = 800.0f;
+            dmg = 60;
             registry.emplace<Components::Hitbox>(missile, 40.0f, 12.0f); // 20x6 * 2
             break;
         case Components::M_Type::Heavy:
             speed = 1000.0f;
-            dmg = 100;
+            dmg = 50;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 24.0f); // 16x12 * 2
             break;
     }
@@ -74,14 +74,12 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
 
     switch (enemyType) {
         case Components::EnemyType::Basic:
-            registry.emplace<Components::Health>(entity, 70);
+            registry.emplace<Components::Health>(entity, 20);
             registry.emplace<Components::Hitbox>(entity, 52.5f, 60.0f); // 21x24 * 2.5
-            registry.emplace<Components::Damage>(entity, 10);
             break;
         case Components::EnemyType::Fast:
             registry.emplace<Components::Health>(entity, 50);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 85.0f); // 33x34 * 2.5
-            registry.emplace<Components::Damage>(entity, 15);
             break;
         case Components::EnemyType::Tank:
             registry.emplace<Components::Health>(entity, 150);
