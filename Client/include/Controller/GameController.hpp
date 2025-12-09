@@ -111,7 +111,7 @@ class GameController {
         void handleLobbyEvents(const sf::Event& event);
 
         // Game event handler (Level gameplay)
-        void handleGameEvents(const sf::Event& event);
+        void handleGameEvents(const sf::Event& event, sf::RenderWindow& window);
         void handleGameStart(int32_t level);
 
         // Player input handling

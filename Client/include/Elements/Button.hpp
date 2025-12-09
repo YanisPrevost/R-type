@@ -59,34 +59,34 @@ class Button {
 };
 
 class DynamicButton : public Button {
-private:
-    sf::Text _text;
-    sf::Font _font;
-    sf::Color _textColor;
+    private:
+        sf::Text _text;
+        sf::Font _font;
+        sf::Color _textColor;
 
-    float _defaultScale = 1.f;
-    float _hoverScale = 1.05f;
+        float _defaultScale = 1.f;
+        float _hoverScale = 1.05f;
 
-    void centerText();
+        void centerText();
 
-public:
-    DynamicButton(const std::string& textureFile,
-                  const std::string& hoverTextureFile,
-                  const std::string& buttonName,
-                  const sf::Vector2f& position,
-                  const sf::Vector2f& size,
-                  const sf::Font& font,
-                  const std::string& displayedText,
-                  unsigned int charSize = 24,
-                  const sf::Color& textColor = sf::Color::White,
-                  const std::string& clickSoundFile = "assets/sound/button_click.ogg",
-                  const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
+    public:
+        DynamicButton(const std::string& textureFile,
+            const std::string& hoverTextureFile,
+            const std::string& buttonName,
+            const sf::Vector2f& position,
+            const sf::Vector2f& size,
+            const sf::Font& font,
+            const std::string& displayedText,
+            unsigned int charSize = 24,
+            const sf::Color& textColor = sf::Color::White,
+            const std::string& clickSoundFile = "assets/sound/button_click.ogg",
+            const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
 
-    void setText(const std::string& newText);
-    void setTextColor(const sf::Color& color);
-    void setCharacterSize(unsigned int size);
-    void setFont(const sf::Font& font);
+        void setText(const std::string& newText);
+        void setTextColor(const sf::Color& color);
+        void setCharacterSize(unsigned int size);
+        void setFont(const sf::Font& font);
 
-    void render(sf::RenderWindow& window) override;
-    void applyHover(bool hover) override;
+        void render(sf::RenderWindow& window) override;
+        void applyHover(bool hover) override;
 };

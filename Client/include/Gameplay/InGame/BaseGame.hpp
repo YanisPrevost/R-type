@@ -13,6 +13,8 @@
 #include <string>
 #include <iostream>
 #include "BackgroundParallax.hpp"
+#include "../../Elements/Button.hpp"
+#include <memory>
 
 class BaseGame
 {
@@ -28,6 +30,12 @@ class BaseGame
 
         BackgroundParallax _background;
 
+        // Death screen
+        bool _is_dead;
+        sf::Text _death_text;
+        std::unique_ptr<DynamicButton> _leave_button;
+        std::unique_ptr<DynamicButton> _watch_button;
+
     public:
         BaseGame(unsigned int width, unsigned int height);
         virtual ~BaseGame() = default;
@@ -37,4 +45,10 @@ class BaseGame
         virtual void render(sf::RenderWindow& window) = 0;
 
         void loadFont();
+        void initializeDeathScreen();
+        void showDeathScreen();
+        void hideDeathScreen();
+        bool isDeathScreenVisible() const { return _is_dead; }
+        void renderDeathScreen(sf::RenderWindow& window);
+        void handleDeathScreenClick(int x, int y, std::function<void()> onLeave, std::function<void()> onWatch);
 };

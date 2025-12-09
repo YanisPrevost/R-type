@@ -224,6 +224,9 @@ void GameController::setupNetworkCallbacks()
                     auto& sprite = registry.get<Components::Sprite>(player_entity);
                     sprite.sprite.setColor(sf::Color::Transparent);
                 }
+                if (player_id == _client.getClientId() && _game) {
+                    _game->showDeathScreen();
+                }
             }
         });
     });
