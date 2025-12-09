@@ -106,6 +106,9 @@ void GameController::handleEvents()
         if (event.type == sf::Event::Resized) {
             _window_width = event.size.width;
             _window_height = event.size.height;
+            if (_window_width < MIN_WIDTH || _window_height < MAX_HEIGHT) {
+                _window.setSize(sf::Vector2u(MIN_WIDTH, MAX_HEIGHT));
+            }
             _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
             _home_menu->updatePositions(1920, 1080);
             _settings_menu->updatePositions(1920, 1080);
@@ -113,6 +116,9 @@ void GameController::handleEvents()
             _server_list_menu->updatePositions(1920, 1080);
             _lobby_menu->updatePositions(1920, 1080);
             _game->updatePositions(1920, 1080);
+        }
+        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::F11) {
+            toggleFullscreen();
         }
         switch (_current_state) {
             case MAIN_MENU:
@@ -226,4 +232,22 @@ void GameController::processPendingActions()
         action();
     }
     _pending_actions.clear();
+}
+
+void GameController::toggleFullscreen()
+{
+    static bool is_fullscreen = false;
+    _window.close();
+    if (is_fullscreen) {
+        _window.create(sf::VideoMode(_window_width, _window_height), "R-Type");
+        _window.setFramerateLimit(60);
+    } else {
+        sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+        _window.create(sf::VideoMode(desktop.width, desktop.height), "R-Type", sf::Style::Fullscreen);
+        _window_width = desktop.width;
+        _window_height = desktop.height;
+        _window.setFramerateLimit(60);
+    }
+    is_fullscreen = !is_fullscreen;
+    _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
 }

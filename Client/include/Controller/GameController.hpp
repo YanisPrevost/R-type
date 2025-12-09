@@ -29,6 +29,9 @@
 #include <functional>
 #include <vector>
 
+#define MIN_WIDTH 800
+#define MAX_HEIGHT 600
+
 class GameController {
     public:
         enum GameState {
@@ -123,6 +126,7 @@ class GameController {
         void render();
 
         void changeWindowRatio(float ratioX, float ratioY, unsigned int baseHeight);
+        void toggleFullscreen();
 
     public:
         GameController(ManageClient& client);
