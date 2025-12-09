@@ -61,7 +61,7 @@ void HomeMenu::spawnSpaceship()
 
     ship.sprite.setTexture(_spaceships_texture);
     ship.sprite.setTextureRect(sf::IntRect(0, shipRow * spriteHeight, spriteWidth, spriteHeight));
-    ship.sprite.setPosition(-spriteWidth, static_cast<float>(std::rand() % _window_height));
+    ship.sprite.setPosition(-spriteWidth * 10, static_cast<float>(std::rand() % _window_height));
 
     float scale = 2.0f + static_cast<float>(std::rand() % 3);
     ship.sprite.setScale(scale, scale);
