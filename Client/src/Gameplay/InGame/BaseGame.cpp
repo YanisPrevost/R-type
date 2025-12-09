@@ -17,7 +17,6 @@ BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(widt
     _background.setLayerSpeed(0, 100);
     _background.setLayerSpeed(1, 200);
     initializeDeathScreen();
-
 }
 
 void BaseGame::loadFont()
@@ -83,11 +82,11 @@ void BaseGame::hideDeathScreen()
     _is_dead = false;
 }
 
-void BaseGame::renderDeathScreen(sf::RenderWindow& window)
+void BaseGame::renderDeathScreen(sf::RenderWindow& window, float width, float height)
 {
     if (!_is_dead)
         return;
-    sf::RectangleShape overlay(sf::Vector2f(_window_width, _window_height));
+    sf::RectangleShape overlay(sf::Vector2f(width, height));
 
     overlay.setFillColor(sf::Color(0, 0, 0, 180));
     window.draw(overlay);
