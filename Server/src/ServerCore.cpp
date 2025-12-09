@@ -61,6 +61,10 @@ bool ServerCore::waitForNetworkActivity()
 
 void ServerCore::updateSystems(float deltaTime)
 {
+    //collision
+    Systems::CollisionDetection(_registry, [this](const BINARY::EnemyHitData& hit) {
+        _message_handler->getBroadcaster()->broadcastEnemyHit(hit);});
+    // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);
     for (auto entity : dead_entities) {
         if (_registry.any_of<Components::Missile>(entity)) {

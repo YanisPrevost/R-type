@@ -58,6 +58,8 @@ void GameController::loadSharedResources()
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_2.png" << std::endl;
     if (!_missile3_texture.loadFromFile("assets/spaceship/missiles/Charge_3.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_3.png" << std::endl;
+    if (!_explode1_texture.loadFromFile("assets/spaceship/missiles/Explode_1.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_1.png" << std::endl;
     if (!_explode2_texture.loadFromFile("assets/spaceship/missiles/Explode_2.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_2.png" << std::endl;
     if (!_explode3_texture.loadFromFile("assets/spaceship/missiles/Explode_3.png"))

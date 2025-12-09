@@ -39,4 +39,9 @@ namespace Systems {
             static void update(entt::registry& registry, float vertical_input);
     };
 
+    class FlashSystem {
+        public:
+            static void update(entt::registry& registry);
+    };
+
 } // namespace Systems

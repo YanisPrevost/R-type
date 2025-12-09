@@ -65,6 +65,7 @@ class ManageClient {
         void setOnEnemySpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
         void setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback);
         void setOnEnemyDestroy(std::function<void(int32_t)> callback);
+        void setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback);
 
         // Lobby methods
         void requestLobbyList();

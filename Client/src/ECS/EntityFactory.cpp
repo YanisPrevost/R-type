@@ -124,7 +124,13 @@ namespace EntityFactory {
         sprite.sprite.setTexture(texture);
         sprite.scale = 1.0f;
 
-        if (type == 2) {
+        if (type == 1) {
+            sprite.total_frames = 5;
+            sprite.frame_width = 32;
+            sprite.frame_height = 31;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 32, 31));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot, true);
+        } else if (type == 2) {
             sprite.total_frames = 4;
             sprite.frame_width = 16;
             sprite.frame_height = 14;

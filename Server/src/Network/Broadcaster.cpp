@@ -143,3 +143,9 @@ void Broadcaster::broadcastEnemyDestroy(int32_t id)
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemyDestroy(id);
     broadcastToAll(data);
 }
+
+void Broadcaster::broadcastEnemyHit(const BINARY::EnemyHitData& hit)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemyHit(hit);
+    broadcastToAll(data);
+}

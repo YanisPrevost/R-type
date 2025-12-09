@@ -193,4 +193,31 @@ namespace Systems {
         }
     }
 
+    void FlashSystem::update(entt::registry& registry)
+    {
+        auto view = registry.view<Components::Sprite, Components::FlashEffect>();
+
+        for (auto entity : view) {
+            auto& sprite = view.get<Components::Sprite>(entity);
+            auto& flash = view.get<Components::FlashEffect>(entity);
+
+            if (flash.active) {
+                float elapsed = flash.clock.getElapsedTime().asSeconds();
+                if (elapsed >= flash.duration) {
+                    sprite.sprite.setColor(flash.original_color);
+                    flash.active = false;
+                } else {
+                    float t = elapsed / flash.duration;
+                    sf::Color current_color(
+                        static_cast<sf::Uint8>(flash.flash_color.r + (flash.original_color.r - flash.flash_color.r) * t),
+                        static_cast<sf::Uint8>(flash.flash_color.g + (flash.original_color.g - flash.flash_color.g) * t),
+                        static_cast<sf::Uint8>(flash.flash_color.b + (flash.original_color.b - flash.flash_color.b) * t),
+                        255
+                    );
+                    sprite.sprite.setColor(current_color);
+                }
+            }
+        }
+    }
+
 } // namespace Systems

@@ -34,6 +34,7 @@ class ECSManager {
         entt::entity createEnemy(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& enemy_textures);
         void updateEnemyPosition(int32_t id, float x, float y);
         void removeEnemy(int32_t id);
+        entt::entity getEnemyEntity(int32_t id);
 
         void update(float dt, float window_width = 0, float window_height = 0);
         void render(sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0);
