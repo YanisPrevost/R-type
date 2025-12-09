@@ -7,6 +7,7 @@
 
 #include "../../include/ECS/EntityFactory.hpp"
 #include <string>
+#include <iostream>
 
 entt::entity EntityFactory::createPlayer(entt::registry& registry, int networkId)
 {
@@ -31,18 +32,18 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
 
     switch (type) {
         case Components::M_Type::Basic:
-            speed = 600.0f;
-            dmg = 10;
+            speed = 1500.0f;
+            dmg = 100;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 12.0f); // 16x6 * 2
             break;
         case Components::M_Type::Rocket:
-            speed = 600.0f;
-            dmg = 30;
+            speed = 900.0f;
+            dmg = 100;
             registry.emplace<Components::Hitbox>(missile, 40.0f, 12.0f); // 20x6 * 2
             break;
         case Components::M_Type::Heavy:
-            speed = 500.0f;
-            dmg = 60;
+            speed = 1000.0f;
+            dmg = 100;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 24.0f); // 16x12 * 2
             break;
     }

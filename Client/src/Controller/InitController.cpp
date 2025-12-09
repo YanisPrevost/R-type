@@ -179,6 +179,7 @@ void GameController::setupNetworkCallbacks()
                     if (missile_type == 1)  _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
                     else if (missile_type == 2)  _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
                     else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
+                    _ecs_manager.removeEnemy(enemy_id);
                 }
             }
         });

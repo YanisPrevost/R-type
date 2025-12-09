@@ -233,6 +233,10 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
     int32_t missile_id = _next_missile_id++;
     _entity_to_missile_id[missile] = missile_id;
+    
+    // Ajouter le NetworkId au missile pour la détection de collision
+    _registry.emplace<Components::NetworkId>(missile, missile_id);
+    
     float speed = 0.0f;
     if (_registry.all_of<Components::Velocity>(missile)) {
         speed = _registry.get<Components::Velocity>(missile).vx;

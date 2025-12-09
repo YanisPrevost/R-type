@@ -429,7 +429,7 @@ std::vector<uint8_t> BinaryProtocol::serializeEnemyHit(const EnemyHitData& hit)
 
 EnemyHitData BinaryProtocol::deserializeEnemyHit(const uint8_t* data, size_t length)
 {
-    if (length < 23) { // 1 + 4 + 4 + 1 + 4 + 4 + 4
+    if (length < 22) { // 1 + 4 + 4 + 1 + 4 + 4 + 4 = 22
         throw std::runtime_error("Invalid ENEMY_HIT message: too short");
     }
     size_t offset = 1;
