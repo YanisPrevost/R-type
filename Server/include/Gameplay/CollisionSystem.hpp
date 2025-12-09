@@ -20,17 +20,22 @@ namespace Systems {
         private:
             entt::registry& _registry;
             CollisionCallback _callback;
+            PlayerCollisionCallback _player_callback;
+            PlayerDeathCallback _death_callback;
             std::vector<entt::entity> _missiles_to_destroy;
             std::vector<entt::entity> _enemies_to_destroy;
             static bool checkAABBCollision(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2);
             void processMissileEnemyCollision(entt::entity missile_entity, entt::entity enemy_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id);
+            void processPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity, const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::NetworkId& player_net_id);
             void applyDamage(entt::entity missile_entity, Components::Health& enemy_health);
             void notifyEnemyHit(int32_t enemy_id, int32_t missile_id, const Components::Missile_type& missile_type, const Components::Health& enemy_health, const Components::Position& enemy_pos);
+            void notifyPlayerCollision(int32_t player_id, int32_t enemy_id, int damage, const Components::Health& player_health, const Components::Position& collision_pos);
             void checkMissileCollisions();
+            void checkPlayerCollisions();
             void destroyMarkedEntities();
 
         public:
-            CollisionSystem(entt::registry& registry, CollisionCallback callback);
+            CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback);
             void process();
     };
 } // namespace Systems

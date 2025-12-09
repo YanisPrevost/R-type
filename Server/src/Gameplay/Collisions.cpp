@@ -6,7 +6,10 @@
 */
 
 #include "../../include/Gameplay/CollisionSystem.hpp"
+#include "../../include/ServerConfig.hpp"
 #include <algorithm>
+#include <iostream>
+#include <chrono>
 
 namespace Systems {
 
@@ -15,7 +18,8 @@ namespace Systems {
         return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
     }
 
-    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback) : _registry(registry), _callback(callback)
+    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback)
+        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback)
     {
     }
 
@@ -63,6 +67,70 @@ namespace Systems {
         _callback(hit_data);
     }
 
+    void CollisionSystem::processPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity, const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::NetworkId& player_net_id)
+    {
+        if (_registry.any_of<Components::Dead>(player_entity)) {
+            return;
+        }
+        auto& enemy_pos = _registry.get<Components::Position>(enemy_entity);
+        const auto& enemy_hitbox = _registry.get<Components::Hitbox>(enemy_entity);
+        const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);
+        auto& player_health = _registry.get<Components::Health>(player_entity);
+
+        if (!checkAABBCollision(player_pos.x, player_pos.y, player_hitbox.width, player_hitbox.height, enemy_pos.x, enemy_pos.y, enemy_hitbox.width, enemy_hitbox.height)) {
+            return;
+        }
+        auto* cooldown = _registry.try_get<Components::CollisionCooldown>(player_entity);
+        if (!cooldown) {
+            cooldown = &_registry.emplace<Components::CollisionCooldown>(player_entity);
+        }
+
+        static auto start_time = std::chrono::steady_clock::now();
+        auto current_time_point = std::chrono::steady_clock::now();
+        float current_time = std::chrono::duration<float>(current_time_point - start_time).count();
+        auto it = cooldown->last_collision_time.find(enemy_net_id.id);
+        if (it != cooldown->last_collision_time.end()) {
+            float time_since_last = current_time - it->second;
+            if (time_since_last < cooldown->cooldown_duration) {
+                return;
+            }
+        }
+        player_health.current -= ServerConfig::COLLISION_DAMAGE;
+        if (player_health.current < 0) {
+            player_health.current = 0;
+        }
+        cooldown->last_collision_time[enemy_net_id.id] = current_time;
+        notifyPlayerCollision(player_net_id.id, enemy_net_id.id, ServerConfig::COLLISION_DAMAGE, player_health, player_pos);
+        if (player_health.current <= 0) {
+            std::cout << "[COLLISION] Player " << player_net_id.id << " died from collision with Enemy " << enemy_net_id.id << "!" << std::endl;
+            if (!_registry.any_of<Components::Dead>(player_entity)) {
+                _registry.emplace<Components::Dead>(player_entity);
+            }
+            if (_death_callback) {
+                BINARY::PlayerDeathData death_data;
+                death_data.player_id = player_net_id.id;
+                death_data.x = player_pos.x;
+                death_data.y = player_pos.y;
+                _death_callback(death_data);
+            }
+        }
+    }
+
+    void CollisionSystem::notifyPlayerCollision(int32_t player_id, int32_t enemy_id, int damage, const Components::Health& player_health, const Components::Position& collision_pos)
+    {
+        if (!_player_callback)
+            return;
+        BINARY::PlayerCollisionData collision_data;
+        collision_data.player_id = player_id;
+        collision_data.enemy_id = enemy_id;
+        collision_data.damage = damage;
+        collision_data.remaining_hp = player_health.current;
+        collision_data.x = collision_pos.x;
+        collision_data.y = collision_pos.y;
+
+        _player_callback(collision_data);
+    }
+
     void CollisionSystem::checkMissileCollisions()
     {
         auto missile_view = _registry.view<Components::Missile, Components::Position, Components::Hitbox, Components::Missile_type, Components::NetworkId>();
@@ -79,6 +147,22 @@ namespace Systems {
                 if (std::find(_missiles_to_destroy.begin(), _missiles_to_destroy.end(), missile_entity) != _missiles_to_destroy.end()) {
                     break;
                 }
+            }
+        }
+    }
+
+    void CollisionSystem::checkPlayerCollisions()
+    {
+        auto player_view = _registry.view<Components::Player, Components::Position, Components::Hitbox, Components::Health, Components::NetworkId>();
+        auto enemy_view = _registry.view<Components::Enemy, Components::Position, Components::Hitbox, Components::NetworkId>();
+
+        for (auto player_entity : player_view) {
+            const auto& player_pos = player_view.get<Components::Position>(player_entity);
+            const auto& player_hitbox = player_view.get<Components::Hitbox>(player_entity);
+            const auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
+
+            for (auto enemy_entity : enemy_view) {
+                processPlayerEnemyCollision(player_entity, enemy_entity, player_pos, player_hitbox, player_net_id);
             }
         }
     }
@@ -102,12 +186,13 @@ namespace Systems {
         _missiles_to_destroy.clear();
         _enemies_to_destroy.clear();
         checkMissileCollisions();
+        checkPlayerCollisions();
         destroyMarkedEntities();
     }
 
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback)
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback)
     {
-        CollisionSystem system(registry, callback);
+        CollisionSystem system(registry, callback, playerCallback, deathCallback);
         system.process();
     }
 

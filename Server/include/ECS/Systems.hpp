@@ -17,5 +17,7 @@ namespace Systems
     std::vector<entt::entity> Movement(entt::registry& registry, float deltaTime);
     void EnemyMovement(entt::registry& registry, float deltaTime);
     using CollisionCallback = std::function<void(const BINARY::EnemyHitData&)>;
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback);
+    using PlayerCollisionCallback = std::function<void(const BINARY::PlayerCollisionData&)>;
+    using PlayerDeathCallback = std::function<void(const BINARY::PlayerDeathData&)>;
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback);
 }

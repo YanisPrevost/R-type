@@ -184,4 +184,47 @@ void GameController::setupNetworkCallbacks()
             }
         });
     });
+
+    _client.setOnPlayerCollision([this](int32_t player_id, int32_t damage, int32_t remaining_hp, float x, float y) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, player_id, damage, remaining_hp, x, y]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto player_entity = _ecs_manager.getEntityByClientId(player_id);
+            if (player_entity != entt::null && registry.valid(player_entity)) {
+                // Mettre à jour les HP des joueurs
+                if (registry.any_of<Components::Health>(player_entity)) {
+                    auto& health = registry.get<Components::Health>(player_entity);
+                    health.current = remaining_hp;
+                } else
+                    registry.emplace<Components::Health>(player_entity, remaining_hp);
+                if (!registry.any_of<Components::FlashEffect>(player_entity))
+                    registry.emplace<Components::FlashEffect>(player_entity, 0.1f, sf::Color::Red);
+                auto& flash = registry.get<Components::FlashEffect>(player_entity);
+                if (registry.any_of<Components::Sprite>(player_entity)) {
+                    auto& sprite = registry.get<Components::Sprite>(player_entity);
+                    flash.original_color = sprite.sprite.getColor();
+                    sprite.sprite.setColor(flash.flash_color);
+                    flash.active = true;
+                    flash.clock.restart();
+                }
+            }
+        });
+    });
+
+    _client.setOnPlayerDeath([this](int32_t player_id) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, player_id]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto player_entity = _ecs_manager.getEntityByClientId(player_id);
+            if (player_entity != entt::null && registry.valid(player_entity)) {
+                if (!registry.any_of<Components::Dead>(player_entity)) {
+                    registry.emplace<Components::Dead>(player_entity);
+                }
+                if (registry.any_of<Components::Sprite>(player_entity)) {
+                    auto& sprite = registry.get<Components::Sprite>(player_entity);
+                    sprite.sprite.setColor(sf::Color::Transparent);
+                }
+            }
+        });
+    });
 }

@@ -443,6 +443,58 @@ EnemyHitData BinaryProtocol::deserializeEnemyHit(const uint8_t* data, size_t len
     return hit;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializePlayerCollision(const PlayerCollisionData& collision)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_COLLISION));
+    writeInt32(buffer, collision.player_id);
+    writeInt32(buffer, collision.enemy_id);
+    writeInt32(buffer, collision.damage);
+    writeInt32(buffer, collision.remaining_hp);
+    writeFloat(buffer, collision.x);
+    writeFloat(buffer, collision.y);
+    return buffer;
+}
+
+PlayerCollisionData BinaryProtocol::deserializePlayerCollision(const uint8_t* data, size_t length)
+{
+    if (length < 25) { // 1 + 4 + 4 + 4 + 4 + 4 + 4 = 25
+        throw std::runtime_error("Invalid PLAYER_COLLISION message: too short");
+    }
+    size_t offset = 1;
+    PlayerCollisionData collision;
+    collision.player_id = readInt32(data, offset);
+    collision.enemy_id = readInt32(data, offset);
+    collision.damage = readInt32(data, offset);
+    collision.remaining_hp = readInt32(data, offset);
+    collision.x = readFloat(data, offset);
+    collision.y = readFloat(data, offset);
+    return collision;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePlayerDeath(const PlayerDeathData& death)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_DEATH));
+    writeInt32(buffer, death.player_id);
+    writeFloat(buffer, death.x);
+    writeFloat(buffer, death.y);
+    return buffer;
+}
+
+PlayerDeathData BinaryProtocol::deserializePlayerDeath(const uint8_t* data, size_t length)
+{
+    if (length < 13) { // 1 + 4 + 4 + 4 = 13
+        throw std::runtime_error("Invalid PLAYER_DEATH message: too short");
+    }
+    size_t offset = 1;
+    PlayerDeathData death;
+    death.player_id = readInt32(data, offset);
+    death.x = readFloat(data, offset);
+    death.y = readFloat(data, offset);
+    return death;
+}
+
 std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
 {
     std::vector<uint8_t> buffer;
