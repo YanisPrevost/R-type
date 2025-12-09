@@ -66,11 +66,9 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
     registry.emplace<Components::NetworkId>(entity, networkId);
     registry.emplace<Components::Enemy>(entity);
 
-    // Type d'ennemi
     Components::EnemyType enemyType = static_cast<Components::EnemyType>(type);
     registry.emplace<Components::EnemyTypeComponent>(entity, enemyType);
 
-    // Stats selon le type
     switch (enemyType) {
         case Components::EnemyType::Basic:
             registry.emplace<Components::Health>(entity, 70);

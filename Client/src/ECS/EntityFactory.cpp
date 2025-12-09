@@ -40,7 +40,6 @@ namespace EntityFactory {
         image.scale = 2.0f;
         image.sprite.setScale(image.scale, image.scale);
         image.sprite.setTextureRect(sf::IntRect(2 * 33, image.color_offset_y, 33, 18));
-
         registry.emplace<Components::VerticalMovementState>(entity);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
