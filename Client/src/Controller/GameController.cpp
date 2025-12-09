@@ -48,36 +48,26 @@ void GameController::initWindow()
 
 void GameController::loadSharedResources()
 {
-    if (!_ship_texture.loadFromFile("assets/spaceship/Default/default.png")) {
+    if (!_ship_texture.loadFromFile("assets/spaceship/Default/default.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Default/default.png" << std::endl;
-    }
-    if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png")) {
+    if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/shop/ship_skin.png" << std::endl;
-    }
-    if (!_missile1_texture.loadFromFile("assets/spaceship/missiles/Charge_1.png")) {
+    if (!_missile1_texture.loadFromFile("assets/spaceship/missiles/Charge_1.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_1.png" << std::endl;
-    }
-    if (!_missile2_texture.loadFromFile("assets/spaceship/missiles/Charge_2.png")) {
+    if (!_missile2_texture.loadFromFile("assets/spaceship/missiles/Charge_2.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_2.png" << std::endl;
-    }
-    if (!_missile3_texture.loadFromFile("assets/spaceship/missiles/Charge_3.png")) {
+    if (!_missile3_texture.loadFromFile("assets/spaceship/missiles/Charge_3.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Charge_3.png" << std::endl;
-    }
-    if (!_explode2_texture.loadFromFile("assets/spaceship/missiles/Explode_2.png")) {
+    if (!_explode2_texture.loadFromFile("assets/spaceship/missiles/Explode_2.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_2.png" << std::endl;
-    }
-    if (!_explode3_texture.loadFromFile("assets/spaceship/missiles/Explode_3.png")) {
+    if (!_explode3_texture.loadFromFile("assets/spaceship/missiles/Explode_3.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/Explode_3.png" << std::endl;
-    }
-    if (!_enemie1_texture.loadFromFile("assets/spaceship/Enemies/enemie1.png")) {
+    if (!_enemie1_texture.loadFromFile("assets/spaceship/Enemies/enemie1.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie1.png" << std::endl;
-    }
-    if (!_enemie2_texture.loadFromFile("assets/spaceship/Enemies/enemie2.png")) {
+    if (!_enemie2_texture.loadFromFile("assets/spaceship/Enemies/enemie2.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie2.png" << std::endl;
-    }
-    if (!_enemie3_texture.loadFromFile("assets/spaceship/Enemies/enemie3.png")) {
+    if (!_enemie3_texture.loadFromFile("assets/spaceship/Enemies/enemie3.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie3.png" << std::endl;
-    }
     _enemy_textures = {
         {1, &_enemie1_texture},
         {2, &_enemie2_texture},
