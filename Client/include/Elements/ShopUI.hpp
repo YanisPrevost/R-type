@@ -33,6 +33,7 @@ class ShopUI {
         ~ShopUI() = default;
 
         void render(sf::RenderWindow& window);
+        void update(sf::RenderWindow& window);
         void setPosition(const sf::Vector2f& position);
         void openShop();
         void closeShop();

@@ -140,6 +140,7 @@ void LobbyMenu::render(sf::RenderWindow& window)
     window.draw(_info_text);
     window.draw(_ready_count_text);
     if (_is_shop_open) {
+        _shop_ui.update(window);
         _shop_ui.render(window);
     }
     _ready_button.render(window);

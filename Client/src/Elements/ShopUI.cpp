@@ -43,6 +43,18 @@ void ShopUI::render(sf::RenderWindow& window)
     }
 }
 
+void ShopUI::update(sf::RenderWindow& window)
+{
+    sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+    sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mousePos);
+
+    _item1_button.applyHover(_item1_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+    _item2_button.applyHover(_item2_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+    _item3_button.applyHover(_item3_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+    _item4_button.applyHover(_item4_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+    _buy_button.applyHover(_buy_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+}
+
 void ShopUI::setPosition(const sf::Vector2f& position)
 {
     _background_sprite.setPosition(position);
@@ -63,4 +75,3 @@ void ShopUI::closeShop()
 {
     _is_shop_open = false;
 }
-
