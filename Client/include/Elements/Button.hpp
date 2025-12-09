@@ -40,7 +40,7 @@ class Button {
             const std::string& clickSoundFile = "assets/sound/button_click.ogg",
             const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
 
-        ~Button() = default;
+        virtual ~Button() = default;
 
         virtual void render(sf::RenderWindow& window);
         bool isClicked(int x, int y);

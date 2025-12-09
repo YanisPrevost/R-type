@@ -157,7 +157,9 @@ void GameController::handleLobbyEvents(const sf::Event& event)
             _current_state = MAIN_MENU;
         }
         if (event.key.code == sf::Keyboard::Enter) {
-            _lobby_menu->activateChat();
+            if (!_lobby_menu->isSendingMessage()) {
+                _lobby_menu->activateChat();
+            }
         }
     }
 

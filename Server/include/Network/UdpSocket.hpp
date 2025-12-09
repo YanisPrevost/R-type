@@ -19,7 +19,6 @@ class UdpSocket {
         NetworkSocket::socket_t _socket;
         struct sockaddr_in _address;
         int _port;
-        bool _is_debug_mode;
 
     public:
         UdpSocket(int port, bool debug_mode = false);

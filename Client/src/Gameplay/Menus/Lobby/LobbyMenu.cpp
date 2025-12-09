@@ -277,6 +277,10 @@ void LobbyMenu::renderChatMessages(sf::RenderWindow& window)
 
 void LobbyMenu::handleChatInput(sf::Uint32 unicode)
 {
+    if (_just_opened) {
+        _just_opened = false;
+        return;
+    }
     if (_chat_input.isActive()) {
         if (unicode == 13 || unicode == 10) {  // Enter key (CR or LF)
             sendChatMessage();
@@ -302,6 +306,8 @@ void LobbyMenu::sendChatMessage()
     std::string message = _chat_input.getValue();
 
     if (message.empty() || message == "Type message...") {
+        _chat_input.setActive(false);
+        _is_sending_message = false;
         return;
     }
 
@@ -320,6 +326,7 @@ void LobbyMenu::activateChat()
 {
     _chat_input.setActive(true);
     _is_sending_message = true;
+    _just_opened = true;
 }
 
 void LobbyMenu::setReadyState(bool is_ready)

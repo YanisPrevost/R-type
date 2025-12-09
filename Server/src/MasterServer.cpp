@@ -9,7 +9,7 @@
 #include <iostream>
 
 MasterServer::MasterServer(int port, bool debugMode)
-    : _socket(port, debugMode), _debugMode(debugMode), _running(false), _basePort(port)
+    : _socket(port, debugMode), _debugMode(debugMode), _running(false)
 {
     _socket.bind();
     _lobbyManager = std::make_unique<LobbyManager>(port, debugMode);

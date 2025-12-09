@@ -9,7 +9,7 @@
 #include <stdexcept>
 
 UdpSocket::UdpSocket(int port, bool debug_mode)
-    : _port(port), _is_debug_mode(debug_mode)
+    : _port(port)
 {
     NetworkSocket::initializeNetworking();
     _socket = NetworkSocket::createUdpSocket();

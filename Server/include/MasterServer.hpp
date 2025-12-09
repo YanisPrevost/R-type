@@ -43,6 +43,5 @@ class MasterServer {
         UdpSocket _socket;
         bool _debugMode;
         std::atomic<bool> _running;
-        uint16_t _basePort;
         std::unique_ptr<LobbyManager> _lobbyManager;
 };

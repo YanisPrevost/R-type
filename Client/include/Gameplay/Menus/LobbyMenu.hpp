@@ -51,6 +51,7 @@ class LobbyMenu : public BaseMenu {
         bool _is_shop_open;
         bool _is_hovering_shop;
         bool _is_sending_message;
+        bool _just_opened{false};
         int _player_count;
         ManageClient* _client;
 

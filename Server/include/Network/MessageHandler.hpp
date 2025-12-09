@@ -43,13 +43,13 @@ class MessageHandler {
         // Helper to create handlers
         template<typename Func>
         MessageHandlerFunc makeSimpleHandler(Func&& func) {
-            return [this, func](const uint8_t*, size_t, int client_id, const struct sockaddr_in&, socklen_t) {
+            return [func](const uint8_t*, size_t, int client_id, const struct sockaddr_in&, socklen_t) {
                 func(client_id);
             };
         }
         template<typename Func>
         MessageHandlerFunc makeDataHandler(Func&& func) {
-            return [this, func](const uint8_t* data, size_t length, int client_id, const struct sockaddr_in&, socklen_t) {
+            return [func](const uint8_t* data, size_t length, int client_id, const struct sockaddr_in&, socklen_t) {
                 func(data, length, client_id);
             };
         }
