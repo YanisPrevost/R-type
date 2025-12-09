@@ -15,8 +15,8 @@ ShopUI::ShopUI() :
     _item3_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 3"),
     _item4_button("assets/shopUI/item1.png", "assets/shopUI/item1.png", "Item 4")
 {
-    if (!_background_texture.loadFromFile("assets/background/end_bg.png"))
-        std::cerr << "Erreur: Impossible de charger shop_ui_bg.png" << std::endl;
+    if (!_background_texture.loadFromFile("assets/background/shop_bg.png"))
+        std::cerr << "Erreur: Impossible de charger shop_background.png" << std::endl;
     _background_sprite.setTexture(_background_texture);
 
     if (!_font.loadFromFile("assets/font/arial.ttf"))

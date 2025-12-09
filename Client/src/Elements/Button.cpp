@@ -61,6 +61,9 @@ bool Button::isClicked(int x, int y)
         _click_sound.play();
 #endif
     }
+    if (!_is_visible) {
+        return false;
+    }
     return _sprite.getGlobalBounds().contains(static_cast<float>(x), static_cast<float>(y));
 }
 

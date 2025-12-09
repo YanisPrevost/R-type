@@ -58,7 +58,7 @@ void LobbyMenu::loadResources()
     _ready_count_text.setFillColor(sf::Color::White);
     _ready_count_text.setOutlineColor(sf::Color::Black);
     _ready_count_text.setOutlineThickness(2);
-    _shop_ui.setPosition(sf::Vector2f(_window_width / 2.0f - 300.0f, _window_height / 2.0f - 200.0f));
+    _shop_ui.setPosition(sf::Vector2f(_window_width / 2.0f - _window_width / 3.0f, _window_height / 2.0f - _window_height / 2.5f));
     _chat_bg.setTexture(_chat_bg_texture);
     _chat_bg.setScale(1.5f, 1.5f);
     sf::FloatRect chatBounds = _chat_bg.getLocalBounds();
@@ -213,11 +213,13 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
         auto& component = registry.get<Components::ShopEntity>(_current_shop_entity);
         if (_is_hovering_shop && !_is_shop_open) {
             _is_shop_open = true;
+            _ready_button.setVisible(false);
             _shop_ui.openShop();
             component.horizontal_speed = 0.0f;
 
         } else if (_is_shop_open) {
             _is_shop_open = false;
+            _ready_button.setVisible(true);
             _shop_ui.closeShop();
             component.horizontal_speed = -50.0f;
         }
