@@ -49,6 +49,6 @@ class BaseGame
         void showDeathScreen();
         void hideDeathScreen();
         bool isDeathScreenVisible() const { return _is_dead; }
-        void renderDeathScreen(sf::RenderWindow& window, float width, float height);
+        void renderDeathScreen(sf::RenderWindow& window);
         void handleDeathScreenClick(int x, int y, std::function<void()> onLeave, std::function<void()> onWatch);
 };

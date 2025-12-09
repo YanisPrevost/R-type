@@ -82,12 +82,11 @@ void BaseGame::hideDeathScreen()
     _is_dead = false;
 }
 
-void BaseGame::renderDeathScreen(sf::RenderWindow& window, float width, float height)
+void BaseGame::renderDeathScreen(sf::RenderWindow& window)
 {
     if (!_is_dead)
         return;
-    sf::RectangleShape overlay(sf::Vector2f(width, height));
-
+    sf::RectangleShape overlay(sf::Vector2f(static_cast<float>(_window_width), static_cast<float>(_window_height)));
     overlay.setFillColor(sf::Color(0, 0, 0, 180));
     window.draw(overlay);
     window.draw(_death_text);
