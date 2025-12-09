@@ -31,6 +31,7 @@
 
 #define MIN_WIDTH 800
 #define MAX_HEIGHT 600
+#define ICON_SIZE 324
 
 class GameController {
     public:
@@ -46,6 +47,7 @@ class GameController {
     private:
         ManageClient& _client;
         sf::RenderWindow _window;
+        sf::Image _icon;
         sf::Clock _input_clock;
         GameState _current_state;
 #ifdef AUDIO_ENABLED

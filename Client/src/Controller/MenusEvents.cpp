@@ -12,6 +12,7 @@ void GameController::changeWindowRatio(float ratioX, float ratioY, unsigned int 
 {
     unsigned int newWidth = static_cast<unsigned int>(baseHeight * ratioX / ratioY);
     _window.create(sf::VideoMode(newWidth, baseHeight), "R-Type");
+    _window.setIcon(ICON_SIZE, ICON_SIZE,_icon.getPixelsPtr());
     _window.setFramerateLimit(60);
     _window_width = newWidth;
     _window_height = baseHeight;

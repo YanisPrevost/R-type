@@ -37,6 +37,8 @@ void GameController::initWindow()
         _window_width = static_cast<unsigned int>(_window_height * 1.333f);
     }
     _window.create(sf::VideoMode(_window_width, _window_height), "R-Type");
+    _icon.loadFromFile("assets/icon.png");
+    _window.setIcon(ICON_SIZE,ICON_SIZE,_icon.getPixelsPtr());
     _window.setFramerateLimit(60);
     _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
 
@@ -241,12 +243,14 @@ void GameController::toggleFullscreen()
     if (is_fullscreen) {
         _window.create(sf::VideoMode(_window_width, _window_height), "R-Type");
         _window.setFramerateLimit(60);
+        _window.setIcon(ICON_SIZE,ICON_SIZE,_icon.getPixelsPtr());
     } else {
         sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
         _window.create(sf::VideoMode(desktop.width, desktop.height), "R-Type", sf::Style::Fullscreen);
         _window_width = desktop.width;
         _window_height = desktop.height;
         _window.setFramerateLimit(60);
+        _window.setIcon(ICON_SIZE,ICON_SIZE,_icon.getPixelsPtr());
     }
     is_fullscreen = !is_fullscreen;
     _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
