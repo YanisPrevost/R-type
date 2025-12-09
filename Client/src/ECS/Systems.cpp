@@ -80,6 +80,7 @@ namespace Systems {
         }
 
         for (auto entity : view) {
+            if (registry.any_of<Components::Dead>(entity)) { continue; }
             if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(entity)) {
                 auto& layer = registry.get<Components::RenderLayer>(entity);
                 if ((layer.visibility_mask & filter_mask) == 0) {
@@ -113,6 +114,24 @@ namespace Systems {
                     float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
                     name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
                     window.draw(name_text);
+                    // Affichage HP
+                    if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
+                        auto* health = registry.try_get<Components::Health>(entity);
+                        if (health) {
+                            sf::Text hp_text;
+                            hp_text.setFont(font);
+                            hp_text.setString(std::to_string(health->current) + " HP");
+                            hp_text.setCharacterSize(12);
+                            hp_text.setFillColor(sf::Color::White);
+                            hp_text.setOutlineColor(sf::Color::Black);
+                            hp_text.setOutlineThickness(1);
+                            sf::FloatRect hpRect = hp_text.getLocalBounds();
+                            hp_text.setOrigin(hpRect.left + hpRect.width/2.0f, hpRect.top + hpRect.height/2.0f);
+                            float sprite_height = sprite_comp.frame_height * sprite_comp.scale;
+                            hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
+                            window.draw(hp_text);
+                        }
+                    }
                 }
             }
         }

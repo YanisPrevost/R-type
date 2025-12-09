@@ -139,7 +139,7 @@ void GameController::handleEvents()
                 handleLobbyEvents(event);
                 break;
             case GAME_PLAY:
-                handleGameEvents(event);
+                handleGameEvents(event, _window);
                 break;
         }
     }
@@ -204,6 +204,7 @@ void GameController::render()
             _ecs_manager.render(_window, _player_names, Components::RenderLayer::GAME_ONLY);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
+            if (_game) _game->renderDeathScreen(_window);
             break;
     }
     _window.display();

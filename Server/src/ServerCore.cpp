@@ -61,9 +61,12 @@ bool ServerCore::waitForNetworkActivity()
 
 void ServerCore::updateSystems(float deltaTime)
 {
-    //collision
-    Systems::CollisionDetection(_registry, [this](const BINARY::EnemyHitData& hit) {
-        _message_handler->getBroadcaster()->broadcastEnemyHit(hit);});
+    //collision avec callback
+    Systems::CollisionDetection(_registry,
+        [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
+        [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
+        [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); }
+    );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);
     for (auto entity : dead_entities) {
@@ -151,7 +154,6 @@ void ServerCore::updateGameState(float deltaTime)
         };
         _level_manager->update(_registry, deltaTime, broadcastCallback);
     }
-
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();
         _player_count_ref->store(count);
@@ -159,7 +161,7 @@ void ServerCore::updateGameState(float deltaTime)
             std::lock_guard<std::mutex> lock(g_console_mutex);
         }
     }
-} // 540
+}
 
 void ServerCore::checkAndStartGame()
 {

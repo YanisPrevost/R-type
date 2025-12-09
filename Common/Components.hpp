@@ -8,6 +8,7 @@
 #pragma once
 
 #include <string>
+#include <map>
 
 namespace Components {
 
@@ -70,6 +71,16 @@ namespace Components {
         int current;
         int max;
         Health(int hp = 100) : current(hp), max(hp) {}
+    };
+
+    struct CollisionCooldown {
+        std::map<int32_t, float> last_collision_time;
+        float cooldown_duration = 2.0f;
+        CollisionCooldown() = default;
+    };
+
+    struct Dead {
+        Dead() = default;
     };
 
     enum class EnemyType : uint8_t {
