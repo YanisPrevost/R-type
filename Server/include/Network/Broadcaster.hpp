@@ -45,4 +45,5 @@ class Broadcaster {
         void broadcastEnemySpawn(int32_t id, float x, float y, uint8_t type);
         void broadcastEnemyPositions();
         void broadcastEnemyDestroy(int32_t id);
+        void broadcastEnemyHit(const BINARY::EnemyHitData& hit);
 };

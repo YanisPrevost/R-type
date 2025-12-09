@@ -80,6 +80,11 @@ void ManageData::setOnEnemyDestroy(std::function<void(int32_t)> callback)
     _on_enemy_destroy = callback;
 }
 
+void ManageData::setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback)
+{
+    _on_enemy_hit = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -150,4 +155,9 @@ void ManageClient::setOnEnemyUpdate(std::function<void(const std::vector<BINARY:
 void ManageClient::setOnEnemyDestroy(std::function<void(int32_t)> callback)
 {
     _data_manager->setOnEnemyDestroy(callback);
+}
+
+void ManageClient::setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback)
+{
+    _data_manager->setOnEnemyHit(callback);
 }

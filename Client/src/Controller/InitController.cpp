@@ -157,4 +157,31 @@ void GameController::setupNetworkCallbacks()
             _ecs_manager.removeEnemy(id);
         });
     });
+
+    _client.setOnEnemyHit([this](int32_t enemy_id, int32_t missile_id, uint8_t missile_type, int32_t remaining_hp, float x, float y) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, enemy_id, missile_id, missile_type, remaining_hp, x, y]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto enemy_entity = _ecs_manager.getEnemyEntity(enemy_id);
+            if (enemy_entity != entt::null && registry.valid(enemy_entity)) {
+                if (!registry.any_of<Components::FlashEffect>(enemy_entity)) {
+                    registry.emplace<Components::FlashEffect>(enemy_entity, 0.1f, sf::Color::Red);
+                }
+                auto& flash = registry.get<Components::FlashEffect>(enemy_entity);
+                if (registry.any_of<Components::Sprite>(enemy_entity)) {
+                    auto& sprite = registry.get<Components::Sprite>(enemy_entity);
+                    flash.original_color = sprite.sprite.getColor();
+                    sprite.sprite.setColor(flash.flash_color);
+                    flash.active = true;
+                    flash.clock.restart();
+                }
+                if (remaining_hp == 0) {
+                    if (missile_type == 1)  _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
+                    else if (missile_type == 2)  _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
+                    else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
+                    _ecs_manager.removeEnemy(enemy_id);
+                }
+            }
+        });
+    });
 }

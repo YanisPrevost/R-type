@@ -28,6 +28,7 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::ENEMY_SPAWN] = makeDataHandler([this](auto* data, auto len) { handleEnemySpawn(data, len); });
     _message_handlers[BINARY::MessageType::ENEMY_UPDATE] = makeDataHandler([this](auto* data, auto len) { handleEnemyUpdate(data, len); });
     _message_handlers[BINARY::MessageType::ENEMY_DESTROY] = makeDataHandler([this](auto* data, auto len) { handleEnemyDestroy(data, len); });
+    _message_handlers[BINARY::MessageType::ENEMY_HIT] = makeDataHandler([this](auto* data, auto len) { handleEnemyHit(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
 }
@@ -244,6 +245,22 @@ void ManageData::handleEnemyDestroy(const uint8_t* data, size_t length)
     }
     if (_on_enemy_destroy) {
         _on_enemy_destroy(id);
+    }
+}
+
+void ManageData::handleEnemyHit(const uint8_t* data, size_t length)
+{
+    auto hitData = BINARY::BinaryProtocol::deserializeEnemyHit(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] ENEMY_HIT: Enemy " << hitData.enemy_id 
+                  << " hit by missile " << hitData.missile_id 
+                  << " (type " << static_cast<int>(hitData.missile_type) 
+                  << "), HP remaining: " << hitData.remaining_hp << std::endl;
+    }
+    if (_on_enemy_hit) {
+        _on_enemy_hit(hitData.enemy_id, hitData.missile_id, hitData.missile_type, 
+                      hitData.remaining_hp, hitData.x, hitData.y);
     }
 }
 

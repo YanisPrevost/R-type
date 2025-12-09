@@ -54,6 +54,7 @@ enum class MessageType : uint8_t {
     ENEMY_SPAWN = 0x12,
     ENEMY_UPDATE = 0x13,
     ENEMY_DESTROY = 0x14,
+    ENEMY_HIT = 0x15,
     REQ_LOBBY_LIST = 0x50,
     RES_LOBBY_LIST = 0x51,
     REQ_CREATE_LOBBY = 0x52,
@@ -90,6 +91,15 @@ struct EnemyPosition {
     int32_t id;
     float x;
     float y;
+};
+
+struct EnemyHitData {
+    int32_t enemy_id;
+    int32_t missile_id;
+    uint8_t missile_type;  // Type de missile (1,2,3) pour l'explosion
+    int32_t remaining_hp;  // HP restants (0 = mort)
+    float x;
+    float y;  // Position pour l'explosion si mort
 };
 
 struct ShipPosition {
@@ -138,6 +148,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeEnemySpawn(int32_t id, float x, float y, uint8_t type);
         static std::vector<uint8_t> serializeEnemyUpdate(const std::vector<EnemyPosition>& enemies);
         static std::vector<uint8_t> serializeEnemyDestroy(int32_t id);
+        static std::vector<uint8_t> serializeEnemyHit(const EnemyHitData& hit);
         static std::vector<uint8_t> serializeReqLobbyList();
         static std::vector<uint8_t> serializeResLobbyList(const std::vector<LobbyInfo>& lobbies);
         static std::vector<uint8_t> serializeReqCreateLobby(const std::string& name);
@@ -162,6 +173,7 @@ class BinaryProtocol {
         static EnemySpawnData deserializeEnemySpawn(const uint8_t* data, size_t length);
         static std::vector<EnemyPosition> deserializeEnemyUpdate(const uint8_t* data, size_t length);
         static int32_t deserializeEnemyDestroy(const uint8_t* data, size_t length);
+        static EnemyHitData deserializeEnemyHit(const uint8_t* data, size_t length);
         static std::vector<LobbyInfo> deserializeResLobbyList(const uint8_t* data, size_t length);
         static std::string deserializeReqCreateLobby(const uint8_t* data, size_t length);
         static uint16_t deserializeResLobbyCreated(const uint8_t* data, size_t length);

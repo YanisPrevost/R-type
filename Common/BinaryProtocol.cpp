@@ -414,6 +414,35 @@ int32_t BinaryProtocol::deserializeEnemyDestroy(const uint8_t* data, size_t leng
     return readInt32(data, offset);
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeEnemyHit(const EnemyHitData& hit)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_HIT));
+    writeInt32(buffer, hit.enemy_id);
+    writeInt32(buffer, hit.missile_id);
+    writeUint8(buffer, hit.missile_type);
+    writeInt32(buffer, hit.remaining_hp);
+    writeFloat(buffer, hit.x);
+    writeFloat(buffer, hit.y);
+    return buffer;
+}
+
+EnemyHitData BinaryProtocol::deserializeEnemyHit(const uint8_t* data, size_t length)
+{
+    if (length < 22) { // 1 + 4 + 4 + 1 + 4 + 4 + 4 = 22
+        throw std::runtime_error("Invalid ENEMY_HIT message: too short");
+    }
+    size_t offset = 1;
+    EnemyHitData hit;
+    hit.enemy_id = readInt32(data, offset);
+    hit.missile_id = readInt32(data, offset);
+    hit.missile_type = readUint8(data, offset);
+    hit.remaining_hp = readInt32(data, offset);
+    hit.x = readFloat(data, offset);
+    hit.y = readFloat(data, offset);
+    return hit;
+}
+
 std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
 {
     std::vector<uint8_t> buffer;

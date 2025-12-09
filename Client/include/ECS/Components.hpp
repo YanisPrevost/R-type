@@ -75,4 +75,14 @@ namespace Components {
             transition_speed(0.05f) {}
     };
 
+    struct FlashEffect {
+        sf::Clock clock;
+        float duration;
+        sf::Color flash_color;
+        sf::Color original_color;
+        bool active;
+
+        FlashEffect(float dur = 0.1f, sf::Color color = sf::Color::Red) : duration(dur), flash_color(color), original_color(sf::Color::White), active(false) {}
+    };
+
 } // namespace Components

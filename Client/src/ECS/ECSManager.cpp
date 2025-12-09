@@ -90,6 +90,15 @@ void ECSManager::removeEnemy(int32_t id)
     }
 }
 
+entt::entity ECSManager::getEnemyEntity(int32_t id)
+{
+    auto it = _enemies.find(id);
+    if (it != _enemies.end()) {
+        return it->second;
+    }
+    return entt::null;
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);
@@ -125,6 +134,7 @@ void ECSManager::update(float dt, float window_width, float window_height)
 {
     Systems::AnimationSystem::update(_registry);
     Systems::MovementSystem::update(_registry, dt);
+    Systems::FlashSystem::update(_registry);
 
     if (window_width > 0 && window_height > 0) {
         Systems::ShopMovementSystem::update(_registry, dt, window_width, window_height);
