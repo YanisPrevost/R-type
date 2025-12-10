@@ -161,6 +161,12 @@ void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_
 {
     BINARY::InputKey key = BINARY::BinaryProtocol::deserializeInput(data, length);
 
+    //si le joueur est mort
+    ClientInfo* client = _client_manager.getClient(client_id);
+    if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
+        if (_registry.any_of<Components::Dead>(client->entity_id))
+            return;
+    }
     if (key == BINARY::InputKey::Z || key == BINARY::InputKey::Q ||
         key == BINARY::InputKey::S || key == BINARY::InputKey::D) {
         handleMoveInput(key, client_id);

@@ -8,12 +8,9 @@
 #include "../../include/Gameplay/Menus/ServerListMenu.hpp"
 #include <iostream>
 
-ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageClient& network)
-    : BaseMenu(width, height), _network(network)
+ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageClient& network) : BaseMenu(width, height), _network(network)
 {
-    // Charge les polices avant toute création de textes/boutons
     loadFont();
-
     _cursor_hand.loadFromSystem(sf::Cursor::Hand);
     _cursor_arrow.loadFromSystem(sf::Cursor::Arrow);
 
@@ -30,11 +27,10 @@ ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageCl
 
     // No Lobby Text
     _noLobbyText.setFont(_retro);
-    _noLobbyText.setString("Aucun Lobby, créer en un");
+    _noLobbyText.setString("No lobbies available.");
     _noLobbyText.setCharacterSize(30);
     _noLobbyText.setFillColor(sf::Color(200, 200, 200));
 
-    // Buttons (créés après loadFont pour garantir des fonts valides dans les textes)
     _refreshButton = std::make_unique<DynamicButton>(
         "assets/button/blank_button.png",
         "assets/button/blank_button_hover.png",
@@ -68,14 +64,12 @@ ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageCl
         20
     );
 
-    // Input Field for new lobby name
     _lobbyNameInput = std::make_unique<TextInputField>("assets/button/blank_button.png", _arial, 20);
     _lobbyNameInput->setPlaceholder("New Lobby Name");
     _lobbyNameInput->setSize(sf::Vector2f(300.f, 50.f));
 
     updatePositions(width, height);
 
-    // Setup Network Callbacks
     _network.setOnLobbyList([this](const std::vector<BINARY::LobbyInfo>& lobbies) {
         this->onLobbyListReceived(lobbies);
     });
@@ -83,9 +77,6 @@ ServerListMenu::ServerListMenu(unsigned int width, unsigned int height, ManageCl
     _network.setOnLobbyCreated([this](uint16_t port) {
         this->onLobbyCreated(port);
     });
-
-    // bakcground
-
     if (!_backgroundTexture.loadFromFile("assets/background/end_bg.png"))
         std::cerr << "Erreur: Impossible de charger end_bg.png" << std::endl;
     _backgroundSprite.setTexture(_backgroundTexture);
@@ -100,31 +91,19 @@ void ServerListMenu::updatePositions(unsigned int width, unsigned int height)
     _window_width = width;
     _window_height = height;
 
-    // Title centered top
     sf::FloatRect textRect = _titleText.getLocalBounds();
     _titleText.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
     _titleText.setPosition(width / 2.0f, 50.0f);
-
-    // Back button top left
     if (_backButton) _backButton->setPosition(sf::Vector2f(20.f, 20.f));
-
-    // Refresh button top right
     if (_refreshButton) _refreshButton->setPosition(sf::Vector2f(width - 220.f, 20.f));
-
-    // Create Lobby Section at bottom
     float bottomY = height - 100.0f;
     if (_lobbyNameInput) _lobbyNameInput->setPosition(sf::Vector2f(width / 2.0f - 260.0f, bottomY));
     if (_createButton) _createButton->setPosition(sf::Vector2f(width / 2.0f + 60.0f, bottomY));
-
-    // Status text above input
     _statusText.setPosition(sf::Vector2f(width / 2.0f - 100.0f, bottomY - 40.0f));
-
-    // No Lobby Text centered
     sf::FloatRect noLobbyRect = _noLobbyText.getLocalBounds();
     _noLobbyText.setOrigin(noLobbyRect.left + noLobbyRect.width / 2.0f, noLobbyRect.top + noLobbyRect.height / 2.0f);
     _noLobbyText.setPosition(width / 2.0f, height / 2.0f);
 
-    // Update existing lobby buttons positions (simple list layout)
     float startY = 150.0f;
     for (size_t i = 0; i < _lobbyButtons.size(); ++i) {
         float y = startY + i * 70.0f;
@@ -165,14 +144,12 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
     sf::Vector2i mousePos = sf::Mouse::getPosition(window);
     sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mousePos);
 
-    // Text input
     if (event.type == sf::Event::TextEntered) {
         if (_lobbyNameInput && _lobbyNameInput->isActive()) {
             _lobbyNameInput->handleInput(event.text.unicode);
         }
     }
 
-    // Mouse moved -> hover detection & applyHover
     if (event.type == sf::Event::MouseMoved) {
         bool anyHover = false;
         // Refresh
@@ -212,19 +189,16 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
         }
     }
 
-    // Mouse button pressed -> immediate action on press (left mouse only)
     if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-        // Activate / deactivate input field
+        // Activate / deactivate
         if (_lobbyNameInput) {
             bool clickedInput = _lobbyNameInput->isClicked(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
             _lobbyNameInput->setActive(clickedInput);
         }
-
         // Refresh pressed?
         if (_refreshButton && _refreshButton->isClicked(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y))) {
             refreshLobbyList();
         }
-
         // Create pressed?
         if (_createButton && _createButton->isClicked(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y))) {
             std::string name = _lobbyNameInput ? _lobbyNameInput->getValue() : std::string();
@@ -236,12 +210,10 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
                 _network.requestCreateLobby(name);
             }
         }
-
         // Back pressed?
         if (_backButton && _backButton->isClicked(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y))) {
             is_back_button_clicked = true;
         }
-
         // Lobby join pressed?
         for (auto& item : _lobbyButtons) {
             if (item.button && item.button->isClicked(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y))) {
@@ -250,8 +222,6 @@ uint16_t ServerListMenu::handleEvents(sf::Event& event, sf::RenderWindow& window
             }
         }
     }
-
-    // Check if we received a creation response
     if (_targetPort != 0) {
         uint16_t port = _targetPort;
         _targetPort = 0;
@@ -277,12 +247,11 @@ void ServerListMenu::onLobbyListReceived(const std::vector<BINARY::LobbyInfo>& l
 
     for (size_t i = 0; i < lobbies.size(); ++i) {
         const auto& lobby = lobbies[i];
-
         LobbyButton item;
-        // Create button with Lobby Name (on construit la DynamicButton correctement)
         std::string btnText = lobby.name;
-        if (btnText.empty()) btnText = "Lobby " + std::to_string(lobby.port);
 
+        if (btnText.empty())
+            btnText = "Lobby " + std::to_string(lobby.port);
         item.button = std::make_unique<DynamicButton>(
             "assets/button/blank_button.png",
             "assets/button/blank_button_hover.png",
@@ -293,10 +262,7 @@ void ServerListMenu::onLobbyListReceived(const std::vector<BINARY::LobbyInfo>& l
             btnText,
             22
         );
-
         item.port = lobby.port;
-
-        // Info text (Players count)
         item.infoText.setFont(_retro);
         item.infoText.setString(std::to_string(lobby.currentPlayers) + "/" + std::to_string(lobby.maxPlayers));
         item.infoText.setCharacterSize(20);

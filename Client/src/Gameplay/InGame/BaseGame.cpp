@@ -7,15 +7,16 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false)
 {
     loadFont();
     _background.load({
         "assets/sprite_sheet/layer1.png",
         "assets/sprite_sheet/layer2.png",
     }, static_cast<float>(width), static_cast<float>(height));
-    _background.setLayerSpeed(0, 100);   // arrière-plan
-    _background.setLayerSpeed(1, 200);   // premier plan
+    _background.setLayerSpeed(0, 100);
+    _background.setLayerSpeed(1, 200);
+    initializeDeathScreen();
 }
 
 void BaseGame::loadFont()
@@ -28,9 +29,88 @@ void BaseGame::loadFont()
     }
 }
 
+void BaseGame::initializeDeathScreen()
+{
+    _death_text.setFont(_retro);
+    _death_text.setString("YOU ARE DEAD");
+    _death_text.setCharacterSize(80);
+    _death_text.setFillColor(sf::Color::Red);
+    _death_text.setOutlineColor(sf::Color::Black);
+    _death_text.setOutlineThickness(3);
+
+    sf::FloatRect textBounds = _death_text.getLocalBounds();
+    _death_text.setOrigin(textBounds.left + textBounds.width / 2.0f, textBounds.top + textBounds.height / 2.0f);
+    _death_text.setPosition(_window_width / 2.0f, _window_height / 2.0f - 100);
+
+    _leave_button = std::make_unique<DynamicButton>(
+        "assets/button/blank_button.png",
+        "assets/button/back.png",
+        "leave_button",
+        sf::Vector2f(_window_width / 2.0f - 150, _window_height / 2.0f + 50),
+        sf::Vector2f(120, 50),
+        _retro,
+        "Leave",
+        24,
+        sf::Color::White
+    );
+    _watch_button = std::make_unique<DynamicButton>(
+        "assets/button/blank_button.png",
+        "assets/button/back.png",
+        "watch_button",
+        sf::Vector2f(_window_width / 2.0f + 30, _window_height / 2.0f + 50),
+        sf::Vector2f(120, 50),
+        _retro,
+        "Watch",
+        24,
+        sf::Color::White
+    );
+}
 
 void BaseGame::updatePositions(unsigned int width, unsigned int height)
 {
     _window_width = width;
     _window_height = height;
+}
+
+void BaseGame::showDeathScreen()
+{
+    _is_dead = true;
+}
+
+void BaseGame::hideDeathScreen()
+{
+    _is_dead = false;
+}
+
+void BaseGame::renderDeathScreen(sf::RenderWindow& window)
+{
+    if (!_is_dead)
+        return;
+    sf::View originalView = window.getView();
+    sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
+
+    window.setView(uiView);
+    sf::RectangleShape overlay(sf::Vector2f(1920, 1080));
+    overlay.setFillColor(sf::Color(0, 0, 0, 180));
+    window.draw(overlay);
+    window.draw(_death_text);
+    if (_leave_button)
+        _leave_button->render(window);
+    if (_watch_button)
+        _watch_button->render(window);
+    window.setView(originalView);
+}
+
+void BaseGame::handleDeathScreenClick(int x, int y, std::function<void()> onLeave, std::function<void()> onWatch)
+{
+    if (!_is_dead) return;
+
+    if (_leave_button && _leave_button->isClicked(x, y)) {
+        if (onLeave)
+            onLeave();
+    }
+    if (_watch_button && _watch_button->isClicked(x, y)) {
+        if (onWatch)
+            onWatch();
+    }
 }

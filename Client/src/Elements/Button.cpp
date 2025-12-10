@@ -114,16 +114,16 @@ void Button::changehooverTexture(const sf::Texture& hoverTexture)
 }
 
 DynamicButton::DynamicButton(const std::string& textureFile,
-                             const std::string& hoverTextureFile,
-                             const std::string& buttonName,
-                             const sf::Vector2f& position,
-                             const sf::Vector2f& size,
-                             const sf::Font& font,
-                             const std::string& displayedText,
-                             unsigned int charSize,
-                             const sf::Color& textColor,
-                             const std::string& clickSoundFile,
-                             const std::string& hoverSoundFile)
+    const std::string& hoverTextureFile,
+    const std::string& buttonName,
+    const sf::Vector2f& position,
+    const sf::Vector2f& size,
+    const sf::Font& font,
+    const std::string& displayedText,
+    unsigned int charSize,
+    const sf::Color& textColor,
+    const std::string& clickSoundFile,
+    const std::string& hoverSoundFile)
     : Button(textureFile, hoverTextureFile, buttonName, position, size, clickSoundFile, hoverSoundFile),
       _font(font),
       _textColor(textColor)
@@ -167,11 +167,8 @@ void DynamicButton::centerText() {
     sf::FloatRect spriteBounds = sprite.getGlobalBounds();
     sf::FloatRect textBounds = _text.getLocalBounds();
 
-    _text.setOrigin(textBounds.left + textBounds.width / 2.f,
-                    textBounds.top + textBounds.height / 2.f);
-
-    _text.setPosition(spriteBounds.left + spriteBounds.width / 2.f,
-                      spriteBounds.top + spriteBounds.height / 2.f);
+    _text.setOrigin(textBounds.left + textBounds.width / 2.f, textBounds.top + textBounds.height / 2.f);
+    _text.setPosition(spriteBounds.left + spriteBounds.width / 2.f, spriteBounds.top + spriteBounds.height / 2.f);
 }
 
 void DynamicButton::applyHover(bool hover) {

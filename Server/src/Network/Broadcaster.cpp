@@ -149,3 +149,14 @@ void Broadcaster::broadcastEnemyHit(const BINARY::EnemyHitData& hit)
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeEnemyHit(hit);
     broadcastToAll(data);
 }
+void Broadcaster::broadcastPlayerCollision(const BINARY::PlayerCollisionData& collision)
+{
+    auto data = BINARY::BinaryProtocol::serializePlayerCollision(collision);
+    broadcastToAll(data);
+}
+
+void Broadcaster::broadcastPlayerDeath(const BINARY::PlayerDeathData& death)
+{
+    auto data = BINARY::BinaryProtocol::serializePlayerDeath(death);
+    broadcastToAll(data);
+}
