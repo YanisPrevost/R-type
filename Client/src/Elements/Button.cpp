@@ -182,3 +182,53 @@ void DynamicButton::applyHover(bool hover) {
 
     centerText();
 }
+
+ShopButton::ShopButton(const std::string& textureFile,
+    const std::string& hoverTextureFile,
+    const std::string& buttonName,
+    const sf::Vector2f& position,
+    const sf::Vector2f& size,
+    int item_id,
+    const std::string& clickSoundFile,
+    const std::string& hoverSoundFile)
+    : Button(textureFile, hoverTextureFile, buttonName, position, size, clickSoundFile, hoverSoundFile),
+      _item_id(item_id)
+{
+    _item_texture.loadFromFile("assets/shopUI/item" + std::to_string(item_id) + ".png");
+    _item_sprite.setTexture(_item_texture);
+}
+
+void ShopButton::setSpriteItemPosition()
+{
+    sf::FloatRect buttonBounds = getSprite().getGlobalBounds();
+    sf::FloatRect itemBounds = _item_sprite.getLocalBounds();
+    float scaleX = (buttonBounds.width * 0.6f) / itemBounds.width;
+    float scaleY = (buttonBounds.height * 0.6f) / itemBounds.height;
+    float scale = std::min(scaleX, scaleY);
+    _item_sprite.setScale(scale, scale);
+    
+    // Center the item sprite inside the button
+    float itemWidth = itemBounds.width * scale;
+    float itemHeight = itemBounds.height * scale;
+    float centerX = buttonBounds.left + (buttonBounds.width - itemWidth) / 2.0f;
+    float centerY = buttonBounds.top + (buttonBounds.height - itemHeight) / 2.0f;
+    
+    _item_sprite.setPosition(centerX, centerY);
+}
+
+void ShopButton::render(sf::RenderWindow& window)
+{
+    auto pos_mouse = sf::Mouse::getPosition(window);
+    auto mouse_world_pos = window.mapPixelToCoords(pos_mouse);
+
+    applyHover(isHovered(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y)));
+    // if (isClicked(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y))) {
+    //     isSelected = !isSelected;
+    // }
+    // if (isSelected) {
+    //     applyHover(true);
+    // }
+    setSpriteItemPosition();
+    Button::render(window);
+    window.draw(_item_sprite);
+}

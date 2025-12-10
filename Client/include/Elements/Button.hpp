@@ -90,3 +90,29 @@ class DynamicButton : public Button {
         void render(sf::RenderWindow& window) override;
         void applyHover(bool hover) override;
 };
+
+class ShopButton : public Button {
+    private:
+        int _item_id;
+        bool isSelected{false};
+        bool isEquipped{false};
+        sf::Sprite _item_sprite;
+        sf::Texture _item_texture;
+    public:
+        ShopButton(const std::string& textureFile = "assets/button/shop_item.png",
+            const std::string& hoverTextureFile = "assets/button/shop_item_hover.png",
+            const std::string& buttonName = "ShopButton",
+            const sf::Vector2f& position = sf::Vector2f(0,0),
+            const sf::Vector2f& size = sf::Vector2f(0,0),
+            int item_id = -1,
+            const std::string& clickSoundFile = "assets/sound/button_click.ogg",
+            const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
+
+        int getItemID() const { return _item_id; }
+        bool getIsSelected() const { return isSelected; }
+        void setIsSelected(bool selected) { isSelected = selected; }
+        bool getIsEquipped() const { return isEquipped; }
+        void setIsEquipped(bool equipped) { isEquipped = equipped; }
+        void render(sf::RenderWindow& window) override;
+        void setSpriteItemPosition();
+};
