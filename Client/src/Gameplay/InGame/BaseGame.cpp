@@ -44,7 +44,7 @@ void BaseGame::initializeDeathScreen()
 
     _leave_button = std::make_unique<DynamicButton>(
         "assets/button/blank_button.png",
-        "assets/button/back.png",
+        "assets/button/blank_button_hover.png",
         "leave_button",
         sf::Vector2f(_window_width / 2.0f - 150, _window_height / 2.0f + 50),
         sf::Vector2f(120, 50),
@@ -55,7 +55,7 @@ void BaseGame::initializeDeathScreen()
     );
     _watch_button = std::make_unique<DynamicButton>(
         "assets/button/blank_button.png",
-        "assets/button/back.png",
+        "assets/button/blank_button_hover.png",
         "watch_button",
         sf::Vector2f(_window_width / 2.0f + 30, _window_height / 2.0f + 50),
         sf::Vector2f(120, 50),
@@ -89,15 +89,22 @@ void BaseGame::renderDeathScreen(sf::RenderWindow& window)
     sf::View originalView = window.getView();
     sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
 
+    auto pos_mouse = sf::Mouse::getPosition(window);
+    auto mouse_world_pos = window.mapPixelToCoords(pos_mouse);
+
     window.setView(uiView);
     sf::RectangleShape overlay(sf::Vector2f(1920, 1080));
     overlay.setFillColor(sf::Color(0, 0, 0, 180));
     window.draw(overlay);
     window.draw(_death_text);
-    if (_leave_button)
+    if (_leave_button) {
+        _leave_button->applyHover(_leave_button->isHovered(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y)));
         _leave_button->render(window);
-    if (_watch_button)
+    }
+    if (_watch_button) {
+        _watch_button->applyHover(_watch_button->isHovered(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y)));
         _watch_button->render(window);
+    }
     window.setView(originalView);
 }
 
