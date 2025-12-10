@@ -17,11 +17,12 @@
 
 class ShopUI {
     private:
-        Button _buy_button;
         Button _item1_button;
         Button _item2_button;
         Button _item3_button;
         Button _item4_button;
+        DynamicButton _equip_button;
+        DynamicButton _buy_button;
         sf::Texture _background_texture;
         sf::Sprite _background_sprite;
         sf::Text _title_text;

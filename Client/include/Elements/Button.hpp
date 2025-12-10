@@ -70,13 +70,13 @@ class DynamicButton : public Button {
         void centerText();
 
     public:
-        DynamicButton(const std::string& textureFile,
-            const std::string& hoverTextureFile,
-            const std::string& buttonName,
-            const sf::Vector2f& position,
-            const sf::Vector2f& size,
-            const sf::Font& font,
-            const std::string& displayedText,
+        DynamicButton(const std::string& textureFile = "assets/button/blank_button.png",
+            const std::string& hoverTextureFile = "assets/button/blank_button_hover.png",
+            const std::string& buttonName = "DynamicButton",
+            const sf::Vector2f& position = sf::Vector2f(0,0),
+            const sf::Vector2f& size = sf::Vector2f(0,0),
+            const sf::Font& font = sf::Font(),
+            const std::string& displayedText = "",
             unsigned int charSize = 24,
             const sf::Color& textColor = sf::Color::White,
             const std::string& clickSoundFile = "assets/sound/button_click.ogg",
