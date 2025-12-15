@@ -115,4 +115,5 @@ class ShopButton : public Button {
         void setIsEquipped(bool equipped) { isEquipped = equipped; }
         void render(sf::RenderWindow& window) override;
         void setSpriteItemPosition();
+        void setItemTexture(const std::string& path);
 };

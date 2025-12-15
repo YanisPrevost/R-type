@@ -13,22 +13,21 @@
     #define AUDIO_ENABLED
 #endif
 #include <string>
+#include <vector>
+#include <memory>
 #include "Button.hpp"
 
 class ShopUI {
     private:
-        ShopButton _item1_button;
-        ShopButton _item2_button;
-        ShopButton _item3_button;
-        ShopButton _item4_button;
+        std::vector<std::shared_ptr<ShopButton>> _shop_buttons;
         DynamicButton _equip_button;
-        DynamicButton _buy_button;
         sf::Texture _background_texture;
         sf::Sprite _background_sprite;
         sf::Text _title_text;
         sf::Font _font;
         bool _is_shop_open{false};
         bool _is_hovering_shop{false};
+        bool _cursor_hand_active{false};
     public:
         ShopUI();
         ~ShopUI() = default;

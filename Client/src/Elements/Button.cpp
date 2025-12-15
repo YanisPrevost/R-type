@@ -97,8 +97,10 @@ void Button::setPosition(const sf::Vector2f& position)
 void Button::setSize(const sf::Vector2f& size)
 {
     _size = size;
-    if (_size.x > 0 && _size.y > 0 && _texture.getSize().x > 0 && _texture.getSize().y > 0) {
-        _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
+    if (_size.x > 0 && _size.y > 0) {
+        if (_texture.getSize().x > 0 && _texture.getSize().y > 0) {
+            _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
+        }
     }
 }
 
@@ -194,14 +196,18 @@ ShopButton::ShopButton(const std::string& textureFile,
     : Button(textureFile, hoverTextureFile, buttonName, position, size, clickSoundFile, hoverSoundFile),
       _item_id(item_id)
 {
-    _item_texture.loadFromFile("assets/shopUI/item" + std::to_string(item_id) + ".png");
-    _item_sprite.setTexture(_item_texture);
+    // Do not load default item texture here, use setItemTexture instead
 }
 
 void ShopButton::setSpriteItemPosition()
 {
+    if (_item_texture.getSize().x == 0 || _item_texture.getSize().y == 0) return;
+
     sf::FloatRect buttonBounds = getSprite().getGlobalBounds();
     sf::FloatRect itemBounds = _item_sprite.getLocalBounds();
+    
+    if (itemBounds.width == 0 || itemBounds.height == 0) return;
+
     float scaleX = (buttonBounds.width * 0.6f) / itemBounds.width;
     float scaleY = (buttonBounds.height * 0.6f) / itemBounds.height;
     float scale = std::min(scaleX, scaleY);
@@ -230,5 +236,16 @@ void ShopButton::render(sf::RenderWindow& window)
     // }
     setSpriteItemPosition();
     Button::render(window);
-    window.draw(_item_sprite);
+    if (_item_texture.getSize().x > 0) {
+        window.draw(_item_sprite);
+    }
+}
+
+void ShopButton::setItemTexture(const std::string& path)
+{
+    if (!_item_texture.loadFromFile(path)) {
+        std::cerr << "Failed to load item texture: " << path << std::endl;
+        return;
+    }
+    _item_sprite.setTexture(_item_texture);
 }

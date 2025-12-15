@@ -7,34 +7,13 @@
 
 #include "../../../include/Elements/ShopUI.hpp"
 #include <iostream>
+#include <filesystem>
+#include <algorithm>
+
+namespace fs = std::filesystem;
 
 ShopUI::ShopUI() :
-    _item1_button("assets/button/shop/basic.png",
-        "assets/button/shop/selected.png",
-        "ShopButton1",
-        sf::Vector2f(0,0),
-        sf::Vector2f(0,0),
-        1),
-    _item2_button("assets/button/shop/basic.png",
-        "assets/button/shop/selected.png",
-        "ShopButton2",
-        sf::Vector2f(0,0),
-        sf::Vector2f(0,0),
-        1),
-    _item3_button("assets/button/shop/basic.png",
-        "assets/button/shop/selected.png",
-        "ShopButton3",
-        sf::Vector2f(0,0),
-        sf::Vector2f(0,0),
-        1),
-    _item4_button("assets/button/shop/basic.png",
-        "assets/button/shop/selected.png",
-        "ShopButton4",
-        sf::Vector2f(0,0),
-        sf::Vector2f(0,0),
-        1),
-    _equip_button(),
-    _buy_button()
+    _equip_button()
 {
     if (!_background_texture.loadFromFile("assets/background/shop_bg.png"))
         std::cerr << "Erreur: Impossible de charger shop_background.png" << std::endl;
@@ -51,13 +30,63 @@ ShopUI::ShopUI() :
     _title_text.setOutlineThickness(2);
 
     _equip_button.setFont(_font);
-    _buy_button.setFont(_font);
-
     _equip_button.setText("Equip");
-    _buy_button.setText("Buy");
-
     _equip_button.setSize(sf::Vector2f(150.0f, 40.0f));
-    _buy_button.setSize(sf::Vector2f(150.0f, 40.0f));
+
+    // 1. Add "Unequip" button (Empty slot)
+    auto unequipBtn = std::make_shared<ShopButton>(
+        "assets/button/shop/basic.png",
+        "assets/button/shop/selected.png",
+        "UnequipButton",
+        sf::Vector2f(0,0),
+        sf::Vector2f(0,0),
+        0 // ID 0 for unequip
+    );
+    _shop_buttons.push_back(unequipBtn);
+
+    // 2. Scan assets/hats/ for .png files
+    std::vector<std::string> hatFiles;
+    std::string hatsPath = "assets/hats/";
+    if (fs::exists(hatsPath) && fs::is_directory(hatsPath)) {
+        for (const auto& entry : fs::directory_iterator(hatsPath)) {
+            if (entry.path().extension() == ".png") {
+                hatFiles.push_back(entry.path().string());
+            }
+        }
+    }
+    // Sort to ensure consistent order
+    std::sort(hatFiles.begin(), hatFiles.end());
+
+    // 3. Create buttons for hats
+    int id = 1;
+    for (const auto& file : hatFiles) {
+        auto btn = std::make_shared<ShopButton>(
+            "assets/button/shop/basic.png",
+            "assets/button/shop/selected.png",
+            "HatButton" + std::to_string(id),
+            sf::Vector2f(0,0),
+            sf::Vector2f(0,0),
+            id
+        );
+        btn->setItemTexture(file);
+        _shop_buttons.push_back(btn);
+        id++;
+
+        if (_shop_buttons.size() >= 12) break;
+    }
+
+    // Fill remaining slots if less than 12
+    while (_shop_buttons.size() < 12) {
+         auto btn = std::make_shared<ShopButton>(
+            "assets/button/shop/basic.png",
+            "assets/button/shop/selected.png",
+            "EmptyButton",
+            sf::Vector2f(0,0),
+            sf::Vector2f(0,0),
+            -1
+        );
+        _shop_buttons.push_back(btn);
+    }
 }
 
 void ShopUI::render(sf::RenderWindow& window)
@@ -65,11 +94,9 @@ void ShopUI::render(sf::RenderWindow& window)
     if (_is_shop_open) {
         window.draw(_background_sprite);
         window.draw(_title_text);
-        _item1_button.render(window);
-        _item2_button.render(window);
-        _item3_button.render(window);
-        _item4_button.render(window);
-        _buy_button.render(window);
+        for (auto& btn : _shop_buttons) {
+            btn->render(window);
+        }
         _equip_button.render(window);
     }
 }
@@ -79,12 +106,35 @@ void ShopUI::update(sf::RenderWindow& window)
     sf::Vector2i mousePos = sf::Mouse::getPosition(window);
     sf::Vector2f mouseWorldPos = window.mapPixelToCoords(mousePos);
 
-    _item1_button.applyHover(_item1_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
-    _item2_button.applyHover(_item2_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
-    _item3_button.applyHover(_item3_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
-    _item4_button.applyHover(_item4_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
-    _buy_button.applyHover(_buy_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
-    _equip_button.applyHover(_equip_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y)));
+    bool anyHovered = false;
+
+    for (auto& btn : _shop_buttons) {
+        bool hovered = btn->isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
+        btn->applyHover(hovered);
+        if (hovered) anyHovered = true;
+    }
+
+    bool equipHovered = _equip_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
+    _equip_button.applyHover(equipHovered);
+    if (equipHovered) anyHovered = true;
+
+    if (anyHovered) {
+        if (!_cursor_hand_active) {
+            sf::Cursor cursor;
+            if (cursor.loadFromSystem(sf::Cursor::Hand)) {
+                window.setMouseCursor(cursor);
+                _cursor_hand_active = true;
+            }
+        }
+    } else {
+        if (_cursor_hand_active) {
+            sf::Cursor cursor;
+            if (cursor.loadFromSystem(sf::Cursor::Arrow)) {
+                window.setMouseCursor(cursor);
+                _cursor_hand_active = false;
+            }
+        }
+    }
 }
 
 void ShopUI::setPosition(const sf::Vector2f& position)
@@ -99,11 +149,27 @@ void ShopUI::setPosition(const sf::Vector2f& position)
     };
 
     _title_text.setPosition(pctPos(0.05f, 0.06f));
-    _item1_button.setPosition(pctPos(0.12f, 0.20f));
-    _item2_button.setPosition(pctPos(0.50f, 0.20f));
-    _item3_button.setPosition(pctPos(0.12f, 0.55f));
-    _item4_button.setPosition(pctPos(0.50f, 0.55f));
-    _buy_button.setPosition(pctPos(0.35f, 0.88f));
+
+    float startX = 0.12f;
+    float startY = 0.20f;
+    float gapX = 0.20f;
+    float gapY = 0.18f;
+
+    int col = 0;
+    int row = 0;
+
+    for (auto& btn : _shop_buttons) {
+        btn->setSize(sf::Vector2f(100.0f, 100.0f));
+
+        btn->setPosition(pctPos(startX + col * gapX, startY + row * gapY));
+
+        col++;
+        if (col >= 4) {
+            col = 0;
+            row++;
+        }
+    }
+
     _equip_button.setPosition(pctPos(0.5f, 0.88f));
 }
 
