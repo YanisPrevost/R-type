@@ -65,7 +65,8 @@ void ServerCore::updateSystems(float deltaTime)
     Systems::CollisionDetection(_registry,
         [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
-        [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); }
+        [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
+        [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); }
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);

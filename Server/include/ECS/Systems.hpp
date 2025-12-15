@@ -19,5 +19,6 @@ namespace Systems
     using CollisionCallback = std::function<void(const BINARY::EnemyHitData&)>;
     using PlayerCollisionCallback = std::function<void(const BINARY::PlayerCollisionData&)>;
     using PlayerDeathCallback = std::function<void(const BINARY::PlayerDeathData&)>;
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback);
+    using MissileDispawnCallback = std::function<void(int32_t)>;
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback);
 }

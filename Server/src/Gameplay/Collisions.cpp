@@ -18,8 +18,8 @@ namespace Systems {
         return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
     }
 
-    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback)
-        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback)
+    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback)
+        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback)
     {
     }
 
@@ -36,6 +36,10 @@ namespace Systems {
         applyDamage(missile_entity, enemy_health);
         notifyEnemyHit(enemy_net_id.id, missile_net_id.id, missile_type, enemy_health, enemy_pos);
         _missiles_to_destroy.push_back(missile_entity);
+        // despawn missile au client
+        if (_missile_despawn_callback) {
+            _missile_despawn_callback(missile_net_id.id);
+        }
         if (enemy_health.current <= 0) {
             _enemies_to_destroy.push_back(enemy_entity);
         }
@@ -190,9 +194,9 @@ namespace Systems {
         destroyMarkedEntities();
     }
 
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback)
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback)
     {
-        CollisionSystem system(registry, callback, playerCallback, deathCallback);
+        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback);
         system.process();
     }
 
