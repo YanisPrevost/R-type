@@ -94,6 +94,13 @@ namespace Components {
         EnemyTypeComponent(EnemyType t = EnemyType::Basic) : type(t) {}
     };
 
+    struct Shooter {
+        float cooldown;
+        float timer;
+        M_Type missile_type;
+        Shooter(float cd = 2.0f, M_Type m = M_Type::Basic) : cooldown(cd), timer(0.0f), missile_type(m) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};

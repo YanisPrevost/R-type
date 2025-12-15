@@ -77,4 +77,6 @@ class MessageHandler {
         Broadcaster* getBroadcaster() const { return _broadcaster.get(); }
         int32_t getMissileId(entt::entity entity) const;
         void removeMissileIdMapping(entt::entity entity);
+        // Register a missile entity created by server logic (enemies, etc.) and broadcast spawn
+        int32_t registerMissileEntity(entt::entity missile);
 };

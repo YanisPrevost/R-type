@@ -46,7 +46,7 @@ class ServerCore {
         bool waitForNetworkActivity();
         void updateGameState(float deltaTime);
         void checkAndStartGame();
-        void broadcastGameData();
+        void broadcastGameData(float deltaTime);
 
     public:
         ServerCore(uint16_t port, bool debug_mode = false,

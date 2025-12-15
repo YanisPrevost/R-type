@@ -7,6 +7,7 @@
 
 #include "../include/ServerCore.hpp"
 #include "../include/ECS/Systems.hpp"
+#include "../include/ECS/EntityFactory.hpp"
 #include <iostream>
 
 ServerCore::ServerCore(uint16_t port, bool debug_mode,
@@ -134,7 +135,7 @@ void ServerCore::broadcastLoop()
 
         updateGameState(deltaTime);
         checkAndStartGame();
-        broadcastGameData();
+        broadcastGameData(deltaTime);
 
         auto end = std::chrono::steady_clock::now();
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
@@ -183,12 +184,38 @@ void ServerCore::checkAndStartGame()
     }
 }
 
-void ServerCore::broadcastGameData()
+void ServerCore::broadcastGameData(float deltaTime)
 {
     if (_client_manager->getClientCount() > 0) {
         _message_handler->getBroadcaster()->broadcastShipPositions();
         if (_level_manager && _level_manager->isLevelActive()) {
+            // move enemies
             Systems::EnemyMovement(_registry, ServerConfig::TICK_INTERVAL_MS.count() / 1000.0f);
+            // Enemy automatic shooting
+            auto enemy_view = _registry.view<Components::Enemy, Components::Position, Components::NetworkId, Components::Shooter>();
+            for (auto entity : enemy_view) {
+                auto& pos = _registry.get<Components::Position>(entity);
+                auto& netId = _registry.get<Components::NetworkId>(entity);
+                auto& shooter = _registry.get<Components::Shooter>(entity);
+
+                shooter.timer += deltaTime;
+                if (shooter.timer >= shooter.cooldown) {
+                    shooter.timer = 0.0f;
+                    float spawnX = pos.x - 20.0f; // spawn à gauche de l'ennemi
+                    float spawnY = pos.y + 10.0f;
+                    auto missile = EntityFactory::createMissile(_registry, netId.id, spawnX, spawnY, shooter.missile_type);
+                    // pour le déplacement vers la gauche
+                    if (_registry.all_of<Components::Velocity>(missile)) {
+                        auto& vel = _registry.get<Components::Velocity>(missile);
+                        vel.vx = -std::abs(vel.vx);
+                    }
+                    // enregistrer le missile et partage avec le client
+                    if (_message_handler) {
+                        _message_handler->registerMissileEntity(missile);
+                    }
+                }
+            }
+
             _message_handler->getBroadcaster()->broadcastEnemyPositions();
         }
     }

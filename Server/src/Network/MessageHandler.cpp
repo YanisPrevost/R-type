@@ -283,3 +283,26 @@ void MessageHandler::removeMissileIdMapping(entt::entity entity)
 {
     _entity_to_missile_id.erase(entity);
 }
+
+int32_t MessageHandler::registerMissileEntity(entt::entity missile)
+{
+    int32_t missile_id = _next_missile_id++;
+    _entity_to_missile_id[missile] = missile_id;
+    if (!_registry.all_of<Components::NetworkId>(missile)) {
+        _registry.emplace<Components::NetworkId>(missile, missile_id);
+    } else {
+        _registry.get<Components::NetworkId>(missile).id = missile_id;
+    }
+
+    float speed = 0.0f;
+    if (_registry.all_of<Components::Velocity>(missile)) {
+        speed = _registry.get<Components::Velocity>(missile).vx;
+    }
+    auto& pos = _registry.get<Components::Position>(missile);
+    auto& mtype = _registry.get<Components::Missile_type>(missile);
+
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, pos.x, pos.y, static_cast<uint8_t>(mtype.type), speed);
+    _broadcaster->broadcastToAll(spawnMsg);
+
+    return missile_id;
+}

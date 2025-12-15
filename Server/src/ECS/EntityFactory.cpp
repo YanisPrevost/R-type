@@ -76,15 +76,18 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
         case Components::EnemyType::Basic:
             registry.emplace<Components::Health>(entity, 20);
             registry.emplace<Components::Hitbox>(entity, 52.5f, 60.0f); // 21x24 * 2.5
+            registry.emplace<Components::Shooter>(entity, 2.0f, Components::M_Type::Basic);
             break;
         case Components::EnemyType::Fast:
             registry.emplace<Components::Health>(entity, 50);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 85.0f); // 33x34 * 2.5
+            registry.emplace<Components::Shooter>(entity, 1.2f, Components::M_Type::Rocket);
             break;
         case Components::EnemyType::Tank:
             registry.emplace<Components::Health>(entity, 150);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 72.5f); // 33x29 * 2.5
             registry.emplace<Components::Damage>(entity, 25);
+            registry.emplace<Components::Shooter>(entity, 3.0f, Components::M_Type::Heavy);
             break;
     }
 
