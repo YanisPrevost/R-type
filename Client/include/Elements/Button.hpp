@@ -94,10 +94,11 @@ class DynamicButton : public Button {
 class ShopButton : public Button {
     private:
         int _item_id;
-        bool isSelected{false};
         bool isEquipped{false};
         sf::Sprite _item_sprite;
         sf::Texture _item_texture;
+        sf::Texture _equiped_texture;
+        std::string _item_path;
     public:
         ShopButton(const std::string& textureFile = "assets/button/shop_item.png",
             const std::string& hoverTextureFile = "assets/button/shop_item_hover.png",
@@ -109,11 +110,10 @@ class ShopButton : public Button {
             const std::string& hoverSoundFile = "assets/sound/button_hover.ogg");
 
         int getItemID() const { return _item_id; }
-        bool getIsSelected() const { return isSelected; }
-        void setIsSelected(bool selected) { isSelected = selected; }
         bool getIsEquipped() const { return isEquipped; }
         void setIsEquipped(bool equipped) { isEquipped = equipped; }
         void render(sf::RenderWindow& window) override;
         void setSpriteItemPosition();
         void setItemTexture(const std::string& path);
+        std::string getItemPath() const { return _item_path; }
 };

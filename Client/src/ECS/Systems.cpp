@@ -91,6 +91,16 @@ namespace Systems {
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
             window.draw(sprite_comp.sprite);
+
+            // Draw Hat
+            if (registry.any_of<Components::Hat>(entity)) {
+                auto& hat = registry.get<Components::Hat>(entity);
+                if (hat.visible) {
+                    hat.sprite.setPosition(pos.x + hat.offset.x, pos.y + hat.offset.y);
+                    window.draw(hat.sprite);
+                }
+            }
+
             // Draw player names
             if (font_loaded && registry.any_of<Components::NetworkId>(entity)) {
                 auto& net_id = registry.get<Components::NetworkId>(entity);
@@ -239,4 +249,4 @@ namespace Systems {
         }
     }
 
-} // namespace Systems
+}

@@ -85,4 +85,12 @@ namespace Components {
         FlashEffect(float dur = 0.1f, sf::Color color = sf::Color::Red) : duration(dur), flash_color(color), original_color(sf::Color::White), active(false) {}
     };
 
-} // namespace Components
+    struct Hat {
+        sf::Sprite sprite;
+        sf::Texture texture;
+        sf::Vector2f offset;
+        bool visible;
+        Hat() : visible(false), offset(0, -10) {}
+    };
+
+}

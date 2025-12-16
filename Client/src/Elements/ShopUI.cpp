@@ -12,8 +12,7 @@
 
 namespace fs = std::filesystem;
 
-ShopUI::ShopUI() :
-    _equip_button()
+ShopUI::ShopUI()
 {
     if (!_background_texture.loadFromFile("assets/background/shop_bg.png"))
         std::cerr << "Erreur: Impossible de charger shop_background.png" << std::endl;
@@ -29,14 +28,10 @@ ShopUI::ShopUI() :
     _title_text.setOutlineColor(sf::Color::Black);
     _title_text.setOutlineThickness(2);
 
-    _equip_button.setFont(_font);
-    _equip_button.setText("Equip");
-    _equip_button.setSize(sf::Vector2f(150.0f, 40.0f));
-
     // 1. Add "Unequip" button (Empty slot)
     auto unequipBtn = std::make_shared<ShopButton>(
         "assets/button/shop/basic.png",
-        "assets/button/shop/selected.png",
+        "assets/button/shop/hovered.png",
         "UnequipButton",
         sf::Vector2f(0,0),
         sf::Vector2f(0,0),
@@ -62,7 +57,7 @@ ShopUI::ShopUI() :
     for (const auto& file : hatFiles) {
         auto btn = std::make_shared<ShopButton>(
             "assets/button/shop/basic.png",
-            "assets/button/shop/selected.png",
+            "assets/button/shop/hovered.png",
             "HatButton" + std::to_string(id),
             sf::Vector2f(0,0),
             sf::Vector2f(0,0),
@@ -79,7 +74,7 @@ ShopUI::ShopUI() :
     while (_shop_buttons.size() < 12) {
          auto btn = std::make_shared<ShopButton>(
             "assets/button/shop/basic.png",
-            "assets/button/shop/selected.png",
+            "assets/button/shop/hovered.png",
             "EmptyButton",
             sf::Vector2f(0,0),
             sf::Vector2f(0,0),
@@ -97,7 +92,6 @@ void ShopUI::render(sf::RenderWindow& window)
         for (auto& btn : _shop_buttons) {
             btn->render(window);
         }
-        _equip_button.render(window);
     }
 }
 
@@ -113,10 +107,6 @@ void ShopUI::update(sf::RenderWindow& window)
         btn->applyHover(hovered);
         if (hovered) anyHovered = true;
     }
-
-    bool equipHovered = _equip_button.isHovered(static_cast<int>(mouseWorldPos.x), static_cast<int>(mouseWorldPos.y));
-    _equip_button.applyHover(equipHovered);
-    if (equipHovered) anyHovered = true;
 
     if (anyHovered) {
         if (!_cursor_hand_active) {
@@ -159,7 +149,7 @@ void ShopUI::setPosition(const sf::Vector2f& position)
     int row = 0;
 
     for (auto& btn : _shop_buttons) {
-        btn->setSize(sf::Vector2f(100.0f, 100.0f));
+        btn->setSize(sf::Vector2f(125.0f, 125.0f));
 
         btn->setPosition(pctPos(startX + col * gapX, startY + row * gapY));
 
@@ -169,8 +159,6 @@ void ShopUI::setPosition(const sf::Vector2f& position)
             row++;
         }
     }
-
-    _equip_button.setPosition(pctPos(0.5f, 0.88f));
 }
 
 void ShopUI::openShop()
@@ -181,4 +169,28 @@ void ShopUI::openShop()
 void ShopUI::closeShop()
 {
     _is_shop_open = false;
+}
+
+void ShopUI::handleClick(int x, int y)
+{
+    if (!_is_shop_open) return;
+
+    for (auto& btn : _shop_buttons) {
+        if (btn->isClicked(x, y)) {
+            // Unequip all
+            for (auto& b : _shop_buttons) {
+                b->setIsEquipped(false);
+            }
+            // Equip this one
+            btn->setIsEquipped(true);
+
+            if (btn->getItemID() == 0) {
+                _equipped_hat_path = "";
+            } else {
+                _equipped_hat_path = btn->getItemPath();
+            }
+            _hat_changed = true;
+            return;
+        }
+    }
 }

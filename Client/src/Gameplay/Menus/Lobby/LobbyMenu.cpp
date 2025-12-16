@@ -131,6 +131,33 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, int l
 {
     checkCollisions(registry, local_client_id);
     updateReadyCount(registry);
+
+    if (_shop_ui.hasHatChanged()) {
+        std::string hatPath = _shop_ui.getEquippedHatPath();
+        auto view = registry.view<Components::Player, Components::NetworkId, Components::Hat>();
+        for (auto entity : view) {
+            auto& netId = view.get<Components::NetworkId>(entity);
+            if (netId.id == local_client_id) {
+                auto& hat = view.get<Components::Hat>(entity);
+                if (hatPath.empty()) {
+                    hat.visible = false;
+                } else {
+                    if (hat.texture.loadFromFile(hatPath)) {
+                        hat.sprite.setTexture(hat.texture);
+                        // Reset texture rect to full size to avoid cropping if previous texture was smaller/different
+                        hat.sprite.setTextureRect(sf::IntRect(0, 0, hat.texture.getSize().x, hat.texture.getSize().y));
+
+                        hat.sprite.setScale(0.5f, 0.5f);
+                        sf::FloatRect bounds = hat.sprite.getLocalBounds();
+                        hat.sprite.setOrigin(bounds.width / 2.0f, bounds.height);
+                        hat.offset = sf::Vector2f(33.0f, 5.0f);
+                        hat.visible = true;
+                    }
+                }
+            }
+        }
+    }
+
     render(window);
 }
 
@@ -229,6 +256,10 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
 
 int LobbyMenu::handleClick(int x, int y)
 {
+    if (_is_shop_open) {
+        _shop_ui.handleClick(x, y);
+        return 0;
+    }
     if (_ready_button.isClicked(x, y)) return 1;
     return 0;
 }

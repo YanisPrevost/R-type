@@ -45,6 +45,7 @@ namespace EntityFactory {
         registry.emplace<Components::Player>(entity);
         registry.emplace<Components::Health>(entity, 100);
         registry.emplace<Components::IsReady>(entity, false);
+        registry.emplace<Components::Hat>(entity);
 
         return entity;
     }

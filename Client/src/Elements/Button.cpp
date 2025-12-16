@@ -196,7 +196,9 @@ ShopButton::ShopButton(const std::string& textureFile,
     : Button(textureFile, hoverTextureFile, buttonName, position, size, clickSoundFile, hoverSoundFile),
       _item_id(item_id)
 {
-    // Do not load default item texture here, use setItemTexture instead
+    if (!_equiped_texture.loadFromFile("assets/button/shop/equiped.png")) {
+        std::cerr << "Erreur: impossible de charger assets/button/shop/equiped.png" << std::endl;
+    }
 }
 
 void ShopButton::setSpriteItemPosition()
@@ -205,20 +207,20 @@ void ShopButton::setSpriteItemPosition()
 
     sf::FloatRect buttonBounds = getSprite().getGlobalBounds();
     sf::FloatRect itemBounds = _item_sprite.getLocalBounds();
-    
+
     if (itemBounds.width == 0 || itemBounds.height == 0) return;
 
     float scaleX = (buttonBounds.width * 0.6f) / itemBounds.width;
     float scaleY = (buttonBounds.height * 0.6f) / itemBounds.height;
     float scale = std::min(scaleX, scaleY);
     _item_sprite.setScale(scale, scale);
-    
+
     // Center the item sprite inside the button
     float itemWidth = itemBounds.width * scale;
     float itemHeight = itemBounds.height * scale;
     float centerX = buttonBounds.left + (buttonBounds.width - itemWidth) / 2.0f;
     float centerY = buttonBounds.top + (buttonBounds.height - itemHeight) / 2.0f;
-    
+
     _item_sprite.setPosition(centerX, centerY);
 }
 
@@ -226,14 +228,14 @@ void ShopButton::render(sf::RenderWindow& window)
 {
     auto pos_mouse = sf::Mouse::getPosition(window);
     auto mouse_world_pos = window.mapPixelToCoords(pos_mouse);
+    bool hovered = isHovered(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y));
 
-    applyHover(isHovered(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y)));
-    // if (isClicked(static_cast<int>(mouse_world_pos.x), static_cast<int>(mouse_world_pos.y))) {
-    //     isSelected = !isSelected;
-    // }
-    // if (isSelected) {
-    //     applyHover(true);
-    // }
+    if (isEquipped) {
+        getSprite().setTexture(_equiped_texture);
+    } else {
+        applyHover(hovered);
+    }
+
     setSpriteItemPosition();
     Button::render(window);
     if (_item_texture.getSize().x > 0) {
@@ -243,6 +245,7 @@ void ShopButton::render(sf::RenderWindow& window)
 
 void ShopButton::setItemTexture(const std::string& path)
 {
+    _item_path = path;
     if (!_item_texture.loadFromFile(path)) {
         std::cerr << "Failed to load item texture: " << path << std::endl;
         return;
