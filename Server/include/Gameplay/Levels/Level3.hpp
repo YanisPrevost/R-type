@@ -24,10 +24,14 @@ class Level3 : public ILevel {
         ~Level3() override = default;
 
         void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+        void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
         int getLevelNumber() const override { return 3; }
         const char* getLevelName() const override { return "Level 3 - Chaos Total"; }
         void reset() override;
         bool isCompleted() const override { return _completed; }
+        void onEnemyKilled() override {}
+        int getCurrentWave() const override { return 1; }
+        int getTotalWaves() const override { return 1; }
 
     private:
         void initializeSpawnQueue();

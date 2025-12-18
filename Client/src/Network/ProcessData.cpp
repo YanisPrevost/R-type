@@ -32,6 +32,7 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::PLAYER_COLLISION] = makeDataHandler([this](auto* data, auto len) { handlePlayerCollision(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_DEATH] = makeDataHandler([this](auto* data, auto len) { handlePlayerDeath(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_HATS] = makeDataHandler([this](auto* data, auto len) { handlePlayerHats(data, len); });
+    _message_handlers[BINARY::MessageType::GAME_INFO] = makeDataHandler([this](auto* data, auto len) { handleGameInfo(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
 }
@@ -255,10 +256,6 @@ void ManageData::handleEnemyHit(const uint8_t* data, size_t length)
 {
     auto hitData = BINARY::BinaryProtocol::deserializeEnemyHit(data, length);
 
-    std::cout << "[CLIENT] ENEMY_HIT: Enemy " << hitData.enemy_id
-        << " hit by missile " << hitData.missile_id
-        << " (type " << static_cast<int>(hitData.missile_type)
-        << "), HP remaining: " << hitData.remaining_hp << std::endl;
     if (_on_enemy_hit) {
         _on_enemy_hit(hitData.enemy_id, hitData.missile_id, hitData.missile_type, hitData.remaining_hp, hitData.x, hitData.y);
     }
@@ -284,10 +281,11 @@ void ManageData::handlePlayerDeath(const uint8_t* data, size_t length)
     auto death = BINARY::BinaryProtocol::deserializePlayerDeath(data, length);
 
     if (_is_debug_mode) {
-        std::cout << "[CLIENT] PLAYER_DEATH: Player " << death.player_id << " died!" << std::endl;
+        std::cout << "[CLIENT] PLAYER_DEATH: Player " << death.player_id
+            << " died by missile type " << static_cast<int>(death.missile_type) << "!" << std::endl;
     }
     if (_on_player_death) {
-        _on_player_death(death.player_id);
+        _on_player_death(death.player_id, death.missile_type, death.x, death.y);
     }
 }
 
@@ -309,6 +307,20 @@ void ManageData::handlePlayerHats(const uint8_t* data, size_t length)
     }
     if (_on_player_hats) {
         _on_player_hats(hats_map);
+    }
+}
+
+void ManageData::handleGameInfo(const uint8_t* data, size_t length)
+{
+    auto info = BINARY::BinaryProtocol::deserializeGameInfo(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] GAME_INFO: Level " << static_cast<int>(info.level_number)
+                  << ", Wave " << static_cast<int>(info.current_wave) << "/" << static_cast<int>(info.total_waves)
+                  << ", Enemies: " << info.enemies_remaining << std::endl;
+    }
+    if (_on_game_info) {
+        _on_game_info(info.level_number, info.current_wave, info.total_waves, info.enemies_remaining);
     }
 }
 

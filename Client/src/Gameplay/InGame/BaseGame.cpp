@@ -7,7 +7,8 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false),
+    _level_number(0), _current_wave(0), _total_waves(0), _enemies_remaining(0)
 {
     loadFont();
     _background.load({
@@ -17,6 +18,13 @@ BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(widt
     _background.setLayerSpeed(0, 100);
     _background.setLayerSpeed(1, 200);
     initializeDeathScreen();
+
+    // Initialiser le texte d'information
+    _info_text.setFont(_retro);
+    _info_text.setCharacterSize(20);
+    _info_text.setFillColor(sf::Color::White);
+    _info_text.setOutlineColor(sf::Color::Black);
+    _info_text.setOutlineThickness(2);
 }
 
 void BaseGame::loadFont()
@@ -120,4 +128,32 @@ void BaseGame::handleDeathScreenClick(int x, int y, std::function<void()> onLeav
         if (onWatch)
             onWatch();
     }
+}
+
+void BaseGame::updateGameInfo(uint8_t level, uint8_t wave, uint8_t total_waves, int32_t enemies)
+{
+    _level_number = level;
+    _current_wave = wave;
+    _total_waves = total_waves;
+    _enemies_remaining = enemies;
+}
+
+void BaseGame::renderGameInfo(sf::RenderWindow& window)
+{
+    if (_level_number == 0)
+        return;
+    sf::View originalView = window.getView();
+    sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
+    window.setView(uiView);
+
+    std::string info = "Level : " + std::to_string(_level_number) + "\n";
+    info += "Wave : " + std::to_string(_current_wave) + "/" + std::to_string(_total_waves) + "\n";
+    info += "Total Enemy remaining : " + std::to_string(_enemies_remaining);
+
+    _info_text.setString(info);
+    sf::FloatRect bounds = _info_text.getLocalBounds();
+    _info_text.setPosition(1920 - bounds.width - 30, 30);
+
+    window.draw(_info_text);
+    window.setView(originalView);
 }

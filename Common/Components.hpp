@@ -9,6 +9,7 @@
 
 #include <string>
 #include <map>
+#include <cstdint>
 
 namespace Components {
 

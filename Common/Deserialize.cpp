@@ -260,12 +260,13 @@ PlayerCollisionData BinaryProtocol::deserializePlayerCollision(const uint8_t* da
 
 PlayerDeathData BinaryProtocol::deserializePlayerDeath(const uint8_t* data, size_t length)
 {
-    if (length < 13) { // 1 + 4 + 4 + 4 = 13
+    if (length < 14) { // 1 + 4 + 1 + 4 + 4 = 14
         throw std::runtime_error("Invalid PLAYER_DEATH message: too short");
     }
     size_t offset = 1;
     PlayerDeathData death;
     death.player_id = readInt32(data, offset);
+    death.missile_type = readUint8(data, offset);
     death.x = readFloat(data, offset);
     death.y = readFloat(data, offset);
     return death;
@@ -292,6 +293,20 @@ std::vector<PlayerHatData> BinaryProtocol::deserializePlayerHats(const uint8_t* 
         hats.push_back(hat);
     }
     return hats;
+}
+
+GameInfoData BinaryProtocol::deserializeGameInfo(const uint8_t* data, size_t length)
+{
+    if (length < 8) {  // 1 byte type + 1 level + 1 wave + 1 total + 4 enemies
+        throw std::runtime_error("Invalid GAME_INFO message: too short");
+    }
+    size_t offset = 1;
+    GameInfoData info;
+    info.level_number = readUint8(data, offset);
+    info.current_wave = readUint8(data, offset);
+    info.total_waves = readUint8(data, offset);
+    info.enemies_remaining = readInt32(data, offset);
+    return info;
 }
 
 std::vector<LobbyInfo> BinaryProtocol::deserializeResLobbyList(const uint8_t* data, size_t length)

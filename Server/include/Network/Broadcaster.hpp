@@ -49,4 +49,5 @@ class Broadcaster {
         void broadcastEnemyHit(const BINARY::EnemyHitData& hit);
         void broadcastPlayerCollision(const BINARY::PlayerCollisionData& collision);
         void broadcastPlayerDeath(const BINARY::PlayerDeathData& death);
+        void broadcastGameInfo(const BINARY::GameInfoData& info);
 };

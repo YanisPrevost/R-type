@@ -17,16 +17,29 @@ class Level1 : public ILevel {
         std::vector<EnemySpawnDefinition> _spawnQueue;
         int32_t _nextEnemyId;
         bool _completed;
+        // Système de vagues
+        int _currentWave;
+        int _enemiesSpawnedInWave;
+        int _enemiesKilledInWave;
+        float _waveStartTime;
+        bool _waveInProgress;
+
     public:
         Level1();
         ~Level1() override = default;
         void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+        void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
         int getLevelNumber() const override { return 1; }
         const char* getLevelName() const override { return "Level 1 - Formation de Base"; }
         void reset() override;
         bool isCompleted() const override { return _completed; }
+        void onEnemyKilled() override;
+        int getCurrentWave() const override { return _currentWave; }
+        int getTotalWaves() const override { return 3; }
     private:
         void initializeSpawnQueue();
+        void startWave(int waveNumber, float currentTime);
+        bool checkWaveCompleted();
     };
 
 } // namespace Gameplay

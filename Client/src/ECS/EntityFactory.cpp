@@ -111,6 +111,10 @@ namespace EntityFactory {
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot);
         }
+        if (vx < 0) {
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
+            sprite.sprite.setRotation(180.0f);
+        }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
         return entity;
     }

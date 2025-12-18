@@ -9,6 +9,7 @@
 
 #include "ILevel.hpp"
 #include "../../External/entt.hpp"
+#include "../../Common/BinaryProtocol.hpp"
 #include <memory>
 #include <functional>
 
@@ -28,12 +29,15 @@ class LevelManager {
 
         bool loadLevel(int levelNumber);
         void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback);
+        void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
         void startLevel();
         void stopLevel();
         bool isLevelActive() const { return _levelActive; }
         int getCurrentLevelNumber() const { return _currentLevelNumber; }
         bool hasLevel() const { return _currentLevel != nullptr; }
+        ILevel* getCurrentLevel() { return _currentLevel.get(); }
         void resetCurrentLevel();
+        BINARY::GameInfoData getGameInfo(entt::registry& registry) const;
     };
 
 } // namespace Gameplay

@@ -229,6 +229,7 @@ std::vector<uint8_t> BinaryProtocol::serializePlayerDeath(const PlayerDeathData&
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_DEATH));
     writeInt32(buffer, death.player_id);
+    writeUint8(buffer, death.missile_type);
     writeFloat(buffer, death.x);
     writeFloat(buffer, death.y);
     return buffer;
@@ -243,6 +244,17 @@ std::vector<uint8_t> BinaryProtocol::serializePlayerHats(const std::vector<Playe
         writeInt32(buffer, hat.player_id);
         writeUint8(buffer, hat.hat_id);
     }
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeGameInfo(const GameInfoData& info)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::GAME_INFO));
+    writeUint8(buffer, info.level_number);
+    writeUint8(buffer, info.current_wave);
+    writeUint8(buffer, info.total_waves);
+    writeInt32(buffer, info.enemies_remaining);
     return buffer;
 }
 

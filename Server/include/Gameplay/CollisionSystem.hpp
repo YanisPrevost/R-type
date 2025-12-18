@@ -23,6 +23,7 @@ namespace Systems {
             PlayerCollisionCallback _player_callback;
             PlayerDeathCallback _death_callback;
             MissileDispawnCallback _missile_despawn_callback;
+            EnemyKilledCallback _enemy_killed_callback;
             std::vector<entt::entity> _missiles_to_destroy;
             std::vector<entt::entity> _enemies_to_destroy;
             static bool checkAABBCollision(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2);
@@ -37,7 +38,7 @@ namespace Systems {
             void destroyMarkedEntities();
 
         public:
-            CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback);
+            CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback);
             void process();
     };
 } // namespace Systems

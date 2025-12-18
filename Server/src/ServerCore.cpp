@@ -67,7 +67,8 @@ void ServerCore::updateSystems(float deltaTime)
         [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
         [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
-        [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); }
+        [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); },
+        [this](void) {_level_manager->getCurrentLevel()->onEnemyKilled(); }
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);
@@ -81,6 +82,9 @@ void ServerCore::updateSystems(float deltaTime)
         } else if (_registry.any_of<Components::Enemy>(entity)) {
             auto& netId = _registry.get<Components::NetworkId>(entity);
             _message_handler->getBroadcaster()->broadcastEnemyDestroy(netId.id);
+            if (_level_manager && _level_manager->getCurrentLevel()) {
+                _level_manager->getCurrentLevel()->onEnemyKilled();
+            }
         }
         _registry.destroy(entity);
     }
@@ -191,32 +195,15 @@ void ServerCore::broadcastGameData(float deltaTime)
         if (_level_manager && _level_manager->isLevelActive()) {
             // move enemies
             Systems::EnemyMovement(_registry, ServerConfig::TICK_INTERVAL_MS.count() / 1000.0f);
-            // Enemy automatic shooting
-            auto enemy_view = _registry.view<Components::Enemy, Components::Position, Components::NetworkId, Components::Shooter>();
-            for (auto entity : enemy_view) {
-                auto& pos = _registry.get<Components::Position>(entity);
-                auto& netId = _registry.get<Components::NetworkId>(entity);
-                auto& shooter = _registry.get<Components::Shooter>(entity);
-
-                shooter.timer += deltaTime;
-                if (shooter.timer >= shooter.cooldown) {
-                    shooter.timer = 0.0f;
-                    float spawnX = pos.x - 20.0f; // spawn à gauche de l'ennemi
-                    float spawnY = pos.y + 10.0f;
-                    auto missile = EntityFactory::createMissile(_registry, netId.id, spawnX, spawnY, shooter.missile_type);
-                    // pour le déplacement vers la gauche
-                    if (_registry.all_of<Components::Velocity>(missile)) {
-                        auto& vel = _registry.get<Components::Velocity>(missile);
-                        vel.vx = -std::abs(vel.vx);
-                    }
-                    // enregistrer le missile et partage avec le client
-                    if (_message_handler) {
-                        _message_handler->registerMissileEntity(missile);
-                    }
-                }
+            // enemy shooting
+            if (_message_handler) {
+                _level_manager->updateEnemyShooting(_registry, deltaTime,[this](entt::entity missile) {
+                    _message_handler->registerMissileEntity(missile);
+                });
             }
-
             _message_handler->getBroadcaster()->broadcastEnemyPositions();
+            auto gameInfo = _level_manager->getGameInfo(_registry);
+            _message_handler->getBroadcaster()->broadcastGameInfo(gameInfo);
         }
     }
 }

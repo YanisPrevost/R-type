@@ -18,8 +18,8 @@ namespace Systems {
         return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
     }
 
-    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback)
-        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback)
+    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback)
+        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback), _enemy_killed_callback(enemyKilledCallback)
     {
     }
 
@@ -133,6 +133,7 @@ namespace Systems {
             if (_death_callback) {
                 BINARY::PlayerDeathData death_data;
                 death_data.player_id = player_net_id.id;
+                death_data.missile_type = 0;  // 0 = collision avec ennemi
                 death_data.x = player_pos.x;
                 death_data.y = player_pos.y;
                 _death_callback(death_data);
@@ -185,8 +186,10 @@ namespace Systems {
         }
     }
 
-    void CollisionSystem::processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, [[maybe_unused]] const Components::Missile_type& missile_type, [[maybe_unused]] const Components::NetworkId& missile_net_id)
+    void CollisionSystem::processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id)
     {
+        if (_registry.any_of<Components::Dead>(player_entity))
+            return;
         auto& player_pos = _registry.get<Components::Position>(player_entity);
         const auto& player_hitbox = _registry.get<Components::Hitbox>(player_entity);
         auto& player_health = _registry.get<Components::Health>(player_entity);
@@ -207,6 +210,8 @@ namespace Systems {
         }
         notifyPlayerCollision(player_net_id.id, owner_id, 0, player_health, player_pos);
         _missiles_to_destroy.push_back(missile_entity);
+        if (_missile_despawn_callback)
+            _missile_despawn_callback(missile_net_id.id);
         if (player_health.current <= 0) {
             if (!_registry.any_of<Components::Dead>(player_entity)) {
                 _registry.emplace<Components::Dead>(player_entity);
@@ -214,6 +219,7 @@ namespace Systems {
             if (_death_callback) {
                 BINARY::PlayerDeathData death_data;
                 death_data.player_id = player_net_id.id;
+                death_data.missile_type = static_cast<uint8_t>(missile_type.type);
                 death_data.x = player_pos.x;
                 death_data.y = player_pos.y;
                 _death_callback(death_data);
@@ -247,6 +253,9 @@ namespace Systems {
         for (auto entity : _enemies_to_destroy) {
             if (_registry.valid(entity)) {
                 _registry.destroy(entity);
+                if (_enemy_killed_callback) {
+                    _enemy_killed_callback();
+                }
             }
         }
     }
@@ -260,9 +269,9 @@ namespace Systems {
         destroyMarkedEntities();
     }
 
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback)
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback)
     {
-        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback);
+        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback, enemyKilledCallback);
         system.process();
     }
 

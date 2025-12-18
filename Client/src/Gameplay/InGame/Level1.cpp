@@ -30,4 +30,5 @@ void Level1::render(sf::RenderWindow& window)
 {
     update(0);
     _background.render(window);
+    renderGameInfo(window);
 }

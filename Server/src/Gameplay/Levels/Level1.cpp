@@ -12,7 +12,7 @@
 
 namespace Gameplay {
 
-    Level1::Level1() : _nextEnemyId(10000), _completed(false)
+    Level1::Level1() : _nextEnemyId(10000), _completed(false), _currentWave(0), _enemiesSpawnedInWave(0), _enemiesKilledInWave(0), _waveStartTime(0.0f), _waveInProgress(false)
     {
         initializeSpawnQueue();
     }
@@ -20,16 +20,13 @@ namespace Gameplay {
     void Level1::initializeSpawnQueue()
     {
         _spawnQueue.clear();
-        // spawnTime, type, pos.x, pos.y, velocity.x, velocity.y, spawned?
-        _spawnQueue.emplace_back(2.0f, 1, 1920.0f, 200.0f, -150.0f, 0.0f);   // Basic
-        _spawnQueue.emplace_back(4.0f, 2, 1920.0f, 300.0f, -150.0f, 0.0f);   // Fast
-        _spawnQueue.emplace_back(6.0f, 3, 1920.0f, 400.0f, -150.0f, 0.0f);   // Tank
-
     }
 
     void Level1::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
-        // Parcourt la queue de spawn
+        if (!_waveInProgress && _currentWave == 0) {
+            startWave(1, currentTime);
+        }
         for (auto& spawnDef : _spawnQueue) {
             if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
                 auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy);
@@ -38,8 +35,65 @@ namespace Gameplay {
                     broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
                 }
                 spawnDef.spawned = true;
+                _enemiesSpawnedInWave++;
+                std::cout << "[Level1] Ennemi spawné : " << _enemiesSpawnedInWave << " total dans la vague " << _currentWave << std::endl;
             }
         }
+        if (_waveInProgress && checkWaveCompleted()) {
+            std::cout << "[Level1] Passage à la vague suivante..." << std::endl;
+            if (_currentWave == 1) {
+                startWave(2, currentTime);
+            } else if (_currentWave == 2) {
+                startWave(3, currentTime);
+            } else {
+                _completed = true;
+                _waveInProgress = false;
+                std::cout << "[Level1] Niveau terminé!" << std::endl;
+            }
+        }
+    }
+
+    void Level1::startWave(int waveNumber, float currentTime)
+    {
+        _currentWave = waveNumber;
+        _waveStartTime = currentTime;
+        _enemiesSpawnedInWave = 0;
+        _enemiesKilledInWave = 0;
+        _waveInProgress = true;
+        _spawnQueue.clear();
+        float delay = 0.5f;
+
+        if (waveNumber == 1) {
+            // Vague 1 : 3 ennemis basiques
+            std::cout << "[Level1] Démarrage de la vague 1 : 3 ennemis basiques" << std::endl;
+            _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
+        }
+        else if (waveNumber == 2) {
+            // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
+            std::cout << "[Level1] Démarrage de la vague 2 : 5 ennemis (3 rapides + 2 basiques)" << std::endl;
+            _spawnQueue.emplace_back(currentTime + 2.0f, FAST, 1920.0f, 150.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay, BASIC, 1920.0f, 250.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, FAST, 1920.0f, 350.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, BASIC, 1920.0f, 450.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 550.0f, -200.0f, 0.0f);
+        }
+        else if (waveNumber == 3) {
+            // Vague 3 : 7 ennemis (2 TANK + 3 FAST + 2 BASIC)
+            std::cout << "[Level1] Démarrage de la vague 3 : 7 ennemis (2 tanks + 3 rapides + 2 basiques)" << std::endl;
+            _spawnQueue.emplace_back(currentTime + 2.0f, TANK, 1920.0f, 200.0f, -100.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay, FAST, 1920.0f, 280.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 5, BASIC, 1920.0f, 600.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 6, FAST, 1920.0f, 300.0f, -200.0f, 0.0f);
+        }
+    }
+
+    bool Level1::checkWaveCompleted()
+    {
         bool allSpawned = true;
         for (const auto& spawnDef : _spawnQueue) {
             if (!spawnDef.spawned) {
@@ -47,9 +101,22 @@ namespace Gameplay {
                 break;
             }
         }
-        if (allSpawned && !_completed) {
-            _completed = true;
-            std::cout << "[Level1] Tous les ennemis sont apparus!" << std::endl;
+        if (!allSpawned) {
+            return false;
+        }
+        bool completed = (_enemiesKilledInWave >= _enemiesSpawnedInWave);
+        if (completed) {
+            std::cout << "[Level1] Vague " << _currentWave << " terminée! ("
+                << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << " ennemis éliminés)" << std::endl;
+        }
+        return completed;
+    }
+
+    void Level1::onEnemyKilled()
+    {
+        if (_waveInProgress) {
+            _enemiesKilledInWave++;
+            std::cout << "[Level1] Ennemi tué : " << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << std::endl;
         }
     }
 
@@ -57,10 +124,45 @@ namespace Gameplay {
     {
         _completed = false;
         _nextEnemyId = 10000;
+        _currentWave = 0;
+        _enemiesSpawnedInWave = 0;
+        _enemiesKilledInWave = 0;
+        _waveStartTime = 0.0f;
+        _waveInProgress = false;
         for (auto& spawnDef : _spawnQueue) {
             spawnDef.spawned = false;
         }
         std::cout << "[Level1] Niveau réinitialisé" << std::endl;
+    }
+
+    void Level1::updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback)
+    {
+        // Cadence de tir pour le niveau 1 : normale
+        auto enemy_view = registry.view<Components::Enemy, Components::Position, Components::NetworkId, Components::Shooter>();
+        for (auto entity : enemy_view) {
+            auto& pos = registry.get<Components::Position>(entity);
+            auto& netId = registry.get<Components::NetworkId>(entity);
+            auto& shooter = registry.get<Components::Shooter>(entity);
+            shooter.timer += deltaTime;
+            if (shooter.timer >= shooter.cooldown) {
+                shooter.timer = 0.0f;
+                float enemyHeight = 0.0f;
+                if (registry.all_of<Components::Hitbox>(entity)) {
+                    auto& hitbox = registry.get<Components::Hitbox>(entity);
+                    enemyHeight = hitbox.height;
+                }
+                float spawnX = pos.x - 20.0f;
+                float spawnY = pos.y + (enemyHeight / 2.0f);
+                auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
+                if (registry.all_of<Components::Velocity>(missile)) {
+                    auto& vel = registry.get<Components::Velocity>(missile);
+                    vel.vx = -std::abs(vel.vx);
+                }
+                if (registerCallback) {
+                    registerCallback(missile);
+                }
+            }
+        }
     }
 
 } // namespace Gameplay

@@ -5,6 +5,7 @@
 ** LevelManager.cpp - Implémentation du gestionnaire de niveaux
 */
 
+#include "../../Common/Components.hpp"
 #include "../include/Gameplay/LevelManager.hpp"
 #include "../include/Gameplay/Levels/Level1.hpp"
 #include "../include/Gameplay/Levels/Level2.hpp"
@@ -52,6 +53,14 @@ namespace Gameplay {
         _currentLevel->update(registry, levelTime, broadcastCallback);
     }
 
+    void LevelManager::updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback)
+    {
+        if (!_currentLevel || !_levelActive) {
+            return;
+        }
+        _currentLevel->updateEnemyShooting(registry, deltaTime, registerCallback);
+    }
+
     void LevelManager::startLevel()
     {
         if (!_currentLevel) {
@@ -76,6 +85,24 @@ namespace Gameplay {
             _levelStartTime = _totalTime;
             std::cout << "[LevelManager] Niveau " << _currentLevelNumber << " réinitialisé." << std::endl;
         }
+    }
+
+    BINARY::GameInfoData LevelManager::getGameInfo(entt::registry& registry) const
+    {
+        BINARY::GameInfoData info;
+        if (_currentLevel && _levelActive) {
+            info.level_number = static_cast<uint8_t>(_currentLevelNumber);
+            info.current_wave = static_cast<uint8_t>(_currentLevel->getCurrentWave());
+            info.total_waves = static_cast<uint8_t>(_currentLevel->getTotalWaves());
+            auto enemy_view = registry.view<Components::Enemy>();
+            info.enemies_remaining = static_cast<int32_t>(enemy_view.size());
+        } else {
+            info.level_number = 0;
+            info.current_wave = 0;
+            info.total_waves = 0;
+            info.enemies_remaining = 0;
+        }
+        return info;
     }
 
 } // namespace Gameplay

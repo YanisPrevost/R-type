@@ -57,4 +57,12 @@ namespace Gameplay {
         }
     }
 
+    void Level2::updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback)
+    {
+        // TODO: Cadence de tir pour le niveau 2 : plus rapide
+        (void)registry;
+        (void)deltaTime;
+        (void)registerCallback;
+    }
+
 } // namespace Gameplay

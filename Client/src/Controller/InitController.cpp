@@ -215,9 +215,9 @@ void GameController::setupCombatCallbacks()
         });
     });
 
-    _client.setOnPlayerDeath([this](int32_t player_id) {
+    _client.setOnPlayerDeath([this](int32_t player_id, uint8_t missile_type, float x, float y) {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, player_id]() {
+        _pending_actions.push_back([this, player_id, missile_type, x, y]() {
             auto& registry = _ecs_manager.getRegistry();
             auto player_entity = _ecs_manager.getEntityByClientId(player_id);
             if (player_entity != entt::null && registry.valid(player_entity)) {
@@ -228,6 +228,10 @@ void GameController::setupCombatCallbacks()
                     auto& sprite = registry.get<Components::Sprite>(player_entity);
                     sprite.sprite.setColor(sf::Color::Transparent);
                 }
+                _ecs_manager.removeHat(player_id);
+                if (missile_type == 1 ||  missile_type == 0) _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
+                else if (missile_type == 2) _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
+                else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                 if (player_id == _client.getClientId() && _game) {
                     _game->showDeathScreen();
                 }
@@ -252,6 +256,15 @@ void GameController::setupHatCallbacks()
                 }
                 if (hat_id > 0) _ecs_manager.createHat(player_id, hat_id, _hat_textures);
                 else _ecs_manager.removeHat(player_id);
+            }
+        });
+    });
+
+    _client.setOnGameInfo([this](uint8_t level, uint8_t wave, uint8_t total_waves, int32_t enemies) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, level, wave, total_waves, enemies]() {
+            if (_game) {
+                _game->updateGameInfo(level, wave, total_waves, enemies);
             }
         });
     });

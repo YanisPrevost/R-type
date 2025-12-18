@@ -23,10 +23,14 @@ namespace Gameplay {
             ~Level2() override = default;
 
             void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+            void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
             int getLevelNumber() const override { return 2; }
             const char* getLevelName() const override { return "Level 2 - Assaut Coordonné"; }
             void reset() override;
             bool isCompleted() const override { return _completed; }
+            void onEnemyKilled() override {}
+            int getCurrentWave() const override { return 1; }
+            int getTotalWaves() const override { return 1; }
         private:
             void initializeSpawnQueue();
     };

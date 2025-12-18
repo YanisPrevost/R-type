@@ -173,3 +173,9 @@ void Broadcaster::broadcastPlayerDeath(const BINARY::PlayerDeathData& death)
     auto data = BINARY::BinaryProtocol::serializePlayerDeath(death);
     broadcastToAll(data);
 }
+
+void Broadcaster::broadcastGameInfo(const BINARY::GameInfoData& info)
+{
+    auto data = BINARY::BinaryProtocol::serializeGameInfo(info);
+    broadcastToAll(data);
+}
