@@ -50,6 +50,13 @@ void GameController::initWindow()
 
 void GameController::loadSharedResources()
 {
+    // Load hat textures
+    for (uint8_t i = 1; i <= 11; ++i) {
+        std::string hat_path = "assets/hats/hat" + std::to_string(i) + ".png";
+        if (!_hat_textures[i].loadFromFile(hat_path)) {
+            std::cerr << "[CLIENT] Failed to load hat texture: " << hat_path << std::endl;
+        }
+    }
     if (!_ship_texture.loadFromFile("assets/spaceship/Default/default.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Default/default.png" << std::endl;
     if (!_shop_texture.loadFromFile("assets/spaceship/shop/ship_skin.png"))
@@ -195,7 +202,7 @@ void GameController::render()
             break;
         case LOBBY:
             _lobby_menu->render(_window, _ecs_manager.getRegistry(), _client.getClientId());
-            _ecs_manager.render(_window, _player_names, Components::RenderLayer::LOBBY_ONLY);
+            _ecs_manager.render(_window, _player_names, Components::RenderLayer::LOBBY_ONLY, _lobby_menu->isShopOpen());
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             break;

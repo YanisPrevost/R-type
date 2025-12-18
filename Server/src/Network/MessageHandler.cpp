@@ -31,6 +31,7 @@ void MessageHandler::initializeHandlers()
     _message_handlers[BINARY::MessageType::PING] = makeDataHandler([this](auto* data, auto len, auto id) { handlePing(data, len, id); });
     _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = makeDataHandler([this](auto* data, auto len, auto id) { handleChatMessage(data, len, id); });
     _message_handlers[BINARY::MessageType::READY] = makeDataHandler([this](auto* data, auto len, auto id) { handleReady(data, len, id); });
+    _message_handlers[BINARY::MessageType::PLAYER_HATS] = makeDataHandler([this](auto* data, auto len, auto id) { handlePlayerHats(data, len, id); });
 }
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -51,6 +52,7 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     std::cout << "[SERVER] Client " << client_id << " connecté" << std::endl;
     _broadcaster->broadcastPlayerCount();
     _broadcaster->broadcastPlayerNames();
+    _broadcaster->broadcastPlayerHats();
     _broadcaster->broadcastShipPositions();
     _broadcaster->broadcastReadyStates();
 }
@@ -84,7 +86,6 @@ void MessageHandler::handleSetName(const uint8_t* data, size_t length, int clien
 
     if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
         auto* name_comp = _registry.try_get<Components::Name>(client->entity_id);
-
         if (name_comp) {
             if (!new_name.empty()) {
                 if (new_name == "Player") name_comp->value = "Player " + std::to_string(client_id);
@@ -239,10 +240,7 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
     int32_t missile_id = _next_missile_id++;
     _entity_to_missile_id[missile] = missile_id;
-    
-    // Ajouter le NetworkId au missile pour la détection de collision
     _registry.emplace<Components::NetworkId>(missile, missile_id);
-    
     float speed = 0.0f;
     if (_registry.all_of<Components::Velocity>(missile)) {
         speed = _registry.get<Components::Velocity>(missile).vx;
@@ -268,6 +266,27 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
         std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
     }
     _broadcaster->broadcastReadyStates();
+}
+
+void MessageHandler::handlePlayerHats(const uint8_t* data, size_t length, int client_id)
+{
+    std::vector<BINARY::PlayerHatData> hats = BINARY::BinaryProtocol::deserializePlayerHats(data, length);
+
+    (void)client_id;
+    for (const auto& hat : hats) {
+        ClientInfo* client = _client_manager.getClient(hat.player_id);
+        if (client && client->entity_id != entt::null && _registry.valid(client->entity_id)) {
+            if (!_registry.all_of<Components::HatData>(client->entity_id)) {
+                _registry.emplace<Components::HatData>(client->entity_id, hat.hat_id);
+            } else {
+                _registry.get<Components::HatData>(client->entity_id).hat_id = hat.hat_id;
+            }
+            if (_is_debug_mode) {
+                std::cout << "[SERVER] Player " << hat.player_id << " changed hat to " << static_cast<int>(hat.hat_id) << std::endl;
+            }
+        }
+    }
+    _broadcaster->broadcastPlayerHats();
 }
 
 int32_t MessageHandler::getMissileId(entt::entity entity) const

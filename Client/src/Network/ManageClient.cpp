@@ -152,6 +152,26 @@ void ManageClient::sendReady(bool ready)
     }
 }
 
+void ManageClient::sendPlayerHats(const std::map<int, uint8_t>& hats)
+{
+    if (!_connected) {
+        std::cerr << "[CLIENT] Impossible d'envoyer les hats : non connecté" << std::endl;
+        return;
+    }
+    std::vector<BINARY::PlayerHatData> hat_list;
+    for (const auto& [player_id, hat_id] : hats) {
+        BINARY::PlayerHatData hat;
+        hat.player_id = player_id;
+        hat.hat_id = hat_id;
+        hat_list.push_back(hat);
+    }
+    auto hat_data = BINARY::BinaryProtocol::serializePlayerHats(hat_list);
+    sendBinaryMessage(hat_data);
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Player hats envoyés: " << hats.size() << " joueurs" << std::endl;
+    }
+}
+
 void ManageClient::requestLobbyList()
 {
     auto data = BINARY::BinaryProtocol::serializeReqLobbyList();

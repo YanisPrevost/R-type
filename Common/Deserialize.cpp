@@ -2,201 +2,13 @@
 ** EPITECH PROJECT, 2025
 ** R-type
 ** File description:
-** BinaryProtocol.cpp - Binary protocol implementation
+** Deserialize.cpp - Binary protocol deserialization
 */
 
 #include "BinaryProtocol.hpp"
 #include <stdexcept>
 
 namespace BINARY {
-
-std::vector<uint8_t> BinaryProtocol::serializeHello()
-{
-    std::vector<uint8_t> buffer;
-
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::HELLO));
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeID(int32_t client_id)
-{
-    std::vector<uint8_t> buffer;
-
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::ID));
-    writeInt32(buffer, client_id);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializePlayerCount(int32_t count)
-{
-    std::vector<uint8_t> buffer;
-
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_COUNT));
-    writeInt32(buffer, count);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeShips(const std::vector<ShipPosition>& ships, uint32_t sequence_id)
-{
-    std::vector<uint8_t> buffer;
-
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::SHIPS));
-    writeUint32(buffer, sequence_id);
-    writeInt32(buffer, static_cast<int32_t>(ships.size()));
-    for (const auto& ship : ships) {
-        writeInt32(buffer, ship.client_id);
-        writeFloat(buffer, ship.x);
-        writeFloat(buffer, ship.y);
-    }
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializePlayerNames(const std::vector<PlayerName>& players)
-{
-    std::vector<uint8_t> buffer;
-
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_NAMES));
-    writeInt32(buffer, static_cast<int32_t>(players.size()));
-    for (const auto& player : players) {
-        writeInt32(buffer, player.client_id);
-        writeString(buffer, player.name);
-    }
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeDisconnect()
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::DISCONNECT));
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeSetName(const std::string& name)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::SET_NAME));
-    writeString(buffer, name);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeInput(InputKey key)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::INPUT));
-    writeUint8(buffer, static_cast<uint8_t>(key));
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializePing(uint64_t timestamp)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PING));
-    writeUint64(buffer, timestamp);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializePong(uint64_t timestamp)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PONG));
-    writeUint64(buffer, timestamp);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeChatMessage(const std::string& message)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::CHAT_MESSAGE));
-    writeString16(buffer, message);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeReady(bool ready)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::READY));
-    writeUint8(buffer, ready ? 1 : 0);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeReadyPlayers(const std::vector<PlayerReadyState>& players)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::READY_PLAYERS));
-    writeInt32(buffer, static_cast<int32_t>(players.size()));
-    for (const auto& player : players) {
-        writeInt32(buffer, player.client_id);
-        writeUint8(buffer, player.ready ? 1 : 0);
-    }
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeGameStart(int32_t level)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::GAME_START));
-    writeInt32(buffer, level);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeConnectionRefused()
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::CONNECTION_REFUSED));
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::MISSILE_SPAWN));
-    writeInt32(buffer, id);
-    writeFloat(buffer, x);
-    writeFloat(buffer, y);
-    writeUint8(buffer, type);
-    writeFloat(buffer, vx);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeMissileDispawn(int32_t id)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::MISSILE_DISPAWN));
-    writeInt32(buffer, id);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeEnemySpawn(int32_t id, float x, float y, uint8_t type)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_SPAWN));
-    writeInt32(buffer, id);
-    writeFloat(buffer, x);
-    writeFloat(buffer, y);
-    writeUint8(buffer, type);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeEnemyUpdate(const std::vector<EnemyPosition>& enemies)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_UPDATE));
-    writeInt32(buffer, static_cast<int32_t>(enemies.size()));
-    for (const auto& enemy : enemies) {
-        writeInt32(buffer, enemy.id);
-        writeFloat(buffer, enemy.x);
-        writeFloat(buffer, enemy.y);
-    }
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeEnemyDestroy(int32_t id)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_DESTROY));
-    writeInt32(buffer, id);
-    return buffer;
-}
 
 MessageType BinaryProtocol::getMessageType(const uint8_t* data, size_t length)
 {
@@ -414,19 +226,6 @@ int32_t BinaryProtocol::deserializeEnemyDestroy(const uint8_t* data, size_t leng
     return readInt32(data, offset);
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeEnemyHit(const EnemyHitData& hit)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::ENEMY_HIT));
-    writeInt32(buffer, hit.enemy_id);
-    writeInt32(buffer, hit.missile_id);
-    writeUint8(buffer, hit.missile_type);
-    writeInt32(buffer, hit.remaining_hp);
-    writeFloat(buffer, hit.x);
-    writeFloat(buffer, hit.y);
-    return buffer;
-}
-
 EnemyHitData BinaryProtocol::deserializeEnemyHit(const uint8_t* data, size_t length)
 {
     if (length < 22) { // 1 + 4 + 4 + 1 + 4 + 4 + 4 = 22
@@ -441,19 +240,6 @@ EnemyHitData BinaryProtocol::deserializeEnemyHit(const uint8_t* data, size_t len
     hit.x = readFloat(data, offset);
     hit.y = readFloat(data, offset);
     return hit;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializePlayerCollision(const PlayerCollisionData& collision)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_COLLISION));
-    writeInt32(buffer, collision.player_id);
-    writeInt32(buffer, collision.enemy_id);
-    writeInt32(buffer, collision.damage);
-    writeInt32(buffer, collision.remaining_hp);
-    writeFloat(buffer, collision.x);
-    writeFloat(buffer, collision.y);
-    return buffer;
 }
 
 PlayerCollisionData BinaryProtocol::deserializePlayerCollision(const uint8_t* data, size_t length)
@@ -472,16 +258,6 @@ PlayerCollisionData BinaryProtocol::deserializePlayerCollision(const uint8_t* da
     return collision;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializePlayerDeath(const PlayerDeathData& death)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::PLAYER_DEATH));
-    writeInt32(buffer, death.player_id);
-    writeFloat(buffer, death.x);
-    writeFloat(buffer, death.y);
-    return buffer;
-}
-
 PlayerDeathData BinaryProtocol::deserializePlayerDeath(const uint8_t* data, size_t length)
 {
     if (length < 13) { // 1 + 4 + 4 + 4 = 13
@@ -495,49 +271,27 @@ PlayerDeathData BinaryProtocol::deserializePlayerDeath(const uint8_t* data, size
     return death;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
+std::vector<PlayerHatData> BinaryProtocol::deserializePlayerHats(const uint8_t* data, size_t length)
 {
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_LOBBY_LIST));
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeResLobbyList(const std::vector<LobbyInfo>& lobbies)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::RES_LOBBY_LIST));
-    writeUint16(buffer, static_cast<uint16_t>(lobbies.size()));
-    for (const auto& lobby : lobbies) {
-        writeUint16(buffer, lobby.port);
-        writeString(buffer, lobby.name);
-        writeUint8(buffer, lobby.currentPlayers);
-        writeUint8(buffer, lobby.maxPlayers);
+    if (length < 5) {  // 1 byte type + 4 bytes count
+        throw std::runtime_error("Invalid PLAYER_HATS message: too short");
     }
-    return buffer;
-}
+    size_t offset = 1;
+    int32_t count = readInt32(data, offset);
+    
+    if (count < 0 || static_cast<size_t>(length) < 5 + static_cast<size_t>(count) * 5) {  // 1 + 4 + count * (4 + 1)
+        throw std::runtime_error("Invalid PLAYER_HATS message: invalid count or too short");
+    }
 
-std::vector<uint8_t> BinaryProtocol::serializeReqCreateLobby(const std::string& name)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_CREATE_LOBBY));
-    writeString(buffer, name);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeResLobbyCreated(uint16_t port)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::RES_LOBBY_CREATED));
-    writeUint16(buffer, port);
-    return buffer;
-}
-
-std::vector<uint8_t> BinaryProtocol::serializeReqJoinLobby(uint16_t port)
-{
-    std::vector<uint8_t> buffer;
-    writeUint8(buffer, static_cast<uint8_t>(MessageType::REQ_JOIN_LOBBY));
-    writeUint16(buffer, port);
-    return buffer;
+    std::vector<PlayerHatData> hats;
+    hats.reserve(count);
+    for (int32_t i = 0; i < count; ++i) {
+        PlayerHatData hat;
+        hat.player_id = readInt32(data, offset);
+        hat.hat_id = readUint8(data, offset);
+        hats.push_back(hat);
+    }
+    return hats;
 }
 
 std::vector<LobbyInfo> BinaryProtocol::deserializeResLobbyList(const uint8_t* data, size_t length)
@@ -586,80 +340,6 @@ uint16_t BinaryProtocol::deserializeReqJoinLobby(const uint8_t* data, size_t len
     }
     size_t offset = 1;
     return readUint16(data, offset);
-}
-
-void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
-{
-    buffer.push_back(value);
-}
-
-void BinaryProtocol::writeUint16(std::vector<uint8_t>& buffer, uint16_t value)
-{
-    buffer.push_back((value >> 8) & 0xFF);
-    buffer.push_back(value & 0xFF);
-}
-
-void BinaryProtocol::writeInt32(std::vector<uint8_t>& buffer, int32_t value)
-{
-    buffer.push_back((value >> 24) & 0xFF);
-    buffer.push_back((value >> 16) & 0xFF);
-    buffer.push_back((value >> 8) & 0xFF);
-    buffer.push_back(value & 0xFF);
-}
-
-void BinaryProtocol::writeFloat(std::vector<uint8_t>& buffer, float value)
-{
-    uint32_t raw;
-    std::memcpy(&raw, &value, sizeof(float));
-
-    buffer.push_back((raw >> 24) & 0xFF);
-    buffer.push_back((raw >> 16) & 0xFF);
-    buffer.push_back((raw >> 8) & 0xFF);
-    buffer.push_back(raw & 0xFF);
-}
-
-void BinaryProtocol::writeString(std::vector<uint8_t>& buffer, const std::string& str)
-{
-    // Limit name to 255 characters (1 byte length)
-    uint8_t length = static_cast<uint8_t>(std::min(str.length(), size_t(255)));
-    writeUint8(buffer, length);
-
-    for (uint8_t i = 0; i < length; ++i) {
-        buffer.push_back(static_cast<uint8_t>(str[i]));
-    }
-}
-
-void BinaryProtocol::writeString16(std::vector<uint8_t>& buffer, const std::string& str)
-{
-    // Limit message to 65535 characters (2 bytes length)
-    uint16_t length = static_cast<uint16_t>(std::min(str.length(), size_t(65535)));
-    // Write length as big-endian uint16
-    buffer.push_back((length >> 8) & 0xFF);
-    buffer.push_back(length & 0xFF);
-
-    for (uint16_t i = 0; i < length; ++i) {
-        buffer.push_back(static_cast<uint8_t>(str[i]));
-    }
-}
-
-void BinaryProtocol::writeUint32(std::vector<uint8_t>& buffer, uint32_t value)
-{
-    buffer.push_back((value >> 24) & 0xFF);
-    buffer.push_back((value >> 16) & 0xFF);
-    buffer.push_back((value >> 8) & 0xFF);
-    buffer.push_back(value & 0xFF);
-}
-
-void BinaryProtocol::writeUint64(std::vector<uint8_t>& buffer, uint64_t value)
-{
-    buffer.push_back((value >> 56) & 0xFF);
-    buffer.push_back((value >> 48) & 0xFF);
-    buffer.push_back((value >> 40) & 0xFF);
-    buffer.push_back((value >> 32) & 0xFF);
-    buffer.push_back((value >> 24) & 0xFF);
-    buffer.push_back((value >> 16) & 0xFF);
-    buffer.push_back((value >> 8) & 0xFF);
-    buffer.push_back(value & 0xFF);
 }
 
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)

@@ -27,7 +27,7 @@ namespace Systems {
             std::vector<entt::entity> _enemies_to_destroy;
             static bool checkAABBCollision(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2);
             void processMissileEnemyCollision(entt::entity missile_entity, entt::entity enemy_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id);
-            void processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id);
+            void processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, [[maybe_unused]] const Components::Missile_type& missile_type, [[maybe_unused]] const Components::NetworkId& missile_net_id);
             void processPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity, const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::NetworkId& player_net_id);
             void applyDamage(entt::entity missile_entity, Components::Health& enemy_health);
             void notifyEnemyHit(int32_t enemy_id, int32_t missile_id, const Components::Missile_type& missile_type, const Components::Health& enemy_health, const Components::Position& enemy_pos);

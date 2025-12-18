@@ -22,6 +22,7 @@ entt::entity EntityFactory::createPlayer(entt::registry& registry, int networkId
     registry.emplace<Components::Player>(entity); // Tag
     registry.emplace<Components::IsReady>(entity, false);
     registry.emplace<Components::Health>(entity, ServerConfig::INITIAL_PLAYER_HEALTH);
+    registry.emplace<Components::HatData>(entity, 0);
 
     return entity;
 }

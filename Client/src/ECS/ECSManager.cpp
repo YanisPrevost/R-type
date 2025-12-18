@@ -99,6 +99,52 @@ entt::entity ECSManager::getEnemyEntity(int32_t id)
     return entt::null;
 }
 
+void ECSManager::createHat(int player_id, uint8_t hat_id, const std::map<uint8_t, sf::Texture>& hat_textures)
+{
+    removeHat(player_id);
+    if (hat_id == 0 || hat_id > 11)
+        return;
+    auto it = hat_textures.find(hat_id);
+    if (it == hat_textures.end())
+        return;
+    auto hat_entity = _registry.create();
+
+    _registry.emplace<Components::HatEntity>(hat_entity, player_id);
+    _registry.emplace<Components::Position>(hat_entity, 0.0f, 0.0f);
+    auto& sprite_comp = _registry.emplace<Components::Sprite>(hat_entity);
+    sprite_comp.texture = &it->second;
+    sprite_comp.sprite.setTexture(it->second);
+    sprite_comp.sprite.setTextureRect(sf::IntRect(0, 0, it->second.getSize().x, it->second.getSize().y));
+    sprite_comp.sprite.setScale(0.5f, 0.5f);
+    sf::FloatRect bounds = sprite_comp.sprite.getLocalBounds();
+    sprite_comp.sprite.setOrigin(bounds.width / 2.0f, bounds.height);
+    _registry.emplace<Components::RenderLayer>(hat_entity, Components::RenderLayer::ALWAYS);
+
+    _hats[player_id] = hat_entity;
+}
+
+void ECSManager::removeHat(int player_id)
+{
+    auto it = _hats.find(player_id);
+    if (it != _hats.end()) {
+        entt::entity hat_entity = it->second;
+        if (_registry.valid(hat_entity)) {
+            _registry.destroy(hat_entity);
+        }
+        _hats.erase(it);
+    }
+}
+
+void ECSManager::clearHats()
+{
+    for (auto& [player_id, hat_entity] : _hats) {
+        if (_registry.valid(hat_entity)) {
+            _registry.destroy(hat_entity);
+        }
+    }
+    _hats.clear();
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);
@@ -128,6 +174,7 @@ void ECSManager::removePlayerShip(int client_id)
         _registry.destroy(entity);
         _network_entities.erase(client_id);
     }
+    removeHat(client_id);
 }
 
 void ECSManager::update(float dt, float window_width, float window_height)
@@ -141,9 +188,9 @@ void ECSManager::update(float dt, float window_width, float window_height)
     }
 }
 
-void ECSManager::render(sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask)
+void ECSManager::render(sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, bool hide_shop_entities)
 {
-    Systems::RenderSystem::update(_registry, window, player_names, filter_mask);
+    Systems::RenderSystem::update(_registry, window, player_names, filter_mask, hide_shop_entities);
 }
 
 void ECSManager::clear()

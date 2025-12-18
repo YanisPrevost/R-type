@@ -21,7 +21,12 @@ namespace Systems {
 
     class RenderSystem {
         public:
-            static void update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0);
+            static void update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0, bool hide_shop_entities = false);
+        private:
+            static void updateHatPositions(entt::registry& registry);
+            static void renderSprites(entt::registry& registry, sf::RenderWindow& window, int filter_mask, bool hide_shop_entities);
+            static void renderHats(entt::registry& registry, sf::RenderWindow& window, int filter_mask);
+            static void renderPlayerInfo(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, sf::Font& font);
     };
 
     class ShopMovementSystem {

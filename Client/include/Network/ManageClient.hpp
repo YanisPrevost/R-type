@@ -45,6 +45,7 @@ class ManageClient {
         void sendPing();
         void sendChatMessage(const std::string& message);
         void sendReady(bool ready);
+        void sendPlayerHats(const std::map<int, uint8_t>& hats);
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }
@@ -68,6 +69,7 @@ class ManageClient {
         void setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback);
         void setOnPlayerCollision(std::function<void(int32_t, int32_t, int32_t, float, float)> callback);
         void setOnPlayerDeath(std::function<void(int32_t)> callback);
+        void setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback);
 
         // Lobby methods
         void requestLobbyList();

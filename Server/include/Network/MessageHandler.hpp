@@ -72,11 +72,11 @@ class MessageHandler {
         void handlePing(const uint8_t* data, size_t length, int client_id);
         void handleChatMessage(const uint8_t* data, size_t length, int client_id);
         void handleReady(const uint8_t* data, size_t length, int client_id);
+        void handlePlayerHats(const uint8_t* data, size_t length, int client_id);
 
         void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
         Broadcaster* getBroadcaster() const { return _broadcaster.get(); }
         int32_t getMissileId(entt::entity entity) const;
         void removeMissileIdMapping(entt::entity entity);
-        // Register a missile entity created by server logic (enemies, etc.) and broadcast spawn
         int32_t registerMissileEntity(entt::entity missile);
 };

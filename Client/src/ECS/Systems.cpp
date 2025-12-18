@@ -67,20 +67,32 @@ namespace Systems {
         }
     }
 
-    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask)
+    void RenderSystem::updateHatPositions(entt::registry& registry)
     {
-        auto view = registry.view<Components::Position, Components::Sprite>();
-        static sf::Font font;
-        static bool font_loaded = false;
-
-        if (!font_loaded) {
-            if (font.loadFromFile("assets/font/arial.ttf")) {
-                font_loaded = true;
+        auto hat_view = registry.view<Components::HatEntity, Components::Position>();
+        for (auto hat_entity : hat_view) {
+            auto& hat_comp = hat_view.get<Components::HatEntity>(hat_entity);
+            auto& hat_pos = hat_view.get<Components::Position>(hat_entity);
+            auto player_view = registry.view<Components::NetworkId, Components::Position>();
+            for (auto player_entity : player_view) {
+                auto& net_id = player_view.get<Components::NetworkId>(player_entity);
+                if (net_id.id == hat_comp.owner_client_id) {
+                    auto& player_pos = player_view.get<Components::Position>(player_entity);
+                    hat_pos.x = player_pos.x + hat_comp.offset.x;
+                    hat_pos.y = player_pos.y + hat_comp.offset.y;
+                    break;
+                }
             }
         }
+    }
 
+    void RenderSystem::renderSprites(entt::registry& registry, sf::RenderWindow& window, int filter_mask, bool hide_shop_entities)
+    {
+        auto view = registry.view<Components::Position, Components::Sprite>();
         for (auto entity : view) {
-            if (registry.any_of<Components::Dead>(entity)) { continue; }
+            if (registry.any_of<Components::HatEntity>(entity)) continue;
+            if (registry.any_of<Components::Dead>(entity)) continue;
+            if (hide_shop_entities && registry.any_of<Components::ShopEntity>(entity)) continue;
             if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(entity)) {
                 auto& layer = registry.get<Components::RenderLayer>(entity);
                 if ((layer.visibility_mask & filter_mask) == 0) {
@@ -91,59 +103,100 @@ namespace Systems {
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             sprite_comp.sprite.setPosition(pos.x, pos.y);
             window.draw(sprite_comp.sprite);
+        }
+    }
 
-            // Draw Hat
-            if (registry.any_of<Components::Hat>(entity)) {
-                auto& hat = registry.get<Components::Hat>(entity);
-                if (hat.visible) {
-                    hat.sprite.setPosition(pos.x + hat.offset.x, pos.y + hat.offset.y);
-                    window.draw(hat.sprite);
+    void RenderSystem::renderHats(entt::registry& registry, sf::RenderWindow& window, int filter_mask)
+    {
+        auto hat_view = registry.view<Components::HatEntity, Components::Position>();
+        for (auto hat_entity : hat_view) {
+            if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(hat_entity)) {
+                auto& layer = registry.get<Components::RenderLayer>(hat_entity);
+                if ((layer.visibility_mask & filter_mask) == 0) {
+                    continue;
                 }
             }
+            if (registry.any_of<Components::Sprite>(hat_entity)) {
+                auto& hat_pos = hat_view.get<Components::Position>(hat_entity);
+                auto& hat_sprite = registry.get<Components::Sprite>(hat_entity);
+                hat_sprite.sprite.setPosition(hat_pos.x, hat_pos.y);
+                window.draw(hat_sprite.sprite);
+            }
+        }
+    }
 
-            // Draw player names
-            if (font_loaded && registry.any_of<Components::NetworkId>(entity)) {
-                auto& net_id = registry.get<Components::NetworkId>(entity);
-                auto it = player_names.find(net_id.id);
-                if (it != player_names.end()) {
-                    sf::Text name_text;
-                    name_text.setFont(font);
-                    name_text.setString(it->second);
-                    name_text.setCharacterSize(14);
-                    if (filter_mask == Components::RenderLayer::GAME_ONLY)
-                        name_text.setFillColor(sf::Color::White);
-                    else {
-                        auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                        if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
-                        else name_text.setFillColor(sf::Color::Red);
-                    }
-                    name_text.setOutlineColor(sf::Color::Black);
-                    name_text.setOutlineThickness(1);
-                    sf::FloatRect textRect = name_text.getLocalBounds();
-                    name_text.setOrigin(textRect.left + textRect.width/2.0f, textRect.top + textRect.height/2.0f);
-                    float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
-                    name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
-                    window.draw(name_text);
-                    // Affichage HP
-                    if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
-                        auto* health = registry.try_get<Components::Health>(entity);
-                        if (health) {
-                            sf::Text hp_text;
-                            hp_text.setFont(font);
-                            hp_text.setString(std::to_string(health->current) + " HP");
-                            hp_text.setCharacterSize(12);
-                            hp_text.setFillColor(sf::Color::White);
-                            hp_text.setOutlineColor(sf::Color::Black);
-                            hp_text.setOutlineThickness(1);
-                            sf::FloatRect hpRect = hp_text.getLocalBounds();
-                            hp_text.setOrigin(hpRect.left + hpRect.width/2.0f, hpRect.top + hpRect.height/2.0f);
-                            float sprite_height = sprite_comp.frame_height * sprite_comp.scale;
-                            hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
-                            window.draw(hp_text);
-                        }
+    void RenderSystem::renderPlayerInfo(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, sf::Font& font)
+    {
+        auto view = registry.view<Components::Position, Components::Sprite>();
+        for (auto entity : view) {
+            if (!registry.any_of<Components::NetworkId>(entity)) continue;
+            if (registry.any_of<Components::Dead>(entity)) continue;
+            if (filter_mask != 0 && registry.any_of<Components::RenderLayer>(entity)) {
+                auto& layer = registry.get<Components::RenderLayer>(entity);
+                if ((layer.visibility_mask & filter_mask) == 0) {
+                    continue;
+                }
+            }
+            
+            auto& pos = view.get<Components::Position>(entity);
+            auto& sprite_comp = view.get<Components::Sprite>(entity);
+            auto& net_id = registry.get<Components::NetworkId>(entity);
+            auto it = player_names.find(net_id.id);
+            if (it != player_names.end()) {
+                sf::Text name_text;
+                name_text.setFont(font);
+                name_text.setString(it->second);
+                name_text.setCharacterSize(14);
+                if (filter_mask == Components::RenderLayer::GAME_ONLY)
+                    name_text.setFillColor(sf::Color::White);
+                else {
+                    auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+                    if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
+                    else name_text.setFillColor(sf::Color::Red);
+                }
+                name_text.setOutlineColor(sf::Color::Black);
+                name_text.setOutlineThickness(1);
+                sf::FloatRect textRect = name_text.getLocalBounds();
+                name_text.setOrigin(textRect.left + textRect.width/2.0f, textRect.top + textRect.height/2.0f);
+                float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
+                name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
+                window.draw(name_text);
+                
+                if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
+                    auto* health = registry.try_get<Components::Health>(entity);
+                    if (health) {
+                        sf::Text hp_text;
+                        hp_text.setFont(font);
+                        hp_text.setString(std::to_string(health->current) + " HP");
+                        hp_text.setCharacterSize(12);
+                        hp_text.setFillColor(sf::Color::White);
+                        hp_text.setOutlineColor(sf::Color::Black);
+                        hp_text.setOutlineThickness(1);
+                        sf::FloatRect hpRect = hp_text.getLocalBounds();
+                        hp_text.setOrigin(hpRect.left + hpRect.width/2.0f, hpRect.top + hpRect.height/2.0f);
+                        float sprite_height = sprite_comp.frame_height * sprite_comp.scale;
+                        hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
+                        window.draw(hp_text);
                     }
                 }
             }
+        }
+    }
+
+    void RenderSystem::update(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, bool hide_shop_entities)
+    {
+        static sf::Font font;
+        static bool font_loaded = false;
+        if (!font_loaded) {
+            if (font.loadFromFile("assets/font/arial.ttf"))
+                font_loaded = true;
+        }
+
+        updateHatPositions(registry);
+        renderSprites(registry, window, filter_mask, hide_shop_entities);
+        renderHats(registry, window, filter_mask);
+        if (font_loaded) {
+            renderPlayerInfo(registry, window, player_names, filter_mask, font);
         }
     }
 

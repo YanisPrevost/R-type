@@ -95,6 +95,11 @@ void ManageData::setOnPlayerDeath(std::function<void(int32_t)> callback)
     _on_player_death = callback;
 }
 
+void ManageData::setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback)
+{
+    _on_player_hats = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -180,4 +185,9 @@ void ManageClient::setOnPlayerCollision(std::function<void(int32_t, int32_t, int
 void ManageClient::setOnPlayerDeath(std::function<void(int32_t)> callback)
 {
     _data_manager->setOnPlayerDeath(callback);
+}
+
+void ManageClient::setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback)
+{
+    _data_manager->setOnPlayerHats(callback);
 }

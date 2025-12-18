@@ -33,7 +33,8 @@ set(CLIENT_SOURCES
     src/Utils/DebugHUD.cpp
     src/Elements/ShopUI.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
-    ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
+    ${CMAKE_SOURCE_DIR}/Common/Serialize.cpp
+    ${CMAKE_SOURCE_DIR}/Common/Deserialize.cpp
 )
 
 # Add stub for MinGW compatibility

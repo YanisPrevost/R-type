@@ -166,7 +166,6 @@ namespace Systems {
             const auto& missile_hitbox = missile_view.get<Components::Hitbox>(missile_entity);
             const auto& missile_type = missile_view.get<Components::Missile_type>(missile_entity);
             const auto& missile_net_id = missile_view.get<Components::NetworkId>(missile_entity);
-
             // check la collision entre les ennemis
             for (auto enemy_entity : enemy_view) {
                 processMissileEnemyCollision(missile_entity, enemy_entity, missile_pos, missile_hitbox, missile_type, missile_net_id);
@@ -174,7 +173,6 @@ namespace Systems {
                     break;
                 }
             }
-
             // si le missile n'est pas détruit check la collision avec les joueurs
             if (std::find(_missiles_to_destroy.begin(), _missiles_to_destroy.end(), missile_entity) == _missiles_to_destroy.end()) {
                 for (auto player_entity : player_view) {
@@ -187,7 +185,7 @@ namespace Systems {
         }
     }
 
-    void CollisionSystem::processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id)
+    void CollisionSystem::processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, [[maybe_unused]] const Components::Missile_type& missile_type, [[maybe_unused]] const Components::NetworkId& missile_net_id)
     {
         auto& player_pos = _registry.get<Components::Position>(player_entity);
         const auto& player_hitbox = _registry.get<Components::Hitbox>(player_entity);
@@ -197,25 +195,18 @@ namespace Systems {
         if (!checkAABBCollision(missile_pos.x, missile_pos.y, missile_hitbox.width, missile_hitbox.height, player_pos.x, player_pos.y, player_hitbox.width, player_hitbox.height)) {
             return;
         }
-
-        // évite les tirs sur soi même
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
             if (owner->entityId == player_net_id.id) {
                 return;
             }
         }
-
         applyDamage(missile_entity, player_health);
-
-        // envoie un message au client
         int32_t owner_id = -1;
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
             owner_id = owner->entityId;
         }
         notifyPlayerCollision(player_net_id.id, owner_id, 0, player_health, player_pos);
-
         _missiles_to_destroy.push_back(missile_entity);
-
         if (player_health.current <= 0) {
             if (!_registry.any_of<Components::Dead>(player_entity)) {
                 _registry.emplace<Components::Dead>(player_entity);

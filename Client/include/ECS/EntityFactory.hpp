@@ -10,6 +10,7 @@
 #include <entt.hpp>
 #include <SFML/Graphics.hpp>
 #include <map>
+#include <iostream>
 
 namespace EntityFactory {
 

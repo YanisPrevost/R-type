@@ -31,6 +31,7 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::ENEMY_HIT] = makeDataHandler([this](auto* data, auto len) { handleEnemyHit(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_COLLISION] = makeDataHandler([this](auto* data, auto len) { handlePlayerCollision(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_DEATH] = makeDataHandler([this](auto* data, auto len) { handlePlayerDeath(data, len); });
+    _message_handlers[BINARY::MessageType::PLAYER_HATS] = makeDataHandler([this](auto* data, auto len) { handlePlayerHats(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
 }
@@ -255,9 +256,9 @@ void ManageData::handleEnemyHit(const uint8_t* data, size_t length)
     auto hitData = BINARY::BinaryProtocol::deserializeEnemyHit(data, length);
 
     std::cout << "[CLIENT] ENEMY_HIT: Enemy " << hitData.enemy_id
-                  << " hit by missile " << hitData.missile_id
-                  << " (type " << static_cast<int>(hitData.missile_type)
-                  << "), HP remaining: " << hitData.remaining_hp << std::endl;
+        << " hit by missile " << hitData.missile_id
+        << " (type " << static_cast<int>(hitData.missile_type)
+        << "), HP remaining: " << hitData.remaining_hp << std::endl;
     if (_on_enemy_hit) {
         _on_enemy_hit(hitData.enemy_id, hitData.missile_id, hitData.missile_type, hitData.remaining_hp, hitData.x, hitData.y);
     }
@@ -269,9 +270,9 @@ void ManageData::handlePlayerCollision(const uint8_t* data, size_t length)
 
     if (_is_debug_mode) {
         std::cout << "[CLIENT] PLAYER_COLLISION: Player " << collision.player_id
-                  << " collided with enemy " << collision.enemy_id
-                  << ", Damage: " << collision.damage
-                  << ", HP remaining: " << collision.remaining_hp << std::endl;
+            << " collided with enemy " << collision.enemy_id
+            << ", Damage: " << collision.damage
+            << ", HP remaining: " << collision.remaining_hp << std::endl;
     }
     if (_on_player_collision) {
         _on_player_collision(collision.player_id, collision.damage, collision.remaining_hp, collision.x, collision.y);
@@ -287,6 +288,27 @@ void ManageData::handlePlayerDeath(const uint8_t* data, size_t length)
     }
     if (_on_player_death) {
         _on_player_death(death.player_id);
+    }
+}
+
+void ManageData::handlePlayerHats(const uint8_t* data, size_t length)
+{
+    auto hats = BINARY::BinaryProtocol::deserializePlayerHats(data, length);
+    std::map<int, uint8_t> hats_map;
+
+    for (const auto& hat : hats) {
+        hats_map[hat.player_id] = hat.hat_id;
+    }
+
+    if (_is_debug_mode && !hats.empty()) {
+        std::cout << "[CLIENT] PLAYER_HATS: ";
+        for (const auto& hat : hats) {
+            std::cout << "player" << hat.player_id << ":hat" << static_cast<int>(hat.hat_id) << " ";
+        }
+        std::cout << std::endl;
+    }
+    if (_on_player_hats) {
+        _on_player_hats(hats_map);
     }
 }
 

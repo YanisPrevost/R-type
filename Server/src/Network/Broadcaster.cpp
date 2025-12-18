@@ -87,6 +87,19 @@ void Broadcaster::broadcastPlayerNames()
     );
 }
 
+void Broadcaster::broadcastPlayerHats()
+{
+    broadcastComponentData<Components::HatData, BINARY::PlayerHatData>(
+        [](const Components::HatData& hat, int netId) {
+            BINARY::PlayerHatData player_hat;
+            player_hat.player_id = netId;
+            player_hat.hat_id = hat.hat_id;
+            return player_hat;
+        },
+        BINARY::BinaryProtocol::serializePlayerHats
+    );
+}
+
 void Broadcaster::broadcastReadyStates()
 {
     broadcastComponentData<Components::IsReady, BINARY::PlayerReadyState>(

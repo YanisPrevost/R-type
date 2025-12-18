@@ -134,24 +134,37 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, int l
 
     if (_shop_ui.hasHatChanged()) {
         std::string hatPath = _shop_ui.getEquippedHatPath();
-        auto view = registry.view<Components::Player, Components::NetworkId, Components::Hat>();
+        auto view = registry.view<Components::Player, Components::NetworkId, Components::HatData>();
         for (auto entity : view) {
             auto& netId = view.get<Components::NetworkId>(entity);
             if (netId.id == local_client_id) {
-                auto& hat = view.get<Components::Hat>(entity);
+                auto& hat_data = view.get<Components::HatData>(entity);
                 if (hatPath.empty()) {
-                    hat.visible = false;
+                    hat_data.hat_id = 0;
+                    if (_client) {
+                        std::map<int, uint8_t> my_hat;
+                        my_hat[local_client_id] = 0;
+                        _client->sendPlayerHats(my_hat);
+                    }
                 } else {
-                    if (hat.texture.loadFromFile(hatPath)) {
-                        hat.sprite.setTexture(hat.texture);
-                        // Reset texture rect to full size to avoid cropping if previous texture was smaller/different
-                        hat.sprite.setTextureRect(sf::IntRect(0, 0, hat.texture.getSize().x, hat.texture.getSize().y));
-
-                        hat.sprite.setScale(0.5f, 0.5f);
-                        sf::FloatRect bounds = hat.sprite.getLocalBounds();
-                        hat.sprite.setOrigin(bounds.width / 2.0f, bounds.height);
-                        hat.offset = sf::Vector2f(33.0f, 5.0f);
-                        hat.visible = true;
+                    size_t last_slash = hatPath.find_last_of("/\\");
+                    size_t dot = hatPath.find_last_of(".");
+                    if (last_slash != std::string::npos && dot != std::string::npos) {
+                        std::string filename = hatPath.substr(last_slash + 1, dot - last_slash - 1);
+                        try {
+                            if (filename.substr(0, 3) == "hat") {
+                                filename = filename.substr(3);
+                            }
+                            uint8_t hat_id = static_cast<uint8_t>(std::stoi(filename));
+                            hat_data.hat_id = hat_id;
+                            if (_client) {
+                                std::map<int, uint8_t> my_hat;
+                                my_hat[local_client_id] = hat_id;
+                                _client->sendPlayerHats(my_hat);
+                            }
+                        } catch (...) {
+                            hat_data.hat_id = 0;
+                        }
                     }
                 }
             }

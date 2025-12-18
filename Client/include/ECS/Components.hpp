@@ -34,9 +34,7 @@ namespace Components {
         Type type;
         bool destroyOnEnd;
         bool finished;
-
-        Animation(float speed = 0.1f, Type t = Type::Loop, bool destroy = false):
-            animation_speed(speed), animation_direction(1), type(t), destroyOnEnd(destroy), finished(false) {}
+        Animation(float speed = 0.1f, Type t = Type::Loop, bool destroy = false): animation_speed(speed), animation_direction(1), type(t), destroyOnEnd(destroy), finished(false) {}
     };
 
     struct ShopEntity {
@@ -81,16 +79,13 @@ namespace Components {
         sf::Color flash_color;
         sf::Color original_color;
         bool active;
-
         FlashEffect(float dur = 0.1f, sf::Color color = sf::Color::Red) : duration(dur), flash_color(color), original_color(sf::Color::White), active(false) {}
     };
 
-    struct Hat {
-        sf::Sprite sprite;
-        sf::Texture texture;
+    struct HatEntity {
+        int owner_client_id;
         sf::Vector2f offset;
-        bool visible;
-        Hat() : visible(false), offset(0, -10) {}
+        HatEntity(int owner_id = -1) : owner_client_id(owner_id), offset(33.0f, 5.0f) {}
     };
 
 }

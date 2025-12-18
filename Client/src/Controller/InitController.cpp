@@ -23,7 +23,7 @@ void GameController::initMusic()
 #endif
 }
 
-void GameController::setupNetworkCallbacks()
+void GameController::setupBasicCallbacks()
 {
     _client.setPlayerCountCallback([this](int count) {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -65,6 +65,16 @@ void GameController::setupNetworkCallbacks()
         });
     });
 
+    _client.setConnectionRefusedCallback([this]() {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this]() {
+            _client.stop();
+        });
+    });
+}
+
+void GameController::setupGameplayCallbacks()
+{
     _client.setShipsUpdateCallback([this](const std::map<int, ShipData>& ships) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, ships]() {
@@ -90,7 +100,6 @@ void GameController::setupNetworkCallbacks()
             if (!shop_exists && !ships.empty()) {
                 _ecs_manager.createShop(_window_width, _window_height * 0.1f, _shop_texture);
             }
-            // Update or create ships
             for (const auto& pair : ships) {
                 int client_id = pair.second.client_id;
                 float x = pair.second.x;
@@ -109,13 +118,6 @@ void GameController::setupNetworkCallbacks()
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, level]() {
             handleGameStart(level);
-        });
-    });
-
-    _client.setConnectionRefusedCallback([this]() {
-        std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this]() {
-            _client.stop();
         });
     });
 
@@ -157,7 +159,10 @@ void GameController::setupNetworkCallbacks()
             _ecs_manager.removeEnemy(id);
         });
     });
+}
 
+void GameController::setupCombatCallbacks()
+{
     _client.setOnEnemyHit([this](int32_t enemy_id, int32_t missile_id, uint8_t missile_type, int32_t remaining_hp, float x, float y) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, enemy_id, missile_id, missile_type, remaining_hp, x, y]() {
@@ -191,7 +196,6 @@ void GameController::setupNetworkCallbacks()
             auto& registry = _ecs_manager.getRegistry();
             auto player_entity = _ecs_manager.getEntityByClientId(player_id);
             if (player_entity != entt::null && registry.valid(player_entity)) {
-                // Mettre à jour les HP des joueurs
                 if (registry.any_of<Components::Health>(player_entity)) {
                     auto& health = registry.get<Components::Health>(player_entity);
                     health.current = remaining_hp;
@@ -230,4 +234,33 @@ void GameController::setupNetworkCallbacks()
             }
         });
     });
+}
+
+void GameController::setupHatCallbacks()
+{
+    _client.setOnPlayerHats([this](const std::map<int, uint8_t>& hats) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, hats]() {
+            std::cout << "[CLIENT] Received PLAYER_HATS with " << hats.size() << " entries" << std::endl;
+            for (const auto& [player_id, hat_id] : hats) {
+                std::cout << "[CLIENT] Processing hat for player " << player_id << ": hat_id=" << static_cast<int>(hat_id) << std::endl;
+                auto player_entity = _ecs_manager.getEntityByClientId(player_id);
+                if (player_entity != entt::null) {
+                    auto& registry = _ecs_manager.getRegistry();
+                    if (!registry.any_of<Components::HatData>(player_entity)) registry.emplace<Components::HatData>(player_entity, hat_id);
+                    else registry.get<Components::HatData>(player_entity).hat_id = hat_id;
+                }
+                if (hat_id > 0) _ecs_manager.createHat(player_id, hat_id, _hat_textures);
+                else _ecs_manager.removeHat(player_id);
+            }
+        });
+    });
+}
+
+void GameController::setupNetworkCallbacks()
+{
+    setupBasicCallbacks();
+    setupGameplayCallbacks();
+    setupCombatCallbacks();
+    setupHatCallbacks();
 }

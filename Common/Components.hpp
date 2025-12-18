@@ -101,6 +101,11 @@ namespace Components {
         Shooter(float cd = 2.0f, M_Type m = M_Type::Basic) : cooldown(cd), timer(0.0f), missile_type(m) {}
     };
 
+    struct HatData {
+        uint8_t hat_id;  // 0 = no hat, 1-11 = hat number
+        HatData(uint8_t id = 0) : hat_id(id) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};

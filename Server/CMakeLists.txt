@@ -23,7 +23,8 @@ set(SERVER_SOURCES
     src/Gameplay/Levels/Level3.cpp
     src/ECS/EntityFactory.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
-    ${CMAKE_SOURCE_DIR}/Common/BinaryProtocol.cpp
+    ${CMAKE_SOURCE_DIR}/Common/Serialize.cpp
+    ${CMAKE_SOURCE_DIR}/Common/Deserialize.cpp
 )
 
 add_executable(r-type_server ${SERVER_SOURCES})

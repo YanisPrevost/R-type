@@ -39,6 +39,7 @@ class Broadcaster {
         void broadcastPlayerCount();
         void broadcastShipPositions();
         void broadcastPlayerNames();
+        void broadcastPlayerHats();
         void broadcastReadyStates();
         void broadcastGameStart(int32_t level);
         void broadcastMissileDispawn(int32_t id);

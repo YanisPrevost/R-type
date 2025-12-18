@@ -75,6 +75,7 @@ class GameController {
         sf::Texture _enemie2_texture;
         sf::Texture _enemie3_texture;
         std::map<uint8_t, const sf::Texture*> _enemy_textures;
+        std::map<uint8_t, sf::Texture> _hat_textures;
         ECSManager _ecs_manager;
 
         sf::Clock _fps_clock;
@@ -105,6 +106,10 @@ class GameController {
         void loadSharedResources();
         void initMusic();
         void setupNetworkCallbacks();
+        void setupBasicCallbacks();
+        void setupGameplayCallbacks();
+        void setupCombatCallbacks();
+        void setupHatCallbacks();
 
         void handleEvents();
 

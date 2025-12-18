@@ -43,6 +43,7 @@ class ManageData {
         std::function<void(int32_t enemy_id, int32_t missile_id, uint8_t missile_type, int32_t remaining_hp, float x, float y)> _on_enemy_hit;
         std::function<void(int32_t player_id, int32_t damage, int32_t remaining_hp, float x, float y)> _on_player_collision;
         std::function<void(int32_t player_id)> _on_player_death;
+        std::function<void(const std::map<int, uint8_t>&)> _on_player_hats;
         std::function<void()> _on_connection_refused;
         std::function<void(const std::vector<BINARY::LobbyInfo>&)> _on_lobby_list;
         std::function<void(uint16_t)> _on_lobby_created;
@@ -95,6 +96,7 @@ class ManageData {
         void handleEnemyHit(const uint8_t* data, size_t length);
         void handlePlayerCollision(const uint8_t* data, size_t length);
         void handlePlayerDeath(const uint8_t* data, size_t length);
+        void handlePlayerHats(const uint8_t* data, size_t length);
         void handleResLobbyList(const uint8_t* data, size_t length);
         void handleResLobbyCreated(const uint8_t* data, size_t length);
 
@@ -119,6 +121,7 @@ class ManageData {
         void setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback);
         void setOnPlayerCollision(std::function<void(int32_t, int32_t, int32_t, float, float)> callback);
         void setOnPlayerDeath(std::function<void(int32_t)> callback);
+        void setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback);
         void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
         void setOnLobbyCreated(std::function<void(uint16_t)> callback);
 
