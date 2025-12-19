@@ -44,6 +44,14 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x0F | 15 | CONNECTION_REFUSED | Connexion refusée (serveur plein) |
 | 0x10 | 16 | MISSILE_SPAWN | Apparition d'un missile |
 | 0x11 | 17 | MISSILE_DISPAWN | Disparition d'un missile |
+| 0x12 | 18 | ENEMY_SPAWN | Apparition d'un ennemi |
+| 0x13 | 19 | ENEMY_UPDATE | Mise à jour positions ennemis |
+| 0x14 | 20 | ENEMY_DESTROY | Destruction d'un ennemi |
+| 0x15 | 21 | ENEMY_HIT | Ennemi touché par missile |
+| 0x16 | 22 | PLAYER_COLLISION | Collision joueur-ennemi |
+| 0x17 | 23 | PLAYER_DEATH | Mort d'un joueur |
+| 0x18 | 24 | PLAYER_HATS | Chapeaux des joueurs |
+| 0x19 | 25 | GAME_INFO | Informations de jeu (niveau/vague) |
 
 ## Messages Client → Serveur
 
@@ -417,6 +425,163 @@ Suppression missile ID=42 :
 
 ---
 
+### ENEMY_SPAWN (0x12)
+**Description** : Apparition d'un ennemi dans le jeu
+**Format binaire** :
+```
+[0x12] [id: int32] [x: float] [y: float] [type: uint8]
+```
+
+**Structure** :
+- `0x12` : Type de message (1 octet)
+- `id` : ID unique de l'ennemi (4 octets, big-endian)
+- `x` : Position X (4 octets, IEEE 754 float, big-endian)
+- `y` : Position Y (4 octets, IEEE 754 float, big-endian)
+- `type` : Type d'ennemi (1 octet, 1=BASIC, 2=FAST, 3=TANK)
+
+**Taille** : 18 octets
+
+---
+
+### ENEMY_UPDATE (0x13)
+**Description** : Mise à jour des positions de tous les ennemis
+**Format binaire** :
+```
+[0x13] [count: int32] ([id: int32] [x: float] [y: float])*
+```
+
+**Structure** :
+- `0x13` : Type de message (1 octet)
+- `count` : Nombre d'ennemis (4 octets, big-endian)
+- Pour chaque ennemi (12 octets) :
+  - `id` : ID de l'ennemi (4 octets, big-endian)
+  - `x` : Position X (4 octets, IEEE 754 float, big-endian)
+  - `y` : Position Y (4 octets, IEEE 754 float, big-endian)
+
+**Taille** : 5 + (count × 12) octets
+
+---
+
+### ENEMY_DESTROY (0x14)
+**Description** : Destruction d'un ennemi
+**Format binaire** :
+```
+[0x14] [id: int32]
+```
+
+**Structure** :
+- `0x14` : Type de message (1 octet)
+- `id` : ID de l'ennemi détruit (4 octets, big-endian)
+
+**Taille** : 5 octets
+
+---
+
+### ENEMY_HIT (0x15)
+**Description** : Un ennemi a été touché par un missile
+**Format binaire** :
+```
+[0x15] [enemy_id: int32] [missile_id: int32] [missile_type: uint8] [remaining_hp: int32] [x: float] [y: float]
+```
+
+**Structure** :
+- `0x15` : Type de message (1 octet)
+- `enemy_id` : ID de l'ennemi touché (4 octets, big-endian)
+- `missile_id` : ID du missile (4 octets, big-endian)
+- `missile_type` : Type du missile (1 octet, 1-3)
+- `remaining_hp` : Points de vie restants (4 octets, big-endian)
+- `x` : Position X de l'impact (4 octets, IEEE 754 float, big-endian)
+- `y` : Position Y de l'impact (4 octets, IEEE 754 float, big-endian)
+
+**Taille** : 26 octets
+
+---
+
+### PLAYER_COLLISION (0x16)
+**Description** : Collision entre un joueur et un ennemi
+**Format binaire** :
+```
+[0x16] [player_id: int32] [enemy_id: int32] [damage: int32] [remaining_hp: int32] [x: float] [y: float]
+```
+
+**Structure** :
+- `0x16` : Type de message (1 octet)
+- `player_id` : ID du joueur (4 octets, big-endian)
+- `enemy_id` : ID de l'ennemi (4 octets, big-endian)
+- `damage` : Dégâts infligés (4 octets, big-endian)
+- `remaining_hp` : Points de vie restants du joueur (4 octets, big-endian)
+- `x` : Position X de la collision (4 octets, IEEE 754 float, big-endian)
+- `y` : Position Y de la collision (4 octets, IEEE 754 float, big-endian)
+
+**Taille** : 29 octets
+
+---
+
+### PLAYER_DEATH (0x17)
+**Description** : Un joueur est mort
+**Format binaire** :
+```
+[0x17] [player_id: int32] [missile_type: uint8] [x: float] [y: float]
+```
+
+**Structure** :
+- `0x17` : Type de message (1 octet)
+- `player_id` : ID du joueur mort (4 octets, big-endian)
+- `missile_type` : Type du missile qui l'a tué (1 octet, 0=ennemi, 1-3=type missile)
+- `x` : Position X de la mort (4 octets, IEEE 754 float, big-endian)
+- `y` : Position Y de la mort (4 octets, IEEE 754 float, big-endian)
+
+**Taille** : 18 octets
+
+---
+
+### PLAYER_HATS (0x18)
+**Description** : Chapeaux équipés par les joueurs
+**Format binaire** :
+```
+[0x18] [count: int32] ([player_id: int32] [hat_id: uint8])*
+```
+
+**Structure** :
+- `0x18` : Type de message (1 octet)
+- `count` : Nombre de joueurs (4 octets, big-endian)
+- Pour chaque joueur (5 octets) :
+  - `player_id` : ID du joueur (4 octets, big-endian)
+  - `hat_id` : ID du chapeau (1 octet, 0=aucun, 1-11=chapeau)
+
+**Taille** : 5 + (count × 5) octets
+
+---
+
+### GAME_INFO (0x19)
+**Description** : Informations sur l'état du jeu (niveau, vague, ennemis)
+**Format binaire** :
+```
+[0x19] [level: uint8] [current_wave: uint8] [total_waves: uint8] [enemies: int32]
+```
+
+**Structure** :
+- `0x19` : Type de message (1 octet)
+- `level` : Numéro du niveau actuel (1 octet)
+- `current_wave` : Numéro de la vague actuelle (1 octet)
+- `total_waves` : Nombre total de vagues du niveau (1 octet)
+- `enemies` : Nombre d'ennemis restants (4 octets, big-endian)
+
+**Taille** : 8 octets
+
+**Exemple** :
+```
+Niveau 1, Vague 2/3, 5 ennemis restants :
+[19] [01] [02] [03] [00 00 00 05]
+ │    │    │    │    └─ enemies=5
+ │    │    │    └─ total_waves=3
+ │    │    └─ current_wave=2
+ │    └─ level=1
+ └─ Type GAME_INFO
+```
+
+---
+
 ### PING (0x09) / PONG (0x0A)
 **Description** : Mesure de la latence (RTT)
 **Format binaire** :
@@ -553,20 +718,24 @@ La classe `BINARY::BinaryProtocol` fournit les méthodes de sérialisation et d�
 
 ## Extensions futures possibles
 
-1. **Messages de gameplay** (partiellement implémenté) :
-   - ✅ `INPUT` (0x08) : Déplacement et tir du joueur (Z, Q, S, D, SPACE, A, E)
-   - ✅ `MISSILE_SPAWN` (0x10) : Apparition de missile
-   - ✅ `MISSILE_DISPAWN` (0x11) : Disparition de missile
-   - ❌ `DAMAGE` : Dégâts reçus (non implémenté)
-   - ❌ `ENEMY_SPAWN` : Apparition d'ennemi (non implémenté)
-   - ❌ `ENEMY_UPDATE` : Mise à jour position/état ennemi (non implémenté)
-   - ❌ `PLAYER_DEATH` : Mort du joueur (non implémenté)
+1. **Messages de gameplay** (implémenté) :
+   - `INPUT` (0x08) : Déplacement et tir du joueur (Z, Q, S, D, SPACE, A, E)
+   - `MISSILE_SPAWN` (0x10) : Apparition de missile
+   - `MISSILE_DISPAWN` (0x11) : Disparition de missile
+   - `ENEMY_SPAWN` (0x12) : Apparition d'ennemi
+   - `ENEMY_UPDATE` (0x13) : Mise à jour positions ennemis
+   - `ENEMY_DESTROY` (0x14) : Destruction d'ennemi
+   - `ENEMY_HIT` (0x15) : Ennemi touché
+   - `PLAYER_COLLISION` (0x16) : Collision joueur-ennemi
+   - `PLAYER_DEATH` (0x17) : Mort du joueur
+   - `PLAYER_HATS` (0x18) : Système de chapeaux
+   - `GAME_INFO` (0x19) : Informations niveau/vague
 
 2. **Système de lobby** (implémenté) :
-   - ✅ `READY` (0x0C) : Marquer comme prêt
-   - ✅ `READY_PLAYERS` (0x0D) : États ready de tous
-   - ✅ `GAME_START` (0x0E) : Démarrage de partie
-   - ✅ `CONNECTION_REFUSED` (0x0F) : Serveur plein
+   - `READY` (0x0C) : Marquer comme prêt
+   - `READY_PLAYERS` (0x0D) : États ready de tous
+   - `GAME_START` (0x0E) : Démarrage de partie
+   - `CONNECTION_REFUSED` (0x0F) : Serveur plein
 
 3. **Compression** :
    - Delta encoding pour les positions (envoyer seulement les changements)
