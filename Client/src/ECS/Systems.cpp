@@ -277,6 +277,31 @@ namespace Systems {
         }
     }
 
+    void VerticalMovementSystem::update(entt::registry& registry)
+    {
+        auto view = registry.view<Components::Sprite, Components::VerticalMovementState>();
+
+        for (auto entity : view) {
+            auto& sprite = view.get<Components::Sprite>(entity);
+            auto& vms = view.get<Components::VerticalMovementState>(entity);
+
+            if (vms.transition_clock.getElapsedTime().asSeconds() >= vms.transition_speed) {
+                if (sprite.current_frame < vms.target_frame)
+                    sprite.current_frame++;
+                else if (sprite.current_frame > vms.target_frame)
+                    sprite.current_frame--;
+                sprite.sprite.setTextureRect(sf::IntRect(
+                    sprite.current_frame * sprite.frame_width,
+                    sprite.color_offset_y,
+                    sprite.frame_width,
+                    sprite.frame_height
+                ));
+                vms.transition_clock.restart();
+            }
+            vms.previous_direction = vms.current_direction;
+        }
+    }
+
     void FlashSystem::update(entt::registry& registry)
     {
         auto view = registry.view<Components::Sprite, Components::FlashEffect>();

@@ -161,8 +161,27 @@ void ECSManager::updatePlayerPosition(int client_id, float x, float y)
 
     if (entity != entt::null && _registry.valid(entity)) {
         auto& pos = _registry.get<Components::Position>(entity);
+        float previous_y = pos.y;
         pos.x = x;
         pos.y = y;
+
+        float dy = pos.y - previous_y;
+        // Ensure the entity has a VerticalMovementState
+        if (!_registry.any_of<Components::VerticalMovementState>(entity)) {
+            _registry.emplace<Components::VerticalMovementState>(entity);
+        }
+        auto& vms = _registry.get<Components::VerticalMovementState>(entity);
+
+        if (dy < -1.0f) {
+            vms.current_direction = Components::VerticalMovementState::Direction::Up;
+            vms.target_frame = 4;
+        } else if (dy > 1.0f) {
+            vms.current_direction = Components::VerticalMovementState::Direction::Down;
+            vms.target_frame = 0;
+        } else {
+            vms.current_direction = Components::VerticalMovementState::Direction::None;
+            vms.target_frame = 2;
+        }
     }
 }
 
@@ -180,6 +199,7 @@ void ECSManager::removePlayerShip(int client_id)
 void ECSManager::update(float dt, float window_width, float window_height)
 {
     Systems::AnimationSystem::update(_registry);
+    Systems::VerticalMovementSystem::update(_registry);
     Systems::MovementSystem::update(_registry, dt);
     Systems::FlashSystem::update(_registry);
 

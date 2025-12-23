@@ -44,6 +44,10 @@ namespace Systems {
             static void update(entt::registry& registry, float vertical_input, int client_id);
     };
 
+    class VerticalMovementSystem {
+        public:
+            static void update(entt::registry& registry);
+    };
     class FlashSystem {
         public:
             static void update(entt::registry& registry);
