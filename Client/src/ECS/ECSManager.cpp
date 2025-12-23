@@ -166,7 +166,6 @@ void ECSManager::updatePlayerPosition(int client_id, float x, float y)
         pos.y = y;
 
         float dy = pos.y - previous_y;
-        // Ensure the entity has a VerticalMovementState
         if (!_registry.any_of<Components::VerticalMovementState>(entity)) {
             _registry.emplace<Components::VerticalMovementState>(entity);
         }
