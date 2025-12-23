@@ -47,7 +47,7 @@ void GameController::handleMovementInput()
         _client.sendBinaryMessage(input_msg);
         input_sent = true;
     }
-    Systems::PlayerShipAnimationSystem::update(_ecs_manager.getRegistry(), vertical_input);
+    Systems::PlayerShipAnimationSystem::update(_ecs_manager.getRegistry(), vertical_input, _client.getClientId());
     if (input_sent)
         { _input_clock.restart(); }
 }

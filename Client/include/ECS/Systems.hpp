@@ -41,7 +41,7 @@ namespace Systems {
 
     class PlayerShipAnimationSystem {
         public:
-            static void update(entt::registry& registry, float vertical_input);
+            static void update(entt::registry& registry, float vertical_input, int client_id);
     };
 
     class FlashSystem {

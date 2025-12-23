@@ -236,12 +236,14 @@ namespace Systems {
         }
     }
 
-    void PlayerShipAnimationSystem::update(entt::registry& registry, float vertical_input)
+    void PlayerShipAnimationSystem::update(entt::registry& registry, float vertical_input, int client_id)
     {
-        auto view = registry.view<Components::Sprite, Components::VerticalMovementState, Components::Player>();
+        auto view = registry.view<Components::Sprite, Components::VerticalMovementState, Components::Player, Components::NetworkId>();
         Components::VerticalMovementState::Direction new_direction;
 
         for (auto entity : view) {
+            auto& net_id = view.get<Components::NetworkId>(entity);
+            if (net_id.id != client_id) { continue; }
             auto& sprite = view.get<Components::Sprite>(entity);
             auto& vms = view.get<Components::VerticalMovementState>(entity);
             new_direction = Components::VerticalMovementState::Direction::None;
