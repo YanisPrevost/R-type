@@ -357,6 +357,19 @@ uint16_t BinaryProtocol::deserializeReqJoinLobby(const uint8_t* data, size_t len
     return readUint16(data, offset);
 }
 
+ErrorData BinaryProtocol::deserializeErrorHandler(const uint8_t* data, size_t length)
+{
+    if (length < 12) {
+        throw std::runtime_error("Invalid ERROR_HANDLER message: too short");
+    }
+    size_t offset = 1;
+    ErrorData error;
+    error.error_code = static_cast<ErrorCode>(readUint16(data, offset));
+    error.error_message = readString16(data, offset, length - offset - 8);
+    error.timestamp = readUint64(data, offset);
+    return error;
+}
+
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
 {
     return data[offset++];
@@ -372,7 +385,6 @@ uint16_t BinaryProtocol::readUint16(const uint8_t* data, size_t& offset)
 
 int32_t BinaryProtocol::readInt32(const uint8_t* data, size_t& offset)
 {
-    // big-endian
     int32_t value = (static_cast<int32_t>(data[offset]) << 24) |
         (static_cast<int32_t>(data[offset + 1]) << 16) |
         (static_cast<int32_t>(data[offset + 2]) << 8) |
@@ -383,7 +395,6 @@ int32_t BinaryProtocol::readInt32(const uint8_t* data, size_t& offset)
 
 float BinaryProtocol::readFloat(const uint8_t* data, size_t& offset)
 {
-    // big-endian
     uint32_t raw = (static_cast<uint32_t>(data[offset]) << 24) |
         (static_cast<uint32_t>(data[offset + 1]) << 16) |
         (static_cast<uint32_t>(data[offset + 2]) << 8) |

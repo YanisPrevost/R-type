@@ -63,7 +63,21 @@ enum class MessageType : uint8_t {
     RES_LOBBY_LIST = 0x51,
     REQ_CREATE_LOBBY = 0x52,
     RES_LOBBY_CREATED = 0x53,
-    REQ_JOIN_LOBBY = 0x54
+    REQ_JOIN_LOBBY = 0x54,
+    ERROR_HANDLER = 0xFF
+};
+
+enum class ErrorCode : uint16_t {
+    UNKNOWN_ERROR = 0x00,
+    PACKET_LOSS = 0x01,
+    SERVER_CRASH = 0x02,
+    CONNECTION_TIMEOUT = 0x03,
+    INVALID_PACKET = 0x04,
+    SERVER_FULL = 0x05,
+    GAME_ERROR = 0x06,
+    NETWORK_ERROR = 0x07,
+    AUTHENTICATION_FAILED = 0x08,
+    VERSION_MISMATCH = 0x09
 };
 
 enum class InputKey : uint8_t {
@@ -157,6 +171,12 @@ struct LobbyInfo {
     uint8_t maxPlayers;
 };
 
+struct ErrorData {
+    ErrorCode error_code;
+    std::string error_message;
+    uint64_t timestamp;
+};
+
 class BinaryProtocol {
     public:
         // Serialization methods
@@ -190,6 +210,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeReqCreateLobby(const std::string& name);
         static std::vector<uint8_t> serializeResLobbyCreated(uint16_t port);
         static std::vector<uint8_t> serializeReqJoinLobby(uint16_t port);
+        static std::vector<uint8_t> serializeErrorHandler(ErrorCode code, const std::string& message, uint64_t timestamp);
 
         // Deserialization methods
         static MessageType getMessageType(const uint8_t* data, size_t length);
@@ -218,6 +239,7 @@ class BinaryProtocol {
         static std::string deserializeReqCreateLobby(const uint8_t* data, size_t length);
         static uint16_t deserializeResLobbyCreated(const uint8_t* data, size_t length);
         static uint16_t deserializeReqJoinLobby(const uint8_t* data, size_t length);
+        static ErrorData deserializeErrorHandler(const uint8_t* data, size_t length);
 
     private:
         // Helper functions for writing binary data

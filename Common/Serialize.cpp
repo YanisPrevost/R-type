@@ -303,6 +303,16 @@ std::vector<uint8_t> BinaryProtocol::serializeReqJoinLobby(uint16_t port)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeErrorHandler(ErrorCode code, const std::string& message, uint64_t timestamp)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::ERROR_HANDLER));
+    writeUint16(buffer, static_cast<uint16_t>(code));
+    writeString16(buffer, message);
+    writeUint64(buffer, timestamp);
+    return buffer;
+}
+
 void BinaryProtocol::writeUint8(std::vector<uint8_t>& buffer, uint8_t value)
 {
     buffer.push_back(value);
