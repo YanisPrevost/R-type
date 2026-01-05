@@ -35,7 +35,7 @@ class Level1 : public ILevel {
         bool isCompleted() const override { return _completed; }
         void onEnemyKilled(entt::entity entity, entt::registry& registry) override;
         int getCurrentWave() const override { return _currentWave; }
-        int getTotalWaves() const override { return 3; }
+        int getTotalWaves() const override { return 4; }
     private:
         void initializeSpawnQueue();
         void startWave(int waveNumber, float currentTime);

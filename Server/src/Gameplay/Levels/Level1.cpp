@@ -47,7 +47,7 @@ namespace Gameplay {
             if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
                 auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy, spawnDef.coralOrientation);
                 auto& netId = registry.get<Components::NetworkId>(entity);
-                if (spawnDef.type == BOSS) {
+                if (spawnDef.type == BOSS1) {
                     if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
                         protection->spawn_time = currentTime;
                     }
@@ -97,7 +97,6 @@ namespace Gameplay {
             _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1720.0f, 400.0f, -60.0f, 0.0f);
 
         } else if (waveNumber == 2) {
             // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
@@ -136,8 +135,8 @@ namespace Gameplay {
             _spawnQueue.emplace_back(currentTime + 2.5f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            // Boss level 1 : se déplace lentement
-            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1920.0f, 400.0f, -50.0f, 0.0f);
+            // Boss level 1 :
+            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS1, 1920.0f, 400.0f, -50.0f, 0.0f);
         }
     }
 

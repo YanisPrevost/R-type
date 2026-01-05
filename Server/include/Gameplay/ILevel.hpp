@@ -15,7 +15,7 @@
 #define FAST 2
 #define TANK 3
 #define TOXIC_CORAL 4
-#define BOSS 5
+#define BOSS1 5
 
 namespace Gameplay {
 
