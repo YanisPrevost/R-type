@@ -195,9 +195,7 @@ namespace Systems {
         updateHatPositions(registry);
         renderSprites(registry, window, filter_mask, hide_shop_entities);
         renderHats(registry, window, filter_mask);
-        if (font_loaded) {
-            renderPlayerInfo(registry, window, player_names, filter_mask, font);
-        }
+        renderPlayerInfo(registry, window, player_names, filter_mask, font);
     }
 
     void ShopMovementSystem::update(entt::registry& registry, float dt, float window_width, float window_height)

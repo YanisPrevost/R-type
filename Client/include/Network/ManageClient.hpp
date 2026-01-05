@@ -71,6 +71,7 @@ class ManageClient {
         void setOnPlayerDeath(std::function<void(int32_t, uint8_t, float, float)> callback);
         void setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback);
         void setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int32_t)> callback);
+        void setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback);
 
         // Lobby methods
         void requestLobbyList();

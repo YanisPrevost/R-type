@@ -35,6 +35,7 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::GAME_INFO] = makeDataHandler([this](auto* data, auto len) { handleGameInfo(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
+    _message_handlers[BINARY::MessageType::ERROR_HANDLER] = makeDataHandler([this](auto* data, auto len) { handleErrorHandler(data, len); });
 }
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
@@ -346,5 +347,70 @@ void ManageData::handleResLobbyCreated(const uint8_t* data, size_t length)
     }
     if (_on_lobby_created) {
         _on_lobby_created(port);
+    }
+}
+
+void ManageData::handleErrorHandler(const uint8_t* data, size_t length)
+{
+    auto error = BINARY::BinaryProtocol::deserializeErrorHandler(data, length);
+
+    std::string error_type;
+    switch (error.error_code) {
+        case BINARY::ErrorCode::PACKET_LOSS:
+            error_type = "PERTE DE PAQUETS";
+            break;
+        case BINARY::ErrorCode::SERVER_CRASH:
+            error_type = "CRASH SERVEUR";
+            _connected = false;
+            break;
+        case BINARY::ErrorCode::CONNECTION_TIMEOUT:
+            error_type = "TIMEOUT DE CONNEXION";
+            _connected = false;
+            break;
+        case BINARY::ErrorCode::INVALID_PACKET:
+            error_type = "PAQUET INVALIDE";
+            break;
+        case BINARY::ErrorCode::SERVER_FULL:
+            error_type = "SERVEUR PLEIN";
+            _connected = false;
+            break;
+        case BINARY::ErrorCode::GAME_ERROR:
+            error_type = "ERREUR DE JEU";
+            break;
+        case BINARY::ErrorCode::NETWORK_ERROR:
+            error_type = "ERREUR RÉSEAU";
+            break;
+        case BINARY::ErrorCode::AUTHENTICATION_FAILED:
+            error_type = "ÉCHEC D'AUTHENTIFICATION";
+            _connected = false;
+            break;
+        case BINARY::ErrorCode::VERSION_MISMATCH:
+            error_type = "VERSION INCOMPATIBLE";
+            _connected = false;
+            break;
+        case BINARY::ErrorCode::UNKNOWN_ERROR:
+        default:
+            error_type = "ERREUR INCONNUE";
+            break;
+    }
+
+    std::cout << "\n========================================" << std::endl;
+    std::cout << "  ⚠️  ERREUR SERVEUR" << std::endl;
+    std::cout << "  Type: " << error_type << std::endl;
+    std::cout << "  Code: 0x" << std::hex << static_cast<uint16_t>(error.error_code) << std::dec << std::endl;
+    std::cout << "  Message: " << error.error_message << std::endl;
+    std::cout << "  Timestamp: " << error.timestamp << std::endl;
+    std::cout << "========================================\n" << std::endl;
+
+    if (_on_error_handler) {
+        _on_error_handler(error.error_code, error.error_message, error.timestamp);
+    }
+
+    if (error.error_code == BINARY::ErrorCode::SERVER_CRASH) {
+        std::cout << "[CLIENT] Déconnexion due au crash du serveur..." << std::endl;
+    } else if (error.error_code == BINARY::ErrorCode::CONNECTION_TIMEOUT) {
+        std::cout << "[CLIENT] Connexion perdue (timeout)..." << std::endl;
+    } else if (error.error_code == BINARY::ErrorCode::PACKET_LOSS) {
+        std::cout << "[CLIENT] Perte de paquets détectée. Latence possible." << std::endl;
     }
 }

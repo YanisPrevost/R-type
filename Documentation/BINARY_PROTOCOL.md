@@ -52,6 +52,12 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x17 | 23 | PLAYER_DEATH | Mort d'un joueur |
 | 0x18 | 24 | PLAYER_HATS | Chapeaux des joueurs |
 | 0x19 | 25 | GAME_INFO | Informations de jeu (niveau/vague) |
+| 0x50 | 80 | REQ_LOBBY_LIST | Requête liste des lobbies |
+| 0x51 | 81 | RES_LOBBY_LIST | Réponse liste des lobbies |
+| 0x52 | 82 | REQ_CREATE_LOBBY | Requête création lobby |
+| 0x53 | 83 | RES_LOBBY_CREATED | Réponse lobby créé |
+| 0x54 | 84 | REQ_JOIN_LOBBY | Requête rejoindre lobby |
+| 0xFF | 255 | ERROR_HANDLER | Gestion d'erreur globale |
 
 ## Messages Client → Serveur
 

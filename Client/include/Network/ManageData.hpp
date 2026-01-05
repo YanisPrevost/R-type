@@ -48,6 +48,7 @@ class ManageData {
         std::function<void()> _on_connection_refused;
         std::function<void(const std::vector<BINARY::LobbyInfo>&)> _on_lobby_list;
         std::function<void(uint16_t)> _on_lobby_created;
+        std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> _on_error_handler;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -101,6 +102,7 @@ class ManageData {
         void handleGameInfo(const uint8_t* data, size_t length);
         void handleResLobbyList(const uint8_t* data, size_t length);
         void handleResLobbyCreated(const uint8_t* data, size_t length);
+        void handleErrorHandler(const uint8_t* data, size_t length);
 
         void reset();
 
@@ -127,6 +129,7 @@ class ManageData {
         void setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int32_t)> callback);
         void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
         void setOnLobbyCreated(std::function<void(uint16_t)> callback);
+        void setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback);
 
         bool isConnected() const { return _connected; }
 };

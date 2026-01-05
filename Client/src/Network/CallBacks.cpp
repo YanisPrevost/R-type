@@ -105,6 +105,11 @@ void ManageData::setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int
     _on_game_info = callback;
 }
 
+void ManageData::setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback)
+{
+    _on_error_handler = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -200,4 +205,9 @@ void ManageClient::setOnPlayerHats(std::function<void(const std::map<int, uint8_
 void ManageClient::setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int32_t)> callback)
 {
     _data_manager->setOnGameInfo(callback);
+}
+
+void ManageClient::setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback)
+{
+    _data_manager->setOnErrorHandler(callback);
 }
