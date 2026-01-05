@@ -95,7 +95,14 @@ namespace Gameplay {
             info.current_wave = static_cast<uint8_t>(_currentLevel->getCurrentWave());
             info.total_waves = static_cast<uint8_t>(_currentLevel->getTotalWaves());
             auto enemy_view = registry.view<Components::Enemy>();
-            info.enemies_remaining = static_cast<int32_t>(enemy_view.size());
+            int32_t count = 0;
+            for (auto entity : enemy_view) {
+                auto* enemy_type = registry.try_get<Components::EnemyTypeComponent>(entity);
+                if (enemy_type && enemy_type->type != Components::EnemyType::ToxicCoral) {
+                    count++;
+                }
+            }
+            info.enemies_remaining = count;
         } else {
             info.level_number = 0;
             info.current_wave = 0;
