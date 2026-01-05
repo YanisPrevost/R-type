@@ -8,6 +8,7 @@
 #pragma once
 
 #include "../../External/entt.hpp"
+#include "../../Common/Components.hpp"
 #include "../../Common/BinaryProtocol.hpp"
 #include <vector>
 #include <functional>

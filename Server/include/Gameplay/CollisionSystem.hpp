@@ -40,8 +40,8 @@ namespace Systems {
             // Sous-méthodes pour processPlayerEnemyCollision
             bool shouldSkipPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity);
             bool checkPlayerEnemyAABB(const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::Position& enemy_pos, const Components::Hitbox& enemy_hitbox);
-            bool isCollisionOnCooldown(entt::entity player_entity, int32_t enemy_id, Components::CollisionCooldown& cooldown);
-            void applyPlayerCollisionDamage(entt::entity player_entity, entt::entity enemy_entity, Components::Health& player_health);
+            bool isCollisionOnCooldown(int32_t enemy_id, Components::CollisionCooldown& cooldown);
+            void applyPlayerCollisionDamage(entt::entity enemy_entity, Components::Health& player_health);
             void handlePlayerDeath(entt::entity player_entity, const Components::NetworkId& player_net_id, const Components::Position& player_pos);
 
             // Sous-méthodes pour processMissilePlayerCollision

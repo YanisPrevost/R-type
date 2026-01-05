@@ -114,8 +114,8 @@ namespace Systems {
             cooldown = &_registry.emplace<Components::CollisionCooldown>(player_entity);
         }
 
-        if (isCollisionOnCooldown(player_entity, enemy_net_id.id, *cooldown)) { return; }
-        applyPlayerCollisionDamage(player_entity, enemy_entity, player_health);
+        if (isCollisionOnCooldown(enemy_net_id.id, *cooldown)) { return; }
+        applyPlayerCollisionDamage(enemy_entity, player_health);
         notifyPlayerCollision(player_net_id.id, enemy_net_id.id, 0, player_health, player_pos);
         if (player_health.current <= 0) {
             handlePlayerDeath(player_entity, player_net_id, player_pos);
@@ -143,7 +143,7 @@ namespace Systems {
             enemy_pos.x + enemy_hitbox.offset_x, enemy_pos.y + enemy_hitbox.offset_y, enemy_hitbox.width, enemy_hitbox.height);
     }
 
-    bool CollisionSystem::isCollisionOnCooldown(entt::entity player_entity, int32_t enemy_id, Components::CollisionCooldown& cooldown)
+    bool CollisionSystem::isCollisionOnCooldown(int32_t enemy_id, Components::CollisionCooldown& cooldown)
     {
         static auto start_time = std::chrono::steady_clock::now();
         auto current_time_point = std::chrono::steady_clock::now();
@@ -160,7 +160,7 @@ namespace Systems {
         return false;
     }
 
-    void CollisionSystem::applyPlayerCollisionDamage(entt::entity player_entity, entt::entity enemy_entity, Components::Health& player_health)
+    void CollisionSystem::applyPlayerCollisionDamage(entt::entity enemy_entity, Components::Health& player_health)
     {
         int damage = ServerConfig::COLLISION_DAMAGE;
         auto* enemy_damage = _registry.try_get<Components::Damage>(enemy_entity);
