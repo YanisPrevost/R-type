@@ -87,57 +87,92 @@ namespace Gameplay {
         _spawnQueue.clear();
         float delay = 0.5f;
 
-        if (waveNumber == 1) {
-            // Vague 1 : 3 ennemis basiques
-            std::cout << "[Level1] Démarrage de la vague 1 : 3 ennemis basiques" << std::endl;
-            // test corail toxique
-            _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
-            _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 1200.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
-
-            _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
-
-        } else if (waveNumber == 2) {
-            // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
-            std::cout << "[Level1] Démarrage de la vague 2 : 5 ennemis (3 rapides + 2 basiques)" << std::endl;
-            _spawnQueue.emplace_back(currentTime + 2.0f, FAST, 1920.0f, 150.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay, BASIC, 1920.0f, 250.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, FAST, 1920.0f, 350.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, BASIC, 1920.0f, 450.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 550.0f, -200.0f, 0.0f);
-        } else if (waveNumber == 3) {
-            // Vague 3 : 7 ennemis (2 TANK + 3 FAST + 2 BASIC)
-            std::cout << "[Level1] Démarrage de la vague 3 : 7 ennemis (2 tanks + 3 rapides + 2 basiques)" << std::endl;
-            _spawnQueue.emplace_back(currentTime + 2.0f, TANK, 1920.0f, 200.0f, -100.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay, FAST, 1920.0f, 280.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 5, BASIC, 1920.0f, 600.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 6, FAST, 1920.0f, 300.0f, -200.0f, 0.0f);
-        } else if (waveNumber == 4) {
-            // Vague 4 : Boss avec coraux toxiques sur les bordures
-            std::cout << "[Level1] Démarrage de la vague 4 : Boss + Coraux toxiques" << std::endl;
-
-            // Coraux sur la bordure HAUT (regardent vers le bas)
-            _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 700.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
-            _spawnQueue.emplace_back(currentTime + 0.9f, TOXIC_CORAL, 1000.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
-            _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 200.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
-            _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
-            _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
-
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
-            // Boss level 1 :
-            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS1, 1920.0f, 400.0f, -50.0f, 0.0f);
+        switch (waveNumber) {
+            case 1:
+                spawnWave1(currentTime, delay);
+                break;
+            case 2:
+                spawnWave2(currentTime, delay);
+                break;
+            case 3:
+                spawnWave3(currentTime, delay);
+                break;
+            case 4:
+                spawnWave4(currentTime, delay);
+                break;
+            default:
+                std::cout << "[Level1] Vague inconnue: " << waveNumber << std::endl;
+                break;
         }
+    }
+
+    void Level1::spawnWave1(float currentTime, float delay)
+    {
+        // Vague 1 : 3 ennemis basiques
+        std::cout << "[Level1] Démarrage de la vague 1 : 3 ennemis basiques" << std::endl;
+
+        // Coraux toxiques
+        _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+        _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 1200.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+        // Ennemis basiques
+        _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
+    }
+
+    void Level1::spawnWave2(float currentTime, float delay)
+    {
+        // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
+        std::cout << "[Level1] Démarrage de la vague 2 : 5 ennemis (3 rapides + 2 basiques)" << std::endl;
+        _spawnQueue.emplace_back(currentTime + 2.0f, FAST, 1920.0f, 150.0f, -200.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay, BASIC, 1920.0f, 250.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, FAST, 1920.0f, 350.0f, -200.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, BASIC, 1920.0f, 450.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 550.0f, -200.0f, 0.0f);
+    }
+
+    void Level1::spawnWave3(float currentTime, float delay)
+    {
+        // Vague 3 : 7 ennemis (2 TANK + 3 FAST + 2 BASIC)
+        std::cout << "[Level1] Démarrage de la vague 3 : 7 ennemis (2 tanks + 3 rapides + 2 basiques)" << std::endl;
+        _spawnQueue.emplace_back(currentTime + 2.0f, TANK, 1920.0f, 200.0f, -100.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay, FAST, 1920.0f, 280.0f, -200.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+        spawnRegularEnemies(currentTime, delay);
+    }
+
+    void Level1::spawnWave4(float currentTime, float delay)
+    {
+        // Vague 4 : Boss avec coraux toxiques sur les bordures
+        std::cout << "[Level1] Démarrage de la vague 4 : Boss + Coraux toxiques" << std::endl;
+
+        spawnToxicCorals(currentTime);
+        spawnRegularEnemies(currentTime, delay);
+        _spawnQueue.emplace_back(currentTime + 5.0f, BOSS1, 1920.0f, 400.0f, -50.0f, 0.0f);
+    }
+
+    void Level1::spawnToxicCorals(float currentTime)
+    {
+        _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 700.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+        _spawnQueue.emplace_back(currentTime + 0.9f, TOXIC_CORAL, 1000.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+        _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 200.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+        _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+        _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+    }
+
+    void Level1::spawnRegularEnemies(float currentTime, float delay)
+    {
+        // Première salve
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+        // Deuxième salve
+        _spawnQueue.emplace_back(currentTime + 2.5f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.5f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 2.5f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+        // Troisième salve
+        _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+        _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
     }
 
     bool Level1::checkWaveCompleted()

@@ -113,50 +113,70 @@ void GameController::handleEvents()
 {
     sf::Event event;
     while (_window.pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
-            if (_client.isConnected()) {
-                auto disconnect_msg = BINARY::BinaryProtocol::serializeDisconnect();
-                _client.sendBinaryMessage(disconnect_msg);
-            }
-            _window.close();
+        handleWindowEvents(event);
+        dispatchEventByState(event);
+    }
+}
+
+void GameController::handleWindowEvents(const sf::Event& event)
+{
+    if (event.type == sf::Event::Closed) {
+        if (_client.isConnected()) {
+            auto disconnect_msg = BINARY::BinaryProtocol::serializeDisconnect();
+            _client.sendBinaryMessage(disconnect_msg);
         }
-        if (event.type == sf::Event::Resized) {
-            _window_width = event.size.width;
-            _window_height = event.size.height;
-            if (_window_width < MIN_WIDTH || _window_height < MAX_HEIGHT) {
-                _window.setSize(sf::Vector2u(MIN_WIDTH, MAX_HEIGHT));
-            }
-            _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
-            _home_menu->updatePositions(1920, 1080);
-            _settings_menu->updatePositions(1920, 1080);
-            _connect_menu->updatePositions(1920, 1080);
-            _server_list_menu->updatePositions(1920, 1080);
-            _lobby_menu->updatePositions(1920, 1080);
-            _game->updatePositions(1920, 1080);
-        }
-        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::F11) {
-            toggleFullscreen();
-        }
-        switch (_current_state) {
-            case MAIN_MENU:
-                handleMainMenuEvents(event);
-                break;
-            case SETTINGS_MENU:
-                handleSettingsMenuEvents(event);
-                break;
-            case CONNECTION_MENU:
-                handleConnectionMenuEvents(event);
-                break;
-            case SERVER_LIST:
-                handleServerListEvents(event);
-                break;
-            case LOBBY:
-                handleLobbyEvents(event);
-                break;
-            case GAME_PLAY:
-                handleGameEvents(event, _window);
-                break;
-        }
+        _window.close();
+    }
+    if (event.type == sf::Event::Resized) {
+        handleResizeEvent(event);
+    }
+    if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::F11) {
+        toggleFullscreen();
+    }
+}
+
+void GameController::handleResizeEvent(const sf::Event& event)
+{
+    _window_width = event.size.width;
+    _window_height = event.size.height;
+    if (_window_width < MIN_WIDTH || _window_height < MAX_HEIGHT) {
+        _window.setSize(sf::Vector2u(MIN_WIDTH, MAX_HEIGHT));
+    }
+    _window.setView(sf::View(sf::FloatRect(0, 0, 1920, 1080)));
+    updateMenusPositions();
+}
+
+void GameController::updateMenusPositions()
+{
+    _home_menu->updatePositions(1920, 1080);
+    _settings_menu->updatePositions(1920, 1080);
+    _connect_menu->updatePositions(1920, 1080);
+    _server_list_menu->updatePositions(1920, 1080);
+    _lobby_menu->updatePositions(1920, 1080);
+    _game->updatePositions(1920, 1080);
+}
+
+void GameController::dispatchEventByState(const sf::Event& event)
+{
+    switch (_current_state) {
+        case MAIN_MENU:
+            handleMainMenuEvents(event);
+            break;
+        case SETTINGS_MENU:
+            handleSettingsMenuEvents(event);
+            break;
+        case CONNECTION_MENU:
+            handleConnectionMenuEvents(event);
+            break;
+        case SERVER_LIST:
+            handleServerListEvents(event);
+            break;
+        case LOBBY:
+            handleLobbyEvents(event);
+            break;
+        case GAME_PLAY:
+            handleGameEvents(event, _window);
+            break;
     }
 }
 

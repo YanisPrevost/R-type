@@ -40,6 +40,14 @@ class Level1 : public ILevel {
         void initializeSpawnQueue();
         void startWave(int waveNumber, float currentTime);
         bool checkWaveCompleted();
+
+        // Sous methodes
+        void spawnWave1(float currentTime, float delay);
+        void spawnWave2(float currentTime, float delay);
+        void spawnWave3(float currentTime, float delay);
+        void spawnWave4(float currentTime, float delay);
+        void spawnToxicCorals(float currentTime);
+        void spawnRegularEnemies(float currentTime, float delay);
     };
 
 } // namespace Gameplay

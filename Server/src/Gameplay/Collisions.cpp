@@ -100,25 +100,13 @@ namespace Systems {
 
     void CollisionSystem::processPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity, const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::NetworkId& player_net_id)
     {
-        if (_registry.any_of<Components::Dead>(player_entity)) {
-            return;
-        }
-        
-        // Le boss protégé ne fait pas de dégâts aux joueurs par collision
-        if (auto boss_protection = _registry.try_get<Components::BossSpawnProtection>(enemy_entity)) {
-            if (!boss_protection->animation_started) {
-                return; // Pas de collision avec le boss pendant sa protection
-            }
-        }
-        
+        if (shouldSkipPlayerEnemyCollision(player_entity, enemy_entity)) { return; }
         auto& enemy_pos = _registry.get<Components::Position>(enemy_entity);
         const auto& enemy_hitbox = _registry.get<Components::Hitbox>(enemy_entity);
         const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);
         auto& player_health = _registry.get<Components::Health>(player_entity);
 
-        if (!checkAABBCollision(
-            player_pos.x + player_hitbox.offset_x, player_pos.y + player_hitbox.offset_y, player_hitbox.width, player_hitbox.height,
-            enemy_pos.x + enemy_hitbox.offset_x, enemy_pos.y + enemy_hitbox.offset_y, enemy_hitbox.width, enemy_hitbox.height)) {
+        if (!checkPlayerEnemyAABB(player_pos, player_hitbox, enemy_pos, enemy_hitbox)) {
             return;
         }
         auto* cooldown = _registry.try_get<Components::CollisionCooldown>(player_entity);
@@ -126,17 +114,54 @@ namespace Systems {
             cooldown = &_registry.emplace<Components::CollisionCooldown>(player_entity);
         }
 
+        if (isCollisionOnCooldown(player_entity, enemy_net_id.id, *cooldown)) { return; }
+        applyPlayerCollisionDamage(player_entity, enemy_entity, player_health);
+        notifyPlayerCollision(player_net_id.id, enemy_net_id.id, 0, player_health, player_pos);
+        if (player_health.current <= 0) {
+            handlePlayerDeath(player_entity, player_net_id, player_pos);
+        }
+    }
+
+    bool CollisionSystem::shouldSkipPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity)
+    {
+        // Vérifier si le joueur est déjà mort
+        if (_registry.any_of<Components::Dead>(player_entity)) {
+            return true;
+        }
+        if (auto boss_protection = _registry.try_get<Components::BossSpawnProtection>(enemy_entity)) {
+            if (!boss_protection->animation_started) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool CollisionSystem::checkPlayerEnemyAABB(const Components::Position& player_pos, const Components::Hitbox& player_hitbox, const Components::Position& enemy_pos, const Components::Hitbox& enemy_hitbox)
+    {
+        return checkAABBCollision(
+            player_pos.x + player_hitbox.offset_x, player_pos.y + player_hitbox.offset_y, player_hitbox.width, player_hitbox.height,
+            enemy_pos.x + enemy_hitbox.offset_x, enemy_pos.y + enemy_hitbox.offset_y, enemy_hitbox.width, enemy_hitbox.height);
+    }
+
+    bool CollisionSystem::isCollisionOnCooldown(entt::entity player_entity, int32_t enemy_id, Components::CollisionCooldown& cooldown)
+    {
         static auto start_time = std::chrono::steady_clock::now();
         auto current_time_point = std::chrono::steady_clock::now();
         float current_time = std::chrono::duration<float>(current_time_point - start_time).count();
-        auto it = cooldown->last_collision_time.find(enemy_net_id.id);
-        if (it != cooldown->last_collision_time.end()) {
+        auto it = cooldown.last_collision_time.find(enemy_id);
+
+        if (it != cooldown.last_collision_time.end()) {
             float time_since_last = current_time - it->second;
-            if (time_since_last < cooldown->cooldown_duration) {
-                return;
+            if (time_since_last < cooldown.cooldown_duration) {
+                return true;
             }
         }
+        cooldown.last_collision_time[enemy_id] = current_time;
+        return false;
+    }
 
+    void CollisionSystem::applyPlayerCollisionDamage(entt::entity player_entity, entt::entity enemy_entity, Components::Health& player_health)
+    {
         int damage = ServerConfig::COLLISION_DAMAGE;
         auto* enemy_damage = _registry.try_get<Components::Damage>(enemy_entity);
         if (enemy_damage) {
@@ -146,21 +171,21 @@ namespace Systems {
         if (player_health.current < 0) {
             player_health.current = 0;
         }
-        cooldown->last_collision_time[enemy_net_id.id] = current_time;
-        notifyPlayerCollision(player_net_id.id, enemy_net_id.id, damage, player_health, player_pos);
-        if (player_health.current <= 0) {
-            std::cout << "[COLLISION] Player " << player_net_id.id << " died from collision with Enemy " << enemy_net_id.id << "!" << std::endl;
-            if (!_registry.any_of<Components::Dead>(player_entity)) {
-                _registry.emplace<Components::Dead>(player_entity);
-            }
-            if (_death_callback) {
-                BINARY::PlayerDeathData death_data;
-                death_data.player_id = player_net_id.id;
-                death_data.missile_type = 0;  // 0 = collision avec ennemi
-                death_data.x = player_pos.x;
-                death_data.y = player_pos.y;
-                _death_callback(death_data);
-            }
+    }
+
+    void CollisionSystem::handlePlayerDeath(entt::entity player_entity, const Components::NetworkId& player_net_id, const Components::Position& player_pos)
+    {
+        std::cout << "[COLLISION] Player " << player_net_id.id << " died from collision!" << std::endl;
+        if (!_registry.any_of<Components::Dead>(player_entity)) {
+            _registry.emplace<Components::Dead>(player_entity);
+        }
+        if (_death_callback) {
+            BINARY::PlayerDeathData death_data;
+            death_data.player_id = player_net_id.id;
+            death_data.missile_type = 0;  // 0 = collision avec ennemi
+            death_data.x = player_pos.x;
+            death_data.y = player_pos.y;
+            _death_callback(death_data);
         }
     }
 
@@ -211,22 +236,18 @@ namespace Systems {
 
     void CollisionSystem::processMissilePlayerCollision(entt::entity missile_entity, entt::entity player_entity, const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Missile_type& missile_type, const Components::NetworkId& missile_net_id)
     {
-        if (_registry.any_of<Components::Dead>(player_entity))
+        if (shouldSkipMissilePlayerCollision(player_entity))
             return;
         auto& player_pos = _registry.get<Components::Position>(player_entity);
         const auto& player_hitbox = _registry.get<Components::Hitbox>(player_entity);
         auto& player_health = _registry.get<Components::Health>(player_entity);
         const auto& player_net_id = _registry.get<Components::NetworkId>(player_entity);
 
-        if (!checkAABBCollision(
-            missile_pos.x + missile_hitbox.offset_x, missile_pos.y + missile_hitbox.offset_y, missile_hitbox.width, missile_hitbox.height,
-            player_pos.x + player_hitbox.offset_x, player_pos.y + player_hitbox.offset_y, player_hitbox.width, player_hitbox.height)) {
+        if (!checkMissilePlayerAABB(missile_pos, missile_hitbox, player_pos, player_hitbox)) {
             return;
         }
-        if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
-            if (owner->entityId == player_net_id.id) {
-                return;
-            }
+        if (isMissileOwnedByPlayer(missile_entity, player_net_id.id)) {
+            return;
         }
         applyDamage(missile_entity, player_health);
         int32_t owner_id = -1;
@@ -234,21 +255,52 @@ namespace Systems {
             owner_id = owner->entityId;
         }
         notifyPlayerCollision(player_net_id.id, owner_id, 0, player_health, player_pos);
+        destroyMissileAndNotify(missile_entity, missile_net_id);
+        if (player_health.current <= 0) {
+            handleMissilePlayerDeath(player_entity, player_net_id, player_pos, missile_type);
+        }
+    }
+
+    bool CollisionSystem::shouldSkipMissilePlayerCollision(entt::entity player_entity)
+    {
+        return _registry.any_of<Components::Dead>(player_entity);
+    }
+
+    bool CollisionSystem::isMissileOwnedByPlayer(entt::entity missile_entity, int32_t player_id)
+    {
+        if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
+            return owner->entityId == player_id;
+        }
+        return false;
+    }
+
+    bool CollisionSystem::checkMissilePlayerAABB(const Components::Position& missile_pos, const Components::Hitbox& missile_hitbox, const Components::Position& player_pos, const Components::Hitbox& player_hitbox)
+    {
+        return checkAABBCollision(
+            missile_pos.x + missile_hitbox.offset_x, missile_pos.y + missile_hitbox.offset_y, missile_hitbox.width, missile_hitbox.height,
+            player_pos.x + player_hitbox.offset_x, player_pos.y + player_hitbox.offset_y, player_hitbox.width, player_hitbox.height
+        );
+    }
+
+    void CollisionSystem::destroyMissileAndNotify(entt::entity missile_entity, const Components::NetworkId& missile_net_id)
+    {
         _missiles_to_destroy.push_back(missile_entity);
         if (_missile_despawn_callback)
             _missile_despawn_callback(missile_net_id.id);
-        if (player_health.current <= 0) {
-            if (!_registry.any_of<Components::Dead>(player_entity)) {
-                _registry.emplace<Components::Dead>(player_entity);
-            }
-            if (_death_callback) {
-                BINARY::PlayerDeathData death_data;
-                death_data.player_id = player_net_id.id;
-                death_data.missile_type = static_cast<uint8_t>(missile_type.type);
-                death_data.x = player_pos.x;
-                death_data.y = player_pos.y;
-                _death_callback(death_data);
-            }
+    }
+
+    void CollisionSystem::handleMissilePlayerDeath(entt::entity player_entity, const Components::NetworkId& player_net_id, const Components::Position& player_pos, const Components::Missile_type& missile_type)
+    {
+        if (!_registry.any_of<Components::Dead>(player_entity)) {
+            _registry.emplace<Components::Dead>(player_entity);
+        }
+        if (_death_callback) {
+            BINARY::PlayerDeathData death_data;
+            death_data.player_id = player_net_id.id;
+            death_data.missile_type = static_cast<uint8_t>(missile_type.type);
+            death_data.x = player_pos.x;
+            death_data.y = player_pos.y;
+            _death_callback(death_data);
         }
     }
 

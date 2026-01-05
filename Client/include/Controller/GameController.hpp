@@ -116,6 +116,12 @@ class GameController {
 
         void handleEvents();
 
+        // Sous-méthodes pour handleEvents
+        void handleWindowEvents(const sf::Event& event);
+        void handleResizeEvent(const sf::Event& event);
+        void updateMenusPositions();
+        void dispatchEventByState(const sf::Event& event);
+
         // Menus event handlers (Menu, Connect, Settings, Lobby)
         void handleMainMenuEvents(const sf::Event& event);
         void handleSettingsMenuEvents(const sf::Event& event);

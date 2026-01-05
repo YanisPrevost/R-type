@@ -23,5 +23,10 @@ namespace Systems
 
     std::vector<entt::entity> Movement(entt::registry& registry, float deltaTime);
     void EnemyMovement(entt::registry& registry, float deltaTime);
+
+    // helper pour EnemyMovement
+    void updateEnemyPosition(Components::Position& pos, const Components::Velocity& vel, float deltaTime);
+    void applyRandomDirectionChange(Components::Velocity& vel);
+    void handleEnemyBoundaries(entt::entity entity, entt::registry& registry, Components::Position& pos, Components::Velocity& vel);
     void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback);
 }

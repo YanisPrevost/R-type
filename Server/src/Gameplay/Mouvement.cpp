@@ -42,64 +42,79 @@ namespace Systems {
         return to_destroy;
     }
 
-    void EnemyMovement(entt::registry& registry, float deltaTime)
+    void updateEnemyPosition(Components::Position& pos, const Components::Velocity& vel, float deltaTime)
     {
-        auto view = registry.view<Components::Enemy, Components::Position, Components::Velocity>();
+        pos.x += vel.vx * deltaTime;
+        pos.y += vel.vy * deltaTime;
+    }
+
+    void applyRandomDirectionChange(Components::Velocity& vel)
+    {
         static std::random_device rd;
         static std::mt19937 gen(rd());
         static std::uniform_real_distribution<float> change_dir(0.0f, 1.0f);
         static std::uniform_real_distribution<float> angle_dist(-0.5f, 0.5f);
 
+        if (change_dir(gen) < 0.02f) {
+            float currentSpeed = std::sqrt(vel.vx * vel.vx + vel.vy * vel.vy);
+            float angleChange = angle_dist(gen);
+            float currentAngle = std::atan2(vel.vy, vel.vx);
+            float newAngle = currentAngle + angleChange;
+            vel.vx = currentSpeed * std::cos(newAngle);
+            vel.vy = currentSpeed * std::sin(newAngle);
+        }
+    }
+
+    void handleEnemyBoundaries(entt::entity entity, entt::registry& registry, Components::Position& pos, Components::Velocity& vel)
+    {
+        // Gestion des limites horizontales
+        if (pos.x > 1000.0f) {
+            if (pos.x > ServerConfig::MAP_WIDTH - 50.0f) {
+                pos.x = ServerConfig::MAP_WIDTH - 50.0f;
+                vel.vx = -std::abs(vel.vx);
+            }
+        } else {
+            if (vel.vx < 0) {
+                vel.vx = -vel.vx * 0.8f;
+            }
+        }
+
+        // Gestion spéciale pour le boss
+        if (registry.all_of<Components::EnemyTypeComponent>(entity) &&
+            registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
+            if (pos.y < 0.0f) {
+                pos.y = 0.0f;
+                vel.vy = std::abs(vel.vy);
+            } else if (pos.y > 800.0f) {
+                pos.y = 800.0f;
+                vel.vy = -std::abs(vel.vy);
+            }
+        } else if (pos.y < 50.0f) {
+            if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
+                registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
+                pos.y = 50.0f;
+                vel.vy = std::abs(vel.vy);
+            }
+        } else if (pos.y > 1000.0f) {
+            if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
+                registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
+                pos.y = 1000.0f;
+                vel.vy = -std::abs(vel.vy);
+            }
+        }
+    }
+
+    void EnemyMovement(entt::registry& registry, float deltaTime)
+    {
+        auto view = registry.view<Components::Enemy, Components::Position, Components::Velocity>();
+
         for (auto entity : view) {
             auto& pos = view.get<Components::Position>(entity);
             auto& vel = view.get<Components::Velocity>(entity);
 
-            pos.x += vel.vx * deltaTime;
-            pos.y += vel.vy * deltaTime;
-
-            if (change_dir(gen) < 0.02f) {
-                float currentSpeed = std::sqrt(vel.vx * vel.vx + vel.vy * vel.vy);
-                float angleChange = angle_dist(gen);
-                float currentAngle = std::atan2(vel.vy, vel.vx);
-                float newAngle = currentAngle + angleChange;
-                vel.vx = currentSpeed * std::cos(newAngle);
-                vel.vy = currentSpeed * std::sin(newAngle);
-            }
-
-            if (pos.x > 1000.0f) {
-                if (pos.x > ServerConfig::MAP_WIDTH - 50.0f) {
-                    pos.x = ServerConfig::MAP_WIDTH - 50.0f;
-                    vel.vx = -std::abs(vel.vx);
-                }
-            } else {
-                if (vel.vx < 0) {
-                    vel.vx = -vel.vx * 0.8f;
-                }
-            }
-
-            // Gestion spéciale pour le boss
-            if (registry.all_of<Components::EnemyTypeComponent>(entity) &&
-                registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
-                if (pos.y < 0.0f) {
-                    pos.y = 0.0f;
-                    vel.vy = std::abs(vel.vy);
-                } else if (pos.y > 800.0f) {
-                    pos.y = 800.0f;
-                    vel.vy = -std::abs(vel.vy);
-                }
-            } else if (pos.y < 50.0f) {
-                if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
-                    registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
-                    pos.y = 50.0f;
-                    vel.vy = std::abs(vel.vy);
-                }
-            } else if (pos.y > 1030.0f) {
-                if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
-                    registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
-                    pos.y = 1030.0f;
-                    vel.vy = -std::abs(vel.vy);
-                }
-            }
+            updateEnemyPosition(pos, vel, deltaTime);
+            applyRandomDirectionChange(vel);
+            handleEnemyBoundaries(entity, registry, pos, vel);
         }
     }
 }
