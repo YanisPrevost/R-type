@@ -78,11 +78,17 @@ namespace Systems {
             }
 
             if (pos.y < 50.0f) {
-                pos.y = 50.0f;
-                vel.vy = std::abs(vel.vy);
+                if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
+                    registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
+                    pos.y = 50.0f;
+                    vel.vy = std::abs(vel.vy);
+                }
             } else if (pos.y > 1030.0f) {
-                pos.y = 1030.0f;
-                vel.vy = -std::abs(vel.vy);
+                if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
+                    registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
+                    pos.y = 1030.0f;
+                    vel.vy = -std::abs(vel.vy);
+                }
             }
         }
     }

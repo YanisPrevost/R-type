@@ -19,7 +19,7 @@ namespace Systems
     using PlayerCollisionCallback = std::function<void(const BINARY::PlayerCollisionData&)>;
     using PlayerDeathCallback = std::function<void(const BINARY::PlayerDeathData&)>;
     using MissileDispawnCallback = std::function<void(int32_t)>;
-    using EnemyKilledCallback = std::function<void()>;
+    using EnemyKilledCallback = std::function<void(entt::entity)>;
 
     std::vector<entt::entity> Movement(entt::registry& registry, float deltaTime);
     void EnemyMovement(entt::registry& registry, float deltaTime);

@@ -68,7 +68,7 @@ void ServerCore::updateSystems(float deltaTime)
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
         [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
         [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); },
-        [this](void) {_level_manager->getCurrentLevel()->onEnemyKilled(); }
+        [this](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry); }
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);
@@ -83,7 +83,7 @@ void ServerCore::updateSystems(float deltaTime)
             auto& netId = _registry.get<Components::NetworkId>(entity);
             _message_handler->getBroadcaster()->broadcastEnemyDestroy(netId.id);
             if (_level_manager && _level_manager->getCurrentLevel()) {
-                _level_manager->getCurrentLevel()->onEnemyKilled();
+                _level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry);
             }
         }
         _registry.destroy(entity);

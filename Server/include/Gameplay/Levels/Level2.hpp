@@ -28,7 +28,7 @@ namespace Gameplay {
             const char* getLevelName() const override { return "Level 2 - Assaut Coordonné"; }
             void reset() override;
             bool isCompleted() const override { return _completed; }
-            void onEnemyKilled() override {}
+            void onEnemyKilled(entt::entity, entt::registry&) override {}
             int getCurrentWave() const override { return 1; }
             int getTotalWaves() const override { return 1; }
         private:

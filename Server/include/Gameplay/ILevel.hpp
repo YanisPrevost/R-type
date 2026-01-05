@@ -8,11 +8,14 @@
 #pragma once
 
 #include "../../External/entt.hpp"
+#include "../../Common/Components.hpp"
 #include <functional>
 #include <cstdint>
 #define BASIC 1
 #define FAST 2
 #define TANK 3
+#define TOXIC_CORAL 4
+#define BOSS 5
 
 namespace Gameplay {
 
@@ -27,7 +30,13 @@ namespace Gameplay {
         float vx;
         float vy;
         bool spawned = false;
-        EnemySpawnDefinition(float t, uint8_t tp, float px, float py, float vx_, float vy_) : spawnTime(t), type(tp), x(px), y(py), vx(vx_), vy(vy_), spawned(false) {}
+        bool countsForWave = true;
+        Components::CoralOrientation coralOrientation = Components::CoralOrientation::Down;
+
+        EnemySpawnDefinition(float t, uint8_t tp, float px, float py, float vx_, float vy_)
+            : spawnTime(t), type(tp), x(px), y(py), vx(vx_), vy(vy_), spawned(false), countsForWave(true), coralOrientation(Components::CoralOrientation::Down) {}
+        EnemySpawnDefinition(float t, uint8_t tp, float px, float py, float vx_, float vy_, Components::CoralOrientation orientation)
+            : spawnTime(t), type(tp), x(px), y(py), vx(vx_), vy(vy_), spawned(false), countsForWave(tp != TOXIC_CORAL), coralOrientation(orientation) {}
     };
 
     class ILevel {
@@ -39,7 +48,7 @@ namespace Gameplay {
             virtual const char* getLevelName() const = 0;
             virtual void reset() = 0;
             virtual bool isCompleted() const = 0;
-            virtual void onEnemyKilled() = 0;
+            virtual void onEnemyKilled(entt::entity entity, entt::registry& registry) = 0;
             virtual int getCurrentWave() const = 0;
             virtual int getTotalWaves() const = 0;
     };

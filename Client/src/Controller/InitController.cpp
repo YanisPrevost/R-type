@@ -127,6 +127,7 @@ void GameController::setupGameplayCallbacks()
             if (type == 1) _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture);
             else if (type == 2) _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture);
             else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
+            else if (type == 4) _ecs_manager.createMissile(id, x, y, type, vx, _boss_missile_texture);
         });
     });
 
@@ -181,9 +182,19 @@ void GameController::setupCombatCallbacks()
                     flash.clock.restart();
                 }
                 if (remaining_hp == 0) {
-                    if (missile_type == 1)  _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
-                    else if (missile_type == 2)  _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
-                    else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
+                    bool is_coral = false;
+                    bool is_boss = false;
+                    if (registry.any_of<Components::EnemyTypeComponent>(enemy_entity)) {
+                        auto& enemy_type = registry.get<Components::EnemyTypeComponent>(enemy_entity);
+                        is_coral = (enemy_type.type == Components::EnemyType::ToxicCoral);
+                        is_boss = (enemy_type.type == Components::EnemyType::Boss);
+                    }
+                    if (!is_coral && !is_boss) {
+                        if (missile_type == 1)  _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
+                        else if (missile_type == 2)  _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
+                        else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
+                        else if (missile_type == 4) _ecs_manager.createExplosion(x, y, 3, _explode1_texture);
+                    }
                     _ecs_manager.removeEnemy(enemy_id);
                 }
             }

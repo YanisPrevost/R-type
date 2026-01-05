@@ -29,7 +29,8 @@ namespace Components {
     enum class M_Type {
         Basic = 1, // SPACE
         Rocket = 2,  // A
-        Heavy = 3  // E
+        Heavy = 3,  // E
+        BossMissile = 4  // Missile du boss
     };
 
     struct Missile_type {
@@ -50,7 +51,9 @@ namespace Components {
     struct Hitbox {
         float width;
         float height;
-        Hitbox(float w = 0.0f, float h = 0.0f) : width(w), height(h) {}
+        float offset_x;
+        float offset_y;
+        Hitbox(float w = 0.0f, float h = 0.0f, float ox = 0.0f, float oy = 0.0f) : width(w), height(h), offset_x(ox), offset_y(oy) {}
     };
 
     struct NetworkId {
@@ -87,7 +90,9 @@ namespace Components {
     enum class EnemyType : uint8_t {
         Basic = 1,      // Ennemi de base
         Fast = 2,       // Ennemi rapide
-        Tank = 3        // Ennemi résistant
+        Tank = 3,       // Ennemi résistant
+        ToxicCoral = 4, // Corail toxique
+        Boss = 5        // Boss de niveau
     };
 
     struct EnemyTypeComponent {
@@ -105,6 +110,16 @@ namespace Components {
     struct HatData {
         uint8_t hat_id;  // 0 = no hat, 1-11 = hat number
         HatData(uint8_t id = 0) : hat_id(id) {}
+    };
+
+    enum class CoralOrientation : uint8_t {
+        Down = 0,
+        Up = 1
+    };
+
+    struct CoralOrientationComponent {
+        CoralOrientation orientation;
+        CoralOrientationComponent(CoralOrientation o = CoralOrientation::Down) : orientation(o) {}
     };
 
     // Tags

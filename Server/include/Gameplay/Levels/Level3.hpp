@@ -29,7 +29,7 @@ class Level3 : public ILevel {
         const char* getLevelName() const override { return "Level 3 - Chaos Total"; }
         void reset() override;
         bool isCompleted() const override { return _completed; }
-        void onEnemyKilled() override {}
+        void onEnemyKilled(entt::entity, entt::registry&) override {}
         int getCurrentWave() const override { return 1; }
         int getTotalWaves() const override { return 1; }
 

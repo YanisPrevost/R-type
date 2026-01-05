@@ -74,6 +74,9 @@ class GameController {
         sf::Texture _enemie1_texture;
         sf::Texture _enemie2_texture;
         sf::Texture _enemie3_texture;
+        sf::Texture _toxic_coral_texture;
+        sf::Texture _boss_texture;
+        sf::Texture _boss_missile_texture;
         std::map<uint8_t, const sf::Texture*> _enemy_textures;
         std::map<uint8_t, sf::Texture> _hat_textures;
         ECSManager _ecs_manager;

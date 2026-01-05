@@ -198,6 +198,8 @@ void ECSManager::removePlayerShip(int client_id)
 void ECSManager::update(float dt, float window_width, float window_height)
 {
     Systems::AnimationSystem::update(_registry);
+    Systems::CoralAnimationSystem::update(_registry);
+    Systems::BossAnimationSystem::update(_registry);
     Systems::VerticalMovementSystem::update(_registry);
     Systems::MovementSystem::update(_registry, dt);
     Systems::FlashSystem::update(_registry);

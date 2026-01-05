@@ -88,4 +88,22 @@ namespace Components {
         HatEntity(int owner_id = -1) : owner_client_id(owner_id), offset(33.0f, 5.0f) {}
     };
 
+    struct CoralAnimation {
+        sf::Clock clock;
+        float animation_speed;
+        int current_step;
+        Components::CoralOrientation orientation;
+        const int sequence[8] = {0, 1, 2, 3, 4, 3, 4, 3};
+        CoralAnimation(float speed = 0.15f, Components::CoralOrientation orient = Components::CoralOrientation::Down) : animation_speed(speed), current_step(0), orientation(orient) {}
+    };
+
+    struct BossAnimation {
+        sf::Clock clock;
+        float animation_speed;
+        int current_step;
+        int direction;
+        bool initial_done;
+        BossAnimation(float speed = 0.25f) : animation_speed(speed), current_step(0), direction(1), initial_done(false) {}
+    };
+
 }

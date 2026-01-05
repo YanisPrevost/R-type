@@ -137,7 +137,6 @@ namespace Systems {
                     continue;
                 }
             }
-            
             auto& pos = view.get<Components::Position>(entity);
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             auto& net_id = registry.get<Components::NetworkId>(entity);
@@ -161,7 +160,6 @@ namespace Systems {
                 float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
                 name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
                 window.draw(name_text);
-                
                 if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
                     auto* health = registry.try_get<Components::Health>(entity);
                     if (health) {
@@ -327,4 +325,78 @@ namespace Systems {
         }
     }
 
-}
+    void CoralAnimationSystem::update(entt::registry& registry)
+    {
+        auto view = registry.view<Components::Sprite, Components::CoralAnimation>();
+
+        for (auto entity : view) {
+            auto& sprite = view.get<Components::Sprite>(entity);
+            auto& coral_anim = view.get<Components::CoralAnimation>(entity);
+
+            if (coral_anim.clock.getElapsedTime().asSeconds() < coral_anim.animation_speed) {
+                continue;
+            }
+            if (coral_anim.current_step < 5) {
+                coral_anim.current_step++;
+            } else {
+                coral_anim.current_step = (coral_anim.current_step == 5) ? 6 : 5;
+            }
+            int frame_to_display;
+            if (coral_anim.current_step < 5) {
+                frame_to_display = coral_anim.current_step;
+            } else {
+                frame_to_display = (coral_anim.current_step == 5) ? 3 : 4;
+            }
+            int y_offset = (coral_anim.orientation == ::Components::CoralOrientation::Up) ? 25 : 0;
+
+            sprite.sprite.setTextureRect(sf::IntRect(
+                frame_to_display * sprite.frame_width,
+                y_offset,
+                sprite.frame_width,
+                sprite.frame_height
+            ));
+
+            coral_anim.clock.restart();
+        }
+    }
+
+    void BossAnimationSystem::update(entt::registry& registry)
+    {
+        auto view = registry.view<Components::Sprite, Components::BossAnimation>();
+
+        for (auto entity : view) {
+            auto& sprite = view.get<Components::Sprite>(entity);
+            auto& boss_anim = view.get<Components::BossAnimation>(entity);
+
+            if (boss_anim.clock.getElapsedTime().asSeconds() < boss_anim.animation_speed) {
+                continue;
+            }
+            if (!boss_anim.initial_done) {
+                boss_anim.current_step++;
+                if (boss_anim.current_step >= 7) {
+                    boss_anim.initial_done = true;
+                    boss_anim.direction = -1;
+                }
+            } else {
+                boss_anim.current_step += boss_anim.direction;
+                if (boss_anim.current_step >= 7) {
+                    boss_anim.current_step = 7;
+                    boss_anim.direction = -1;
+                } else if (boss_anim.current_step <= 1) {
+                    boss_anim.current_step = 1;
+                    boss_anim.direction = 1;
+                }
+            }
+
+            sprite.sprite.setTextureRect(sf::IntRect(
+                boss_anim.current_step * sprite.frame_width,
+                0,
+                sprite.frame_width,
+                sprite.frame_height
+            ));
+
+            boss_anim.clock.restart();
+        }
+    }
+
+} // namespace Systems

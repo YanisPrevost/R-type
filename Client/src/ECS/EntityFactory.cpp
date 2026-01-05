@@ -110,6 +110,13 @@ namespace EntityFactory {
             };
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot);
+        } else if (type == 4) {
+            sprite.total_frames = 4;
+            sprite.frame_width = 23;
+            sprite.frame_height = 24;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 23, 24));
+            sprite.scale = 4;
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         }
         if (vx < 0) {
             sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
@@ -201,6 +208,30 @@ namespace EntityFactory {
             sprite.frame_height = 29;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 29));
             registry.emplace<Components::Animation>(entity, 0.12f, Components::Animation::Type::Loop);
+        } else if (enemy_type == Components::EnemyType::ToxicCoral) {
+            sprite.total_frames = 5;
+            sprite.frame_width = 62;
+            sprite.frame_height = 24;
+            sprite.scale = 5.0f;
+            Components::CoralOrientation orientation;
+            int y_offset;
+            if (y > 700.0f) {
+                orientation = Components::CoralOrientation::Up;
+                y_offset = 25;
+            } else {
+                orientation = Components::CoralOrientation::Down;
+                y_offset = 0;
+            }
+            sprite.color_offset_y = y_offset;
+            sprite.sprite.setTextureRect(sf::IntRect(0, y_offset, 62, 24));
+            registry.emplace<Components::CoralAnimation>(entity, 0.15f, orientation);
+        } else if (enemy_type == Components::EnemyType::Boss) {
+            sprite.total_frames = 8;
+            sprite.frame_width = 155;
+            sprite.frame_height = 204;
+            sprite.scale = 2.5f;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 155, 204));
+            registry.emplace<Components::BossAnimation>(entity, 0.25f); // Animation lente
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
 

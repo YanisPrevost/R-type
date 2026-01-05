@@ -79,10 +79,18 @@ void GameController::loadSharedResources()
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie2.png" << std::endl;
     if (!_enemie3_texture.loadFromFile("assets/spaceship/Enemies/enemie3.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/Enemies/enemie3.png" << std::endl;
+    if (!_toxic_coral_texture.loadFromFile("assets/Decor/toxic_coral.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/Decor/toxic_coral.png" << std::endl;
+    if (!_boss_texture.loadFromFile("assets/spaceship/Boss/bosslvl1.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/Boss/bosslvl1.png" << std::endl;
+    if (!_boss_missile_texture.loadFromFile("assets/spaceship/missiles/boss1_missile.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/boss1_missile.png" << std::endl;
     _enemy_textures = {
         {1, &_enemie1_texture},
         {2, &_enemie2_texture},
-        {3, &_enemie3_texture}
+        {3, &_enemie3_texture},
+        {4, &_toxic_coral_texture},
+        {5, &_boss_texture}
     };
 }
 

@@ -53,4 +53,14 @@ namespace Systems {
             static void update(entt::registry& registry);
     };
 
+    class CoralAnimationSystem {
+        public:
+            static void update(entt::registry& registry);
+    };
+
+    class BossAnimationSystem {
+        public:
+            static void update(entt::registry& registry);
+    };
+
 } // namespace Systems

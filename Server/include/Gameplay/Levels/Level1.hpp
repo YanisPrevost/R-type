@@ -33,7 +33,7 @@ class Level1 : public ILevel {
         const char* getLevelName() const override { return "Level 1 - Formation de Base"; }
         void reset() override;
         bool isCompleted() const override { return _completed; }
-        void onEnemyKilled() override;
+        void onEnemyKilled(entt::entity entity, entt::registry& registry) override;
         int getCurrentWave() const override { return _currentWave; }
         int getTotalWaves() const override { return 3; }
     private:

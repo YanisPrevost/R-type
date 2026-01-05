@@ -8,6 +8,7 @@
 #include "../../include/Gameplay/Levels/Level1.hpp"
 #include "../../include/ECS/EntityFactory.hpp"
 #include "../../../Common/Components.hpp"
+#include "ServerConfig.hpp"
 #include <iostream>
 
 namespace Gameplay {
@@ -29,14 +30,15 @@ namespace Gameplay {
         }
         for (auto& spawnDef : _spawnQueue) {
             if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
-                auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy);
+                auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy, spawnDef.coralOrientation);
                 auto& netId = registry.get<Components::NetworkId>(entity);
                 if (broadcastCallback) {
                     broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
                 }
                 spawnDef.spawned = true;
-                _enemiesSpawnedInWave++;
-                std::cout << "[Level1] Ennemi spawné : " << _enemiesSpawnedInWave << " total dans la vague " << _currentWave << std::endl;
+                if (spawnDef.countsForWave) {
+                    _enemiesSpawnedInWave++;
+                }
             }
         }
         if (_waveInProgress && checkWaveCompleted()) {
@@ -45,6 +47,8 @@ namespace Gameplay {
                 startWave(2, currentTime);
             } else if (_currentWave == 2) {
                 startWave(3, currentTime);
+            } else if (_currentWave == 3) {
+                startWave(4, currentTime);
             } else {
                 _completed = true;
                 _waveInProgress = false;
@@ -66,11 +70,16 @@ namespace Gameplay {
         if (waveNumber == 1) {
             // Vague 1 : 3 ennemis basiques
             std::cout << "[Level1] Démarrage de la vague 1 : 3 ennemis basiques" << std::endl;
+            // test corail toxique
+            _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+            _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 1200.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+
             _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
-        }
-        else if (waveNumber == 2) {
+            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1920.0f, 400.0f, -50.0f, 0.0f);
+
+        } else if (waveNumber == 2) {
             // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
             std::cout << "[Level1] Démarrage de la vague 2 : 5 ennemis (3 rapides + 2 basiques)" << std::endl;
             _spawnQueue.emplace_back(currentTime + 2.0f, FAST, 1920.0f, 150.0f, -200.0f, 0.0f);
@@ -78,8 +87,7 @@ namespace Gameplay {
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, FAST, 1920.0f, 350.0f, -200.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, BASIC, 1920.0f, 450.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 550.0f, -200.0f, 0.0f);
-        }
-        else if (waveNumber == 3) {
+        } else if (waveNumber == 3) {
             // Vague 3 : 7 ennemis (2 TANK + 3 FAST + 2 BASIC)
             std::cout << "[Level1] Démarrage de la vague 3 : 7 ennemis (2 tanks + 3 rapides + 2 basiques)" << std::endl;
             _spawnQueue.emplace_back(currentTime + 2.0f, TANK, 1920.0f, 200.0f, -100.0f, 0.0f);
@@ -89,6 +97,27 @@ namespace Gameplay {
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 5, BASIC, 1920.0f, 600.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 2.0f + delay * 6, FAST, 1920.0f, 300.0f, -200.0f, 0.0f);
+        } else if (waveNumber == 4) {
+            // Vague 4 : Boss avec coraux toxiques sur les bordures
+            std::cout << "[Level1] Démarrage de la vague 4 : Boss + Coraux toxiques" << std::endl;
+
+            // Coraux sur la bordure HAUT (regardent vers le bas)
+            _spawnQueue.emplace_back(currentTime + 0.7f, TOXIC_CORAL, 700.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+            _spawnQueue.emplace_back(currentTime + 0.9f, TOXIC_CORAL, 1000.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+            _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 200.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Down);
+            _spawnQueue.emplace_back(currentTime + 0.5f, TOXIC_CORAL, 400.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+            _spawnQueue.emplace_back(currentTime + 1.3f, TOXIC_CORAL, 1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, 0.0f, 0.0f, Components::CoralOrientation::Up);
+
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 2, BASIC, 1920.0f, 360.0f, -150.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 3, TANK, 1920.0f, 440.0f, -100.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 2.5f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 3.0f + delay * 4, FAST, 1920.0f, 520.0f, -200.0f, 0.0f);
+            // Boss level 1 : se déplace lentement
+            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1920.0f, 400.0f, -50.0f, 0.0f);
         }
     }
 
@@ -106,17 +135,25 @@ namespace Gameplay {
         }
         bool completed = (_enemiesKilledInWave >= _enemiesSpawnedInWave);
         if (completed) {
-            std::cout << "[Level1] Vague " << _currentWave << " terminée! ("
-                << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << " ennemis éliminés)" << std::endl;
+            std::cout << "[Level1] Vague " << _currentWave << " terminée! (" << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << " ennemis éliminés)" << std::endl;
         }
         return completed;
     }
 
-    void Level1::onEnemyKilled()
+    void Level1::onEnemyKilled(entt::entity entity, entt::registry& registry)
     {
         if (_waveInProgress) {
-            _enemiesKilledInWave++;
-            std::cout << "[Level1] Ennemi tué : " << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << std::endl;
+            bool countsForWave = true;
+            if (registry.all_of<Components::EnemyTypeComponent>(entity)) {
+                auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
+                if (enemyType.type == Components::EnemyType::ToxicCoral) {
+                    countsForWave = false;
+                }
+            }
+            if (countsForWave) {
+                _enemiesKilledInWave++;
+                std::cout << "[Level1] Ennemi tué : " << _enemiesKilledInWave << "/" << _enemiesSpawnedInWave << std::endl;
+            }
         }
     }
 
@@ -153,6 +190,10 @@ namespace Gameplay {
                 }
                 float spawnX = pos.x - 20.0f;
                 float spawnY = pos.y + (enemyHeight / 2.0f);
+                if (shooter.missile_type == Components::M_Type::BossMissile) {
+                    spawnX = pos.x + 200.0f;
+                    spawnY = pos.y + 270.0f;
+                }
                 auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
                 if (registry.all_of<Components::Velocity>(missile)) {
                     auto& vel = registry.get<Components::Velocity>(missile);
