@@ -191,7 +191,9 @@ void GameController::setupCombatCallbacks()
                 auto& flash = registry.get<Components::FlashEffect>(enemy_entity);
                 if (registry.any_of<Components::Sprite>(enemy_entity)) {
                     auto& sprite = registry.get<Components::Sprite>(enemy_entity);
-                    flash.original_color = sprite.sprite.getColor();
+                    if (!flash.active) {
+                        flash.original_color = sprite.sprite.getColor();
+                    }
                     sprite.sprite.setColor(flash.flash_color);
                     flash.active = true;
                     flash.clock.restart();
@@ -232,7 +234,9 @@ void GameController::setupCombatCallbacks()
                 auto& flash = registry.get<Components::FlashEffect>(player_entity);
                 if (registry.any_of<Components::Sprite>(player_entity)) {
                     auto& sprite = registry.get<Components::Sprite>(player_entity);
-                    flash.original_color = sprite.sprite.getColor();
+                    if (!flash.active) {
+                        flash.original_color = sprite.sprite.getColor();
+                    }
                     sprite.sprite.setColor(flash.flash_color);
                     flash.active = true;
                     flash.clock.restart();
