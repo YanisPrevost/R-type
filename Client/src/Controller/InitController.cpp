@@ -179,9 +179,9 @@ void GameController::setupGameplayCallbacks()
 
 void GameController::setupCombatCallbacks()
 {
-    _client.setOnEnemyHit([this](int32_t enemy_id, int32_t missile_id, uint8_t missile_type, int32_t remaining_hp, float x, float y) {
+    _client.setOnEnemyHit([this](int32_t enemy_id, int32_t, uint8_t missile_type, int32_t remaining_hp, float x, float y) {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, enemy_id, missile_id, missile_type, remaining_hp, x, y]() {
+        _pending_actions.push_back([this, enemy_id, missile_type, remaining_hp, x, y]() {
             auto& registry = _ecs_manager.getRegistry();
             auto enemy_entity = _ecs_manager.getEnemyEntity(enemy_id);
             if (enemy_entity != entt::null && registry.valid(enemy_entity)) {
@@ -216,9 +216,9 @@ void GameController::setupCombatCallbacks()
         });
     });
 
-    _client.setOnPlayerCollision([this](int32_t player_id, int32_t damage, int32_t remaining_hp, float x, float y) {
+    _client.setOnPlayerCollision([this](int32_t player_id, int32_t, int32_t remaining_hp, float, float) {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, player_id, damage, remaining_hp, x, y]() {
+        _pending_actions.push_back([this, player_id, remaining_hp]() {
             auto& registry = _ecs_manager.getRegistry();
             auto player_entity = _ecs_manager.getEntityByClientId(player_id);
             if (player_entity != entt::null && registry.valid(player_entity)) {

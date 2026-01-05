@@ -16,7 +16,7 @@ UdpSocket::UdpSocket(int port, bool debug_mode) : _port(port)
     _address.sin_family = AF_INET;
     _address.sin_port = htons(_port);
     _address.sin_addr.s_addr = INADDR_ANY;
-    debug_mode = debug_mode;
+    (void)debug_mode;
 }
 
 UdpSocket::~UdpSocket()
