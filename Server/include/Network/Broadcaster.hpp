@@ -50,4 +50,5 @@ class Broadcaster {
         void broadcastPlayerCollision(const BINARY::PlayerCollisionData& collision);
         void broadcastPlayerDeath(const BINARY::PlayerDeathData& death);
         void broadcastGameInfo(const BINARY::GameInfoData& info);
+        void broadcastBossAnimationStart(int32_t boss_id);
 };

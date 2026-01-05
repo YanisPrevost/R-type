@@ -85,6 +85,11 @@ void ManageData::setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int
     _on_enemy_hit = callback;
 }
 
+void ManageData::setOnBossAnimationStart(std::function<void(int32_t)> callback)
+{
+    _on_boss_animation_start = callback;
+}
+
 void ManageData::setOnPlayerCollision(std::function<void(int32_t, int32_t, int32_t, float, float)> callback)
 {
     _on_player_collision = callback;
@@ -185,6 +190,11 @@ void ManageClient::setOnEnemyDestroy(std::function<void(int32_t)> callback)
 void ManageClient::setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback)
 {
     _data_manager->setOnEnemyHit(callback);
+}
+
+void ManageClient::setOnBossAnimationStart(std::function<void(int32_t)> callback)
+{
+    _data_manager->setOnBossAnimationStart(callback);
 }
 
 void ManageClient::setOnPlayerCollision(std::function<void(int32_t, int32_t, int32_t, float, float)> callback)

@@ -27,7 +27,7 @@ class Level1 : public ILevel {
     public:
         Level1();
         ~Level1() override = default;
-        void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+        void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr) override;
         void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
         int getLevelNumber() const override { return 1; }
         const char* getLevelName() const override { return "Level 1 - Formation de Base"; }

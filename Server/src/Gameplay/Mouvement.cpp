@@ -77,7 +77,17 @@ namespace Systems {
                 }
             }
 
-            if (pos.y < 50.0f) {
+            // Gestion spéciale pour le boss
+            if (registry.all_of<Components::EnemyTypeComponent>(entity) &&
+                registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
+                if (pos.y < 0.0f) {
+                    pos.y = 0.0f;
+                    vel.vy = std::abs(vel.vy);
+                } else if (pos.y > 800.0f) {
+                    pos.y = 800.0f;
+                    vel.vy = -std::abs(vel.vy);
+                }
+            } else if (pos.y < 50.0f) {
                 if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||
                     registry.get<Components::EnemyTypeComponent>(entity).type != Components::EnemyType::ToxicCoral) {
                     pos.y = 50.0f;

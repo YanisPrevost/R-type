@@ -23,7 +23,7 @@ class Level3 : public ILevel {
         Level3();
         ~Level3() override = default;
 
-        void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+        void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr) override;
         void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
         int getLevelNumber() const override { return 3; }
         const char* getLevelName() const override { return "Level 3 - Chaos Total"; }

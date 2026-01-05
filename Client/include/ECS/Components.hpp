@@ -103,7 +103,8 @@ namespace Components {
         int current_step;
         int direction;
         bool initial_done;
-        BossAnimation(float speed = 0.25f) : animation_speed(speed), current_step(0), direction(1), initial_done(false) {}
+        bool animation_started;  // Contrôle si l'animation doit être active
+        BossAnimation(float speed = 0.25f) : animation_speed(speed), current_step(0), direction(1), initial_done(false), animation_started(false) {}
     };
 
 }

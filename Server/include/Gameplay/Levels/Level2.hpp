@@ -22,7 +22,7 @@ namespace Gameplay {
             Level2();
             ~Level2() override = default;
 
-            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) override;
+            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr) override;
             void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
             int getLevelNumber() const override { return 2; }
             const char* getLevelName() const override { return "Level 2 - Assaut Coordonné"; }

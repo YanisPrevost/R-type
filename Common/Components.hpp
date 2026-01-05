@@ -122,6 +122,13 @@ namespace Components {
         CoralOrientationComponent(CoralOrientation o = CoralOrientation::Down) : orientation(o) {}
     };
 
+    struct BossSpawnProtection {
+        float spawn_time;
+        float protection_duration;
+        bool animation_started;
+        BossSpawnProtection(float time = 0.0f, float duration = 5.0f) : spawn_time(time), protection_duration(duration), animation_started(false) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};

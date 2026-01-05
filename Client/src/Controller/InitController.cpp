@@ -160,6 +160,21 @@ void GameController::setupGameplayCallbacks()
             _ecs_manager.removeEnemy(id);
         });
     });
+
+    _client.setOnBossAnimationStart([this](int32_t boss_id) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, boss_id]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto boss_entity = _ecs_manager.getEnemyEntity(boss_id);
+            if (boss_entity != entt::null && registry.valid(boss_entity)) {
+                if (registry.any_of<Components::BossAnimation>(boss_entity)) {
+                    auto& boss_anim = registry.get<Components::BossAnimation>(boss_entity);
+                    boss_anim.animation_started = true;
+                    std::cout << "[CLIENT] Boss " << boss_id << " animation activated!" << std::endl;
+                }
+            }
+        });
+    });
 }
 
 void GameController::setupCombatCallbacks()

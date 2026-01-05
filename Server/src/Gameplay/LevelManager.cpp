@@ -43,14 +43,14 @@ namespace Gameplay {
         return true;
     }
 
-    void LevelManager::update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback)
+    void LevelManager::update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback)
     {
         if (!_currentLevel || !_levelActive) {
             return;
         }
         _totalTime += deltaTime;
         float levelTime = _totalTime - _levelStartTime;
-        _currentLevel->update(registry, levelTime, broadcastCallback);
+        _currentLevel->update(registry, levelTime, broadcastCallback, bossAnimCallback);
     }
 
     void LevelManager::updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback)

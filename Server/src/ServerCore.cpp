@@ -158,7 +158,10 @@ void ServerCore::updateGameState(float deltaTime)
         auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
             _message_handler->getBroadcaster()->broadcastEnemySpawn(id, x, y, type);
         };
-        _level_manager->update(_registry, deltaTime, broadcastCallback);
+        auto bossAnimCallback = [this](int32_t boss_id) {
+            _message_handler->getBroadcaster()->broadcastBossAnimationStart(boss_id);
+        };
+        _level_manager->update(_registry, deltaTime, broadcastCallback, bossAnimCallback);
     }
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();

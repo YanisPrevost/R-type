@@ -30,6 +30,11 @@ namespace Systems {
         auto& enemy_health = _registry.get<Components::Health>(enemy_entity);
         const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);
 
+        if (auto boss_protection = _registry.try_get<Components::BossSpawnProtection>(enemy_entity)) {
+            if (!boss_protection->animation_started) {
+                return;
+            }
+        }
         // évite les tirs sur soi même
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
             if (owner->entityId == enemy_net_id.id) {
@@ -98,6 +103,14 @@ namespace Systems {
         if (_registry.any_of<Components::Dead>(player_entity)) {
             return;
         }
+        
+        // Le boss protégé ne fait pas de dégâts aux joueurs par collision
+        if (auto boss_protection = _registry.try_get<Components::BossSpawnProtection>(enemy_entity)) {
+            if (!boss_protection->animation_started) {
+                return; // Pas de collision avec le boss pendant sa protection
+            }
+        }
+        
         auto& enemy_pos = _registry.get<Components::Position>(enemy_entity);
         const auto& enemy_hitbox = _registry.get<Components::Hitbox>(enemy_entity);
         const auto& enemy_net_id = _registry.get<Components::NetworkId>(enemy_entity);

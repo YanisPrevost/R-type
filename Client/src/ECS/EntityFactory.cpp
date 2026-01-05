@@ -231,7 +231,7 @@ namespace EntityFactory {
             sprite.frame_height = 204;
             sprite.scale = 2.5f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 155, 204));
-            registry.emplace<Components::BossAnimation>(entity, 0.25f); // Animation lente
+            registry.emplace<Components::BossAnimation>(entity, 0.35f);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
 

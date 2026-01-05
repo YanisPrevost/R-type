@@ -23,8 +23,9 @@ namespace Gameplay {
         // Vagues chaotiques
     }
 
-    void Level3::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    void Level3::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback)
     {
+        (void)bossAnimCallback;
         for (auto& spawnDef : _spawnQueue) {
             if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
                 auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy);

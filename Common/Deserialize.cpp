@@ -279,7 +279,7 @@ std::vector<PlayerHatData> BinaryProtocol::deserializePlayerHats(const uint8_t* 
     }
     size_t offset = 1;
     int32_t count = readInt32(data, offset);
-    
+
     if (count < 0 || static_cast<size_t>(length) < 5 + static_cast<size_t>(count) * 5) {  // 1 + 4 + count * (4 + 1)
         throw std::runtime_error("Invalid PLAYER_HATS message: invalid count or too short");
     }
@@ -307,6 +307,15 @@ GameInfoData BinaryProtocol::deserializeGameInfo(const uint8_t* data, size_t len
     info.total_waves = readUint8(data, offset);
     info.enemies_remaining = readInt32(data, offset);
     return info;
+}
+
+int32_t BinaryProtocol::deserializeBossAnimationStart(const uint8_t* data, size_t length)
+{
+    if (length < 5) {  // 1 byte type + 4 bytes boss_id
+        throw std::runtime_error("Invalid BOSS_ANIMATION_START message: too short");
+    }
+    size_t offset = 1;
+    return readInt32(data, offset);
 }
 
 std::vector<LobbyInfo> BinaryProtocol::deserializeResLobbyList(const uint8_t* data, size_t length)

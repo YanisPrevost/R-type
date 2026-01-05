@@ -23,15 +23,35 @@ namespace Gameplay {
         _spawnQueue.clear();
     }
 
-    void Level1::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    void Level1::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback)
     {
         if (!_waveInProgress && _currentWave == 0) {
             startWave(1, currentTime);
+        }
+
+        auto boss_view = registry.view<Components::Enemy, Components::BossSpawnProtection, Components::NetworkId>();
+        for (auto entity : boss_view) {
+            auto& protection = registry.get<Components::BossSpawnProtection>(entity);
+            if (!protection.animation_started) {
+                float time_since_spawn = currentTime - protection.spawn_time;
+                if (time_since_spawn >= protection.protection_duration) {
+                    protection.animation_started = true;
+                    auto& netId = registry.get<Components::NetworkId>(entity);
+                    if (bossAnimCallback) {
+                        bossAnimCallback(netId.id);
+                    }
+                }
+            }
         }
         for (auto& spawnDef : _spawnQueue) {
             if (!spawnDef.spawned && currentTime >= spawnDef.spawnTime) {
                 auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, spawnDef.type, spawnDef.x, spawnDef.y, spawnDef.vx, spawnDef.vy, spawnDef.coralOrientation);
                 auto& netId = registry.get<Components::NetworkId>(entity);
+                if (spawnDef.type == BOSS) {
+                    if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
+                        protection->spawn_time = currentTime;
+                    }
+                }
                 if (broadcastCallback) {
                     broadcastCallback(netId.id, spawnDef.x, spawnDef.y, spawnDef.type);
                 }
@@ -77,7 +97,7 @@ namespace Gameplay {
             _spawnQueue.emplace_back(currentTime + 1.0f, BASIC, 1920.0f, 200.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay, BASIC, 1920.0f, 300.0f, -150.0f, 0.0f);
             _spawnQueue.emplace_back(currentTime + 1.0f + delay * 2, BASIC, 1920.0f, 400.0f, -150.0f, 0.0f);
-            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1920.0f, 400.0f, -50.0f, 0.0f);
+            _spawnQueue.emplace_back(currentTime + 5.0f, BOSS, 1720.0f, 400.0f, -60.0f, 0.0f);
 
         } else if (waveNumber == 2) {
             // Vague 2 : 5 ennemis (3 FAST + 2 BASIC)
@@ -180,27 +200,40 @@ namespace Gameplay {
             auto& pos = registry.get<Components::Position>(entity);
             auto& netId = registry.get<Components::NetworkId>(entity);
             auto& shooter = registry.get<Components::Shooter>(entity);
-            shooter.timer += deltaTime;
-            if (shooter.timer >= shooter.cooldown) {
-                shooter.timer = 0.0f;
-                float enemyHeight = 0.0f;
-                if (registry.all_of<Components::Hitbox>(entity)) {
-                    auto& hitbox = registry.get<Components::Hitbox>(entity);
-                    enemyHeight = hitbox.height;
+
+            bool canShoot = true;
+            if (registry.all_of<Components::EnemyTypeComponent>(entity) &&
+                registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
+                if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
+                    if (!protection->animation_started) {
+                        canShoot = false;
+                    }
                 }
-                float spawnX = pos.x - 20.0f;
-                float spawnY = pos.y + (enemyHeight / 2.0f);
-                if (shooter.missile_type == Components::M_Type::BossMissile) {
-                    spawnX = pos.x + 200.0f;
-                    spawnY = pos.y + 270.0f;
-                }
-                auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
-                if (registry.all_of<Components::Velocity>(missile)) {
-                    auto& vel = registry.get<Components::Velocity>(missile);
-                    vel.vx = -std::abs(vel.vx);
-                }
-                if (registerCallback) {
-                    registerCallback(missile);
+            }
+
+            if (canShoot) {
+                shooter.timer += deltaTime;
+                if (shooter.timer >= shooter.cooldown) {
+                    shooter.timer = 0.0f;
+                    float enemyHeight = 0.0f;
+                    if (registry.all_of<Components::Hitbox>(entity)) {
+                        auto& hitbox = registry.get<Components::Hitbox>(entity);
+                        enemyHeight = hitbox.height;
+                    }
+                    float spawnX = pos.x - 20.0f;
+                    float spawnY = pos.y + (enemyHeight / 2.0f);
+                    if (shooter.missile_type == Components::M_Type::BossMissile) {
+                        spawnX = pos.x + 200.0f;
+                        spawnY = pos.y + 270.0f;
+                    }
+                    auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
+                    if (registry.all_of<Components::Velocity>(missile)) {
+                        auto& vel = registry.get<Components::Velocity>(missile);
+                        vel.vx = -std::abs(vel.vx);
+                    }
+                    if (registerCallback) {
+                        registerCallback(missile);
+                    }
                 }
             }
         }

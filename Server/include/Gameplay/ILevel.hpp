@@ -21,6 +21,7 @@ namespace Gameplay {
 
     using BroadcastEnemySpawnCallback = std::function<void(int32_t id, float x, float y, uint8_t type)>;
     using RegisterMissileCallback = std::function<void(entt::entity missile)>;
+    using BroadcastBossAnimationCallback = std::function<void(int32_t boss_id)>;
 
     struct EnemySpawnDefinition {
         float spawnTime;
@@ -42,7 +43,7 @@ namespace Gameplay {
     class ILevel {
         public:
             virtual ~ILevel() = default;
-            virtual void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback) = 0;
+            virtual void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr) = 0;
             virtual void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) = 0;
             virtual int getLevelNumber() const = 0;
             virtual const char* getLevelName() const = 0;

@@ -28,7 +28,7 @@ class LevelManager {
         ~LevelManager() = default;
 
         bool loadLevel(int levelNumber);
-        void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback);
+        void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr);
         void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
         void startLevel();
         void stopLevel();

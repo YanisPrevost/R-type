@@ -179,3 +179,10 @@ void Broadcaster::broadcastGameInfo(const BINARY::GameInfoData& info)
     auto data = BINARY::BinaryProtocol::serializeGameInfo(info);
     broadcastToAll(data);
 }
+
+void Broadcaster::broadcastBossAnimationStart(int32_t boss_id)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeBossAnimationStart(boss_id);
+    broadcastToAll(data);
+    std::cout << "[Broadcaster] Boss animation start broadcasted for boss ID: " << boss_id << std::endl;
+}

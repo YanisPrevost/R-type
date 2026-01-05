@@ -258,6 +258,14 @@ std::vector<uint8_t> BinaryProtocol::serializeGameInfo(const GameInfoData& info)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeBossAnimationStart(int32_t boss_id)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::BOSS_ANIMATION_START));
+    writeInt32(buffer, boss_id);
+    return buffer;
+}
+
 std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
 {
     std::vector<uint8_t> buffer;

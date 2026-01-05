@@ -29,6 +29,7 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::ENEMY_UPDATE] = makeDataHandler([this](auto* data, auto len) { handleEnemyUpdate(data, len); });
     _message_handlers[BINARY::MessageType::ENEMY_DESTROY] = makeDataHandler([this](auto* data, auto len) { handleEnemyDestroy(data, len); });
     _message_handlers[BINARY::MessageType::ENEMY_HIT] = makeDataHandler([this](auto* data, auto len) { handleEnemyHit(data, len); });
+    _message_handlers[BINARY::MessageType::BOSS_ANIMATION_START] = makeDataHandler([this](auto* data, auto len) { handleBossAnimationStart(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_COLLISION] = makeDataHandler([this](auto* data, auto len) { handlePlayerCollision(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_DEATH] = makeDataHandler([this](auto* data, auto len) { handlePlayerDeath(data, len); });
     _message_handlers[BINARY::MessageType::PLAYER_HATS] = makeDataHandler([this](auto* data, auto len) { handlePlayerHats(data, len); });
@@ -274,6 +275,18 @@ void ManageData::handlePlayerCollision(const uint8_t* data, size_t length)
     }
     if (_on_player_collision) {
         _on_player_collision(collision.player_id, collision.damage, collision.remaining_hp, collision.x, collision.y);
+    }
+}
+
+void ManageData::handleBossAnimationStart(const uint8_t* data, size_t length)
+{
+    int32_t boss_id = BINARY::BinaryProtocol::deserializeBossAnimationStart(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] BOSS_ANIMATION_START: Boss " << boss_id << " animation started!" << std::endl;
+    }
+    if (_on_boss_animation_start) {
+        _on_boss_animation_start(boss_id);
     }
 }
 

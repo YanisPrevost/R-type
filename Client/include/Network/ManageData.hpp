@@ -41,6 +41,7 @@ class ManageData {
         std::function<void(const std::vector<BINARY::EnemyPosition>&)> _on_enemy_update;
         std::function<void(int32_t id)> _on_enemy_destroy;
         std::function<void(int32_t enemy_id, int32_t missile_id, uint8_t missile_type, int32_t remaining_hp, float x, float y)> _on_enemy_hit;
+        std::function<void(int32_t boss_id)> _on_boss_animation_start;
         std::function<void(int32_t player_id, int32_t damage, int32_t remaining_hp, float x, float y)> _on_player_collision;
         std::function<void(int32_t player_id, uint8_t missile_type, float x, float y)> _on_player_death;
         std::function<void(const std::map<int, uint8_t>&)> _on_player_hats;
@@ -96,6 +97,7 @@ class ManageData {
         void handleEnemyUpdate(const uint8_t* data, size_t length);
         void handleEnemyDestroy(const uint8_t* data, size_t length);
         void handleEnemyHit(const uint8_t* data, size_t length);
+        void handleBossAnimationStart(const uint8_t* data, size_t length);
         void handlePlayerCollision(const uint8_t* data, size_t length);
         void handlePlayerDeath(const uint8_t* data, size_t length);
         void handlePlayerHats(const uint8_t* data, size_t length);
@@ -123,6 +125,7 @@ class ManageData {
         void setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback);
         void setOnEnemyDestroy(std::function<void(int32_t)> callback);
         void setOnEnemyHit(std::function<void(int32_t, int32_t, uint8_t, int32_t, float, float)> callback);
+        void setOnBossAnimationStart(std::function<void(int32_t)> callback);
         void setOnPlayerCollision(std::function<void(int32_t, int32_t, int32_t, float, float)> callback);
         void setOnPlayerDeath(std::function<void(int32_t, uint8_t, float, float)> callback);
         void setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback);

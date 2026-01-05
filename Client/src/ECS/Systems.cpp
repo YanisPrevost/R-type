@@ -368,6 +368,11 @@ namespace Systems {
             auto& sprite = view.get<Components::Sprite>(entity);
             auto& boss_anim = view.get<Components::BossAnimation>(entity);
 
+            if (!boss_anim.animation_started) {
+                sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+                continue;
+            }
+
             if (boss_anim.clock.getElapsedTime().asSeconds() < boss_anim.animation_speed) {
                 continue;
             }
