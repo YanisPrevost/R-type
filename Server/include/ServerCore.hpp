@@ -37,6 +37,7 @@ class ServerCore {
         std::shared_ptr<std::atomic<int>> _player_count_ref;
         std::shared_ptr<std::atomic<bool>> _game_started_ref;
         std::shared_ptr<std::atomic<bool>> _should_stop_ref;
+        float _game_time;
 
         void initialize();
         void updateSystems(float deltaTime);
@@ -58,4 +59,5 @@ class ServerCore {
         void stop();
         void resetGameStarted();
         bool isGameStarted();
+        float getGameTime() const { return _game_time; }
 };

@@ -16,7 +16,7 @@ ServerCore::ServerCore(uint16_t port, bool debug_mode,
     std::shared_ptr<std::atomic<bool>> shouldStop)
     : _port(port), _is_debug_mode(debug_mode), _running(false),
       _player_count_ref(playerCount), _game_started_ref(gameStarted),
-      _should_stop_ref(shouldStop)
+      _should_stop_ref(shouldStop), _game_time(0.0f)
 {
     initialize();
 }
@@ -151,6 +151,7 @@ void ServerCore::broadcastLoop()
 
 void ServerCore::updateGameState(float deltaTime)
 {
+    _game_time += deltaTime;
     updateSystems(deltaTime);
     _client_manager->checkClientTimeouts();
 
@@ -179,10 +180,8 @@ void ServerCore::checkAndStartGame()
         if (_game_started_ref) {
             _game_started_ref->store(true);
         }
-        // Charge et démarre le niveau 1
-        if (_level_manager->loadLevel(1)) {
-            _level_manager->startLevel();
-        } // next level ici
+        _level_manager->loadLevel();
+        _level_manager->startLevel();
         _message_handler->getBroadcaster()->broadcastGameStart(1);
         {
             std::lock_guard<std::mutex> lock(g_console_mutex);
@@ -205,7 +204,7 @@ void ServerCore::broadcastGameData(float deltaTime)
                 });
             }
             _message_handler->getBroadcaster()->broadcastEnemyPositions();
-            auto gameInfo = _level_manager->getGameInfo(_registry);
+            auto gameInfo = _level_manager->getGameInfo();
             _message_handler->getBroadcaster()->broadcastGameInfo(gameInfo);
         }
     }

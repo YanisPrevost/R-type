@@ -297,15 +297,13 @@ std::vector<PlayerHatData> BinaryProtocol::deserializePlayerHats(const uint8_t* 
 
 GameInfoData BinaryProtocol::deserializeGameInfo(const uint8_t* data, size_t length)
 {
-    if (length < 8) {  // 1 byte type + 1 level + 1 wave + 1 total + 4 enemies
+    if (length < 9) {  // 1 byte type + 4 bytes elapsed_time + 4 bytes enemies_killed
         throw std::runtime_error("Invalid GAME_INFO message: too short");
     }
     size_t offset = 1;
     GameInfoData info;
-    info.level_number = readUint8(data, offset);
-    info.current_wave = readUint8(data, offset);
-    info.total_waves = readUint8(data, offset);
-    info.enemies_remaining = readInt32(data, offset);
+    info.elapsed_time = readUint32(data, offset);
+    info.enemies_killed = readInt32(data, offset);
     return info;
 }
 

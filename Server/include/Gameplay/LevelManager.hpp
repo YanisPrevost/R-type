@@ -27,7 +27,7 @@ class LevelManager {
         LevelManager();
         ~LevelManager() = default;
 
-        bool loadLevel(int levelNumber);
+        bool loadLevel();
         void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr);
         void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
         void startLevel();
@@ -37,7 +37,7 @@ class LevelManager {
         bool hasLevel() const { return _currentLevel != nullptr; }
         ILevel* getCurrentLevel() { return _currentLevel.get(); }
         void resetCurrentLevel();
-        BINARY::GameInfoData getGameInfo(entt::registry& registry) const;
+        BINARY::GameInfoData getGameInfo() const;
     };
 
 } // namespace Gameplay

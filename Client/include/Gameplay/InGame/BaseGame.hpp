@@ -37,10 +37,8 @@ class BaseGame
         std::unique_ptr<DynamicButton> _watch_button;
 
         // Game info display
-        uint8_t _level_number;
-        uint8_t _current_wave;
-        uint8_t _total_waves;
-        int32_t _enemies_remaining;
+        uint32_t _elapsed_time;
+        int32_t _enemies_killed;
         sf::Text _info_text;
 
     public:
@@ -60,6 +58,6 @@ class BaseGame
         void handleDeathScreenClick(int x, int y, std::function<void()> onLeave, std::function<void()> onWatch);
 
         // Game info methods
-        void updateGameInfo(uint8_t level, uint8_t wave, uint8_t total_waves, int32_t enemies);
+        void updateGameInfo(uint32_t elapsed_time, int32_t enemies_killed);
         void renderGameInfo(sf::RenderWindow& window);
 };

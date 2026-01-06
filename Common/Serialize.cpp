@@ -251,10 +251,8 @@ std::vector<uint8_t> BinaryProtocol::serializeGameInfo(const GameInfoData& info)
 {
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::GAME_INFO));
-    writeUint8(buffer, info.level_number);
-    writeUint8(buffer, info.current_wave);
-    writeUint8(buffer, info.total_waves);
-    writeInt32(buffer, info.enemies_remaining);
+    writeUint32(buffer, info.elapsed_time);
+    writeInt32(buffer, info.enemies_killed);
     return buffer;
 }
 

@@ -97,6 +97,7 @@ namespace EntityFactory {
             sprite.total_frames = 4;
             sprite.frame_width = 20;
             sprite.frame_height = 6;
+            sprite.scale = 3.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 6));
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         } else if (type == 3) {

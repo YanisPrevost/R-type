@@ -143,10 +143,8 @@ struct PlayerHatData {
 };
 
 struct GameInfoData {
-    uint8_t level_number;
-    uint8_t current_wave;
-    uint8_t total_waves;
-    int32_t enemies_remaining;
+    uint32_t elapsed_time;  // Temps écoulé depuis le début (en secondes)
+    int32_t enemies_killed; // Nombre d'ennemis tués
 };
 
 struct ShipPosition {

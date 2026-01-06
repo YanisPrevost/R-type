@@ -1,0 +1,303 @@
+/*
+** EPITECH PROJECT, 2025
+** R-Type Server
+** File description:
+** InfiniteLevel.cpp - Mode infini avec spawn progressif
+*/
+
+#include "../../include/Gameplay/Levels/InfiniteLevel.hpp"
+#include "../../include/ECS/EntityFactory.hpp"
+#include "../../../Common/Components.hpp"
+#include "ServerConfig.hpp"
+#include <iostream>
+#include <cmath>
+#include <map>
+
+namespace Gameplay {
+
+    InfiniteLevel::InfiniteLevel()
+        : _nextEnemyId(10000),
+          _totalEnemiesKilled(0),
+          _lastBasicSpawnTime(0.0f),
+          _lastFastSpawnTime(0.0f),
+          _lastTankSpawnTime(0.0f),
+          _lastBossSpawnTime(-30.0f),
+          _randomEngine(std::random_device{}()),
+          _yDistribution(100.0f, 600.0f),
+          _percentDistribution(0, 99)
+    {
+        std::cout << "[InfiniteLevel] Mode Infini initialisé" << std::endl;
+    }
+
+    float InfiniteLevel::getSpawnInterval(float currentTime, float baseInterval) const
+    {
+        float factor = 1.0f / (1.0f + currentTime / 60.0f);
+        float minInterval = baseInterval * 0.2f;
+        return std::max(minInterval, baseInterval * factor);
+    }
+
+    float InfiniteLevel::getEnemySpeed(float currentTime, float baseSpeed) const
+    {
+        float factor = 1.0f + currentTime / 120.0f;
+        float maxSpeed = baseSpeed * 2.5f;
+        return std::min(maxSpeed, baseSpeed * factor);
+    }
+
+    uint8_t InfiniteLevel::selectEnemyType(float currentTime) const
+    {
+        int random = _percentDistribution(_randomEngine);
+
+        if (currentTime < 20.0f) {
+            return (random < 80) ? BASIC : FAST;
+        } else if (currentTime < 40.0f) {
+            if (random < 50) return BASIC;
+            if (random < 80) return FAST;
+            return TANK;
+        } else {
+            if (random < 30) return BASIC;
+            if (random < 70) return FAST;
+            return TANK;
+        }
+    }
+
+    void InfiniteLevel::updateBossAnimations(entt::registry& registry, float currentTime, BroadcastBossAnimationCallback bossAnimCallback)
+    {
+        auto boss_view = registry.view<Components::Enemy, Components::BossSpawnProtection, Components::NetworkId>();
+        for (auto entity : boss_view) {
+            auto& protection = registry.get<Components::BossSpawnProtection>(entity);
+            if (!protection.animation_started) {
+                float time_since_spawn = currentTime - protection.spawn_time;
+                if (time_since_spawn >= protection.protection_duration) {
+                    protection.animation_started = true;
+                    auto& netId = registry.get<Components::NetworkId>(entity);
+                    if (bossAnimCallback) {
+                        bossAnimCallback(netId.id);
+                    }
+                }
+            }
+        }
+    }
+
+    void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        // Spawn du Boss toutes les 60 secondes
+        if (currentTime - _lastBossSpawnTime >= 60.0f) {
+            float spawnY = 400.0f;
+            float spawnX = 1920.0f;
+            float speedX = getEnemySpeed(currentTime, -50.0f);
+            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS1, spawnX, spawnY, speedX, 0.0f, Components::CoralOrientation::Down);
+            auto& netId = registry.get<Components::NetworkId>(entity);
+            int32_t bossNetworkId = netId.id;
+            if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
+                protection->spawn_time = currentTime;
+            }
+            if (broadcastCallback) {
+                broadcastCallback(bossNetworkId, spawnX, spawnY, BOSS1);
+            }
+            spawnCoralsAroundBoss(registry, bossNetworkId, broadcastCallback);
+            _lastBossSpawnTime = currentTime;
+            std::cout << "[InfiniteLevel] Boss spawné à t=" << currentTime << "s avec coraux" << std::endl;
+        }
+    }
+
+    void InfiniteLevel::spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        std::vector<CoralSpawn> coralPositions = {
+            {700.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {1000.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {20.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {400.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {400.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
+            {1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
+            {1200.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up}
+        };
+
+        std::vector<int32_t> coralIds;
+
+        for (const auto& spawn : coralPositions) {
+            auto coral = EntityFactory::createEnemy(registry, _nextEnemyId++, TOXIC_CORAL, spawn.x, spawn.y, 0.0f, 0.0f, spawn.orientation);
+            int32_t coralId = registry.get<Components::NetworkId>(coral).id;
+            coralIds.push_back(coralId);
+            if (broadcastCallback) {
+                broadcastCallback(coralId, spawn.x, spawn.y, TOXIC_CORAL);
+            }
+        }
+        _bossCorals[bossNetworkId] = coralIds;
+    }
+
+    void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        float basicInterval = getSpawnInterval(currentTime, 4.0f);
+
+        if (currentTime - _lastBasicSpawnTime >= basicInterval) {
+            uint8_t type = selectEnemyType(currentTime);
+            float spawnY = _yDistribution(_randomEngine);
+            float spawnX = 1920.0f;
+            float baseSpeed;
+            if (type == BASIC) {
+                baseSpeed = -150.0f;
+            } else if (type == FAST) {
+                baseSpeed = -90.0f;
+            } else if (type == TANK) {
+                baseSpeed = -80.0f;
+            }
+            float speedX = getEnemySpeed(currentTime, baseSpeed);
+            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, type, spawnX, spawnY, speedX, 0.0f);
+            auto& netId = registry.get<Components::NetworkId>(entity);
+            if (broadcastCallback) {
+                broadcastCallback(netId.id, spawnX, spawnY, type);
+            }
+            _lastBasicSpawnTime = currentTime;
+        }
+    }
+
+    void InfiniteLevel::spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        if (currentTime > 40.0f) {
+            float fastInterval = getSpawnInterval(currentTime, 6.0f);
+            if (currentTime - _lastFastSpawnTime >= fastInterval) {
+                float spawnY = _yDistribution(_randomEngine);
+                float spawnX = 1920.0f;
+                float speedX = getEnemySpeed(currentTime, -90.0f);
+                auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, FAST, spawnX, spawnY, speedX, 0.0f);
+                auto& netId = registry.get<Components::NetworkId>(entity);
+                if (broadcastCallback) {
+                    broadcastCallback(netId.id, spawnX, spawnY, FAST);
+                }
+                _lastFastSpawnTime = currentTime;
+            }
+        }
+        if (currentTime > 60.0f) {
+            float tankInterval = getSpawnInterval(currentTime, 8.0f);
+            if (currentTime - _lastTankSpawnTime >= tankInterval) {
+                float spawnY = _yDistribution(_randomEngine);
+                float spawnX = 1920.0f;
+                float speedX = getEnemySpeed(currentTime, -80.0f);
+                auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, TANK, spawnX, spawnY, speedX, 0.0f);
+                auto& netId = registry.get<Components::NetworkId>(entity);
+                if (broadcastCallback) {
+                    broadcastCallback(netId.id, spawnX, spawnY, TANK);
+                }
+                _lastTankSpawnTime = currentTime;
+            }
+        }
+    }
+
+    void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback)
+    {
+        updateBossAnimations(registry, currentTime, bossAnimCallback);
+        spawnBoss(registry, currentTime, broadcastCallback);
+        spawnRegularEnemies(registry, currentTime, broadcastCallback);
+        spawnAdditionalWaves(registry, currentTime, broadcastCallback);
+    }
+
+    void InfiniteLevel::onEnemyKilled(entt::entity entity, entt::registry& registry)
+    {
+        // Si c'est un boss, détruire ses coraux associés
+        if (registry.all_of<Components::EnemyTypeComponent, Components::NetworkId>(entity)) {
+            auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
+            if (enemyType.type == Components::EnemyType::Boss) {
+                auto& netId = registry.get<Components::NetworkId>(entity);
+                int32_t bossNetworkId = netId.id;
+
+                auto it = _bossCorals.find(bossNetworkId);
+                if (it != _bossCorals.end()) {
+                    const auto& coralIds = it->second;
+                    int destroyed = 0;
+
+                    auto coral_view = registry.view<Components::Enemy, Components::NetworkId, Components::EnemyTypeComponent>();
+                    for (auto coralEntity : coral_view) {
+                        auto& coralNetId = registry.get<Components::NetworkId>(coralEntity);
+                        auto& coralType = registry.get<Components::EnemyTypeComponent>(coralEntity);
+                        if (coralType.type == Components::EnemyType::ToxicCoral) {
+                            if (std::find(coralIds.begin(), coralIds.end(), coralNetId.id) != coralIds.end()) {
+                                registry.destroy(coralEntity);
+                                destroyed++;
+                                if (destroyed == static_cast<int>(coralIds.size())) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    std::cout << "[InfiniteLevel] Boss #" << bossNetworkId << " mort, " << destroyed << " coraux détruits" << std::endl;
+                    _bossCorals.erase(it);
+                }
+            }
+        }
+
+        bool countsForKill = true;
+        if (registry.all_of<Components::EnemyTypeComponent>(entity)) {
+            auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
+            if (enemyType.type == Components::EnemyType::ToxicCoral) {
+                countsForKill = false;
+            }
+        }
+
+        if (countsForKill) {
+            _totalEnemiesKilled++;
+            if (_totalEnemiesKilled % 10 == 0) {
+                std::cout << "[InfiniteLevel] " << _totalEnemiesKilled << " ennemis éliminés" << std::endl;
+            }
+        }
+    }
+
+    void InfiniteLevel::reset()
+    {
+        _nextEnemyId = 10000;
+        _totalEnemiesKilled = 0;
+        _lastBasicSpawnTime = 0.0f;
+        _lastFastSpawnTime = 0.0f;
+        _lastTankSpawnTime = 0.0f;
+        _lastBossSpawnTime = -10.0f;
+        _bossCorals.clear();
+        std::cout << "[InfiniteLevel] Mode réinitialisé" << std::endl;
+    }
+
+    void InfiniteLevel::updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback)
+    {
+        auto enemy_view = registry.view<Components::Enemy, Components::Position, Components::NetworkId, Components::Shooter>();
+
+        for (auto entity : enemy_view) {
+            auto& pos = registry.get<Components::Position>(entity);
+            auto& netId = registry.get<Components::NetworkId>(entity);
+            auto& shooter = registry.get<Components::Shooter>(entity);
+
+            bool canShoot = true;
+            if (registry.all_of<Components::EnemyTypeComponent>(entity) &&
+                registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
+                if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
+                    if (!protection->animation_started) {
+                        canShoot = false;
+                    }
+                }
+            }
+
+            if (canShoot) {
+                shooter.timer += deltaTime;
+                if (shooter.timer >= shooter.cooldown) {
+                    shooter.timer = 0.0f;
+                    float enemyHeight = 0.0f;
+                    if (registry.all_of<Components::Hitbox>(entity)) {
+                        auto& hitbox = registry.get<Components::Hitbox>(entity);
+                        enemyHeight = hitbox.height;
+                    }
+                    float spawnX = pos.x - 20.0f;
+                    float spawnY = pos.y + (enemyHeight / 2.0f);
+                    if (shooter.missile_type == Components::M_Type::BossMissile) {
+                        spawnX = pos.x + 200.0f;
+                        spawnY = pos.y + 270.0f;
+                    }
+                    auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
+                    if (registry.all_of<Components::Velocity>(missile)) {
+                        auto& vel = registry.get<Components::Velocity>(missile);
+                        vel.vx = -std::abs(vel.vx);
+                    }
+                    if (registerCallback) {
+                        registerCallback(missile);
+                    }
+                }
+            }
+        }
+    }
+
+} // namespace Gameplay

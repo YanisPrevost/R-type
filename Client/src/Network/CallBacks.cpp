@@ -105,7 +105,7 @@ void ManageData::setOnPlayerHats(std::function<void(const std::map<int, uint8_t>
     _on_player_hats = callback;
 }
 
-void ManageData::setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int32_t)> callback)
+void ManageData::setOnGameInfo(std::function<void(uint32_t, int32_t)> callback)
 {
     _on_game_info = callback;
 }
@@ -212,7 +212,7 @@ void ManageClient::setOnPlayerHats(std::function<void(const std::map<int, uint8_
     _data_manager->setOnPlayerHats(callback);
 }
 
-void ManageClient::setOnGameInfo(std::function<void(uint8_t, uint8_t, uint8_t, int32_t)> callback)
+void ManageClient::setOnGameInfo(std::function<void(uint32_t, int32_t)> callback)
 {
     _data_manager->setOnGameInfo(callback);
 }

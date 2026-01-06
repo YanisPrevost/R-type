@@ -328,13 +328,8 @@ void ManageData::handleGameInfo(const uint8_t* data, size_t length)
 {
     auto info = BINARY::BinaryProtocol::deserializeGameInfo(data, length);
 
-    if (_is_debug_mode) {
-        std::cout << "[CLIENT] GAME_INFO: Level " << static_cast<int>(info.level_number)
-                  << ", Wave " << static_cast<int>(info.current_wave) << "/" << static_cast<int>(info.total_waves)
-                  << ", Enemies: " << info.enemies_remaining << std::endl;
-    }
     if (_on_game_info) {
-        _on_game_info(info.level_number, info.current_wave, info.total_waves, info.enemies_remaining);
+        _on_game_info(info.elapsed_time, info.enemies_killed);
     }
 }
 

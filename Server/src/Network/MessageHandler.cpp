@@ -217,27 +217,58 @@ void MessageHandler::handleShootInput(BINARY::InputKey key, int client_id)
         return;
     auto* pos = _registry.try_get<Components::Position>(client->entity_id);
     if (!pos) return;
-
-    Components::M_Type type;
+    Components::M_Type type = getMissileTypeFromKey(key);
+    if (type == Components::M_Type::BossMissile)
+        return;
+    float current_time = _server_core ? _server_core->getGameTime() : 0.0f;
+    if (!canShoot(client->entity_id, type, current_time))
+        return;
     float spawnX = pos->x + ServerConfig::Missile::SPAWN_OFFSET_X;
     float spawnY = pos->y + ServerConfig::Missile::SPAWN_OFFSET_Y;
+    if (type == Components::M_Type::Heavy) { spawnY -= 5.0f; }
+    createAndBroadcastMissile(client_id, spawnX, spawnY, type);
+}
 
+Components::M_Type MessageHandler::getMissileTypeFromKey(BINARY::InputKey key) const
+{
     switch (key) {
         case BINARY::InputKey::SPACE:
-            type = Components::M_Type::Basic;
-            break;
+            return Components::M_Type::Basic;
         case BINARY::InputKey::A:
-            type = Components::M_Type::Rocket;
-            break;
+            return Components::M_Type::Rocket;
         case BINARY::InputKey::E:
-            type = Components::M_Type::Heavy;
-            spawnY -= 5.0f;
-            break;
+            return Components::M_Type::Heavy;
         default:
-            return;
+            return Components::M_Type::BossMissile; // erreur
+    }
+}
+
+bool MessageHandler::canShoot(entt::entity player_entity, Components::M_Type type, float current_time)
+{
+    auto* cooldown = _registry.try_get<Components::ShootCooldown>(player_entity);
+
+    if (!cooldown) {
+        cooldown = &_registry.emplace<Components::ShootCooldown>(player_entity);
+    }
+    float time_since_last_shot = current_time - cooldown->last_shoot_times[type];
+    if (time_since_last_shot < cooldown->cooldowns[type]) {
+        if (_is_debug_mode) {
+            auto* net_id = _registry.try_get<Components::NetworkId>(player_entity);
+            int client_id = net_id ? net_id->id : -1;
+            std::cout << "[SERVER] Client " << client_id << " cooldown actif ("
+                      << (cooldown->cooldowns[type] - time_since_last_shot) << "s restantes)" << std::endl;
+        }
+        return false;
     }
 
+    cooldown->last_shoot_times[type] = current_time;
+    return true;
+}
+
+void MessageHandler::createAndBroadcastMissile(int client_id, float spawnX, float spawnY, Components::M_Type type)
+{
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, type);
+
     int32_t missile_id = _next_missile_id++;
     _entity_to_missile_id[missile] = missile_id;
     _registry.emplace<Components::NetworkId>(missile, missile_id);

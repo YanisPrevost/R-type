@@ -290,11 +290,11 @@ void GameController::setupHatCallbacks()
         });
     });
 
-    _client.setOnGameInfo([this](uint8_t level, uint8_t wave, uint8_t total_waves, int32_t enemies) {
+    _client.setOnGameInfo([this](uint32_t elapsed_time, int32_t enemies_killed) {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, level, wave, total_waves, enemies]() {
+        _pending_actions.push_back([this, elapsed_time, enemies_killed]() {
             if (_game) {
-                _game->updateGameInfo(level, wave, total_waves, enemies);
+                _game->updateGameInfo(elapsed_time, enemies_killed);
             }
         });
     });

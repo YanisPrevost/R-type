@@ -112,6 +112,19 @@ namespace Components {
         HatData(uint8_t id = 0) : hat_id(id) {}
     };
 
+    struct ShootCooldown {
+        std::map<M_Type, float> last_shoot_times;
+        std::map<M_Type, float> cooldowns;
+        ShootCooldown() {
+            last_shoot_times[M_Type::Basic] = -999.0f;
+            last_shoot_times[M_Type::Rocket] = -999.0f;
+            last_shoot_times[M_Type::Heavy] = -999.0f;
+            cooldowns[M_Type::Basic] = 0.25f;
+            cooldowns[M_Type::Rocket] = 0.70f;
+            cooldowns[M_Type::Heavy] = 1.5f;
+        }
+    };
+
     enum class CoralOrientation : uint8_t {
         Down = 0,
         Up = 1

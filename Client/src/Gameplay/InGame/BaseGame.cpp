@@ -7,8 +7,7 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false),
-    _level_number(0), _current_wave(0), _total_waves(0), _enemies_remaining(0)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0)
 {
     loadFont();
     _background.load({
@@ -130,25 +129,25 @@ void BaseGame::handleDeathScreenClick(int x, int y, std::function<void()> onLeav
     }
 }
 
-void BaseGame::updateGameInfo(uint8_t level, uint8_t wave, uint8_t total_waves, int32_t enemies)
+void BaseGame::updateGameInfo(uint32_t elapsed_time, int32_t enemies_killed)
 {
-    _level_number = level;
-    _current_wave = wave;
-    _total_waves = total_waves;
-    _enemies_remaining = enemies;
+    _elapsed_time = elapsed_time;
+    _enemies_killed = enemies_killed;
 }
 
 void BaseGame::renderGameInfo(sf::RenderWindow& window)
 {
-    if (_level_number == 0)
+    if (_elapsed_time == 0 && _enemies_killed == 0)
         return;
     sf::View originalView = window.getView();
     sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
     window.setView(uiView);
 
-    std::string info = "Level : " + std::to_string(_level_number) + "\n";
-    info += "Wave : " + std::to_string(_current_wave) + "/" + std::to_string(_total_waves) + "\n";
-    info += "Total Enemy remaining : " + std::to_string(_enemies_remaining);
+    uint32_t minutes = _elapsed_time / 60;
+    uint32_t seconds = _elapsed_time % 60;
+
+    std::string info = "Time: " + std::to_string(minutes) + "m " + std::to_string(seconds) + "s\n";
+    info += "Enemies Killed: " + std::to_string(_enemies_killed);
 
     _info_text.setString(info);
     sf::FloatRect bounds = _info_text.getLocalBounds();
