@@ -138,7 +138,6 @@ namespace Gameplay {
             }
         }
         for (auto [coralEntity, netId] : coralsToDestroy) {
-            // Notifier les clients avant de détruire
             if (destroyCallback) {
                 destroyCallback(netId);
             }
@@ -146,9 +145,6 @@ namespace Gameplay {
             totalDestroyed++;
         }
         _bossCorals.clear();
-        if (totalDestroyed > 0) {
-            std::cout << "[InfiniteLevel] Destruction de tous les coraux avant le spawn du boss, " << totalDestroyed << " coraux détruits" << std::endl;
-        }
     }
 
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
