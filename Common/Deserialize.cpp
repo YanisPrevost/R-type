@@ -200,14 +200,17 @@ std::vector<EnemyPosition> BinaryProtocol::deserializeEnemyUpdate(const uint8_t*
     if (length < 5) {  // 1 byte type + 4 bytes count
         throw std::runtime_error("Invalid ENEMY_UPDATE message: too short");
     }
-    size_t offset = 1;  // Skip message type
+    size_t offset = 1;
     int32_t enemy_count = readInt32(data, offset);
+    size_t expected_size = 5 + (enemy_count * 12);
+    if (length < expected_size) {
+        throw std::runtime_error("Invalid ENEMY_UPDATE message: incomplete enemy data (expected " + std::to_string(expected_size) + " bytes, got " + std::to_string(length) + 
+            " bytes for " + std::to_string(enemy_count) + " enemies)");
+    }
+
     std::vector<EnemyPosition> enemies;
     enemies.reserve(enemy_count);
     for (int32_t i = 0; i < enemy_count; ++i) {
-        if (offset + 12 > length) {  // 4 + 4 + 4 bytes per enemy
-            throw std::runtime_error("Invalid ENEMY_UPDATE message: incomplete enemy data");
-        }
         EnemyPosition enemy;
         enemy.id = readInt32(data, offset);
         enemy.x = readFloat(data, offset);

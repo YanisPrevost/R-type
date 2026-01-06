@@ -37,17 +37,22 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::RES_LOBBY_LIST] = makeDataHandler([this](auto* data, auto len) { handleResLobbyList(data, len); });
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
     _message_handlers[BINARY::MessageType::ERROR_HANDLER] = makeDataHandler([this](auto* data, auto len) { handleErrorHandler(data, len); });
+    _message_handlers[BINARY::MessageType::FRIENDLY_FIRE_TOGGLE] = makeDataHandler([this](auto* data, auto len) { handleFriendlyFireToggle(data, len); });
 }
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
 {
-    BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
+    try {
+        BINARY::MessageType msg_type = BINARY::BinaryProtocol::getMessageType(data, length);
 
-    auto it = _message_handlers.find(msg_type);
-    if (it != _message_handlers.end()) {
-        it->second(data, length);
-    } else if (_is_debug_mode) {
-        std::cout << "[CLIENT] Message inconnu: " << static_cast<int>(msg_type) << std::endl;
+        auto it = _message_handlers.find(msg_type);
+        if (it != _message_handlers.end()) {
+            it->second(data, length);
+        } else if (_is_debug_mode) {
+            std::cout << "[CLIENT] Message inconnu: " << static_cast<int>(msg_type) << std::endl;
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "[CLIENT] Erreur lors du traitement du message: " << e.what() << std::endl;
     }
 }
 
@@ -420,5 +425,18 @@ void ManageData::handleErrorHandler(const uint8_t* data, size_t length)
         std::cout << "[CLIENT] Connexion perdue (timeout)..." << std::endl;
     } else if (error.error_code == BINARY::ErrorCode::PACKET_LOSS) {
         std::cout << "[CLIENT] Perte de paquets détectée. Latence possible." << std::endl;
+    }
+}
+
+void ManageData::handleFriendlyFireToggle(const uint8_t* data, size_t length)
+{
+    bool enabled = BINARY::BinaryProtocol::deserializeFriendlyFireToggle(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Friendly fire toggle received: " << (enabled ? "enabled" : "disabled") << std::endl;
+    }
+
+    if (_on_friendly_fire_toggle) {
+        _on_friendly_fire_toggle(enabled);
     }
 }

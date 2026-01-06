@@ -51,4 +51,5 @@ class Broadcaster {
         void broadcastPlayerDeath(const BINARY::PlayerDeathData& death);
         void broadcastGameInfo(const BINARY::GameInfoData& info);
         void broadcastBossAnimationStart(int32_t boss_id);
+        void broadcastFriendlyFireToggle(bool enabled);
 };

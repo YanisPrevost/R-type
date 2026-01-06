@@ -56,6 +56,9 @@ void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& clie
     _broadcaster->broadcastPlayerHats();
     _broadcaster->broadcastShipPositions();
     _broadcaster->broadcastReadyStates();
+    auto ff_data = BINARY::BinaryProtocol::serializeFriendlyFireToggle(_server_core->isFriendlyFireEnabled());
+    _socket.sendTo(reinterpret_cast<const char*>(ff_data.data()), ff_data.size(), client_addr, addr_len);
+
 }
 
 void MessageHandler::handleDisconnect(int client_id)
@@ -306,6 +309,7 @@ void MessageHandler::handleFriendlyFireToggle(const uint8_t* data, size_t length
 
     if (_server_core) {
         _server_core->setFriendlyFire(enabled);
+        _broadcaster->broadcastFriendlyFireToggle(enabled);
         if (_is_debug_mode) {
             std::cout << "[SERVER] Friendly fire set to: " << (enabled ? "enabled" : "disabled") << " by client " << client_id << std::endl;
         }

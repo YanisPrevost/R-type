@@ -186,3 +186,12 @@ void Broadcaster::broadcastBossAnimationStart(int32_t boss_id)
     broadcastToAll(data);
     std::cout << "[Broadcaster] Boss animation start broadcasted for boss ID: " << boss_id << std::endl;
 }
+
+void Broadcaster::broadcastFriendlyFireToggle(bool enabled)
+{
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeFriendlyFireToggle(enabled);
+    broadcastToAll(data);
+    if (_is_debug_mode) {
+        std::cout << "[Broadcaster] Friendly fire state broadcasted: " << (enabled ? "enabled" : "disabled") << std::endl;
+    }
+}

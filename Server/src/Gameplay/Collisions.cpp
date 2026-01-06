@@ -243,16 +243,14 @@ namespace Systems {
         auto& player_health = _registry.get<Components::Health>(player_entity);
         const auto& player_net_id = _registry.get<Components::NetworkId>(player_entity);
 
-        if (!checkMissilePlayerAABB(missile_pos, missile_hitbox, player_pos, player_hitbox)) {
-            return;
-        }
-        if (isMissileOwnedByPlayer(missile_entity, player_net_id.id)) {
-            return;
-        }
+        if (!checkMissilePlayerAABB(missile_pos, missile_hitbox, player_pos, player_hitbox)) { return; }
+        if (isMissileOwnedByPlayer(missile_entity, player_net_id.id)) { return; }
         if (!_friendly_fire_enabled) {
             if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
-                if (owner->entityId > 0) {
-                    return;
+                auto player_view = _registry.view<Components::Player, Components::NetworkId>();
+                for (auto potential_owner : player_view) {
+                    auto& owner_net_id = player_view.get<Components::NetworkId>(potential_owner);
+                    if (owner_net_id.id == owner->entityId) { return; }
                 }
             }
         }

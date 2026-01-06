@@ -419,3 +419,15 @@ void LobbyMenu::toggleFriendlyFire()
         std::cout << "[LobbyMenu] Friendly fire " << (_friendly_fire_enabled ? "enabled" : "disabled") << std::endl;
     }
 }
+
+void LobbyMenu::setFriendlyFireState(bool enabled)
+{
+    _friendly_fire_enabled = enabled;
+    if (_friendly_fire_enabled) {
+        _friendly_fire_toggle.setTexture(_friendly_fire_on_texture);
+        _friendly_fire_toggle.changehooverTexture(_friendly_fire_on_texture);
+    } else {
+        _friendly_fire_toggle.setTexture(_friendly_fire_off_texture);
+        _friendly_fire_toggle.changehooverTexture(_friendly_fire_off_texture);
+    }
+}

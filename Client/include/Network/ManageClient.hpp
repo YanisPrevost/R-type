@@ -74,6 +74,7 @@ class ManageClient {
         void setOnPlayerHats(std::function<void(const std::map<int, uint8_t>&)> callback);
         void setOnGameInfo(std::function<void(uint32_t, int32_t)> callback);
         void setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback);
+        void setOnFriendlyFireToggle(std::function<void(bool)> callback);
 
         // Lobby methods
         void requestLobbyList();

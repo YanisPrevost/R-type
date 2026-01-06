@@ -298,6 +298,15 @@ void GameController::setupHatCallbacks()
             }
         });
     });
+
+    _client.setOnFriendlyFireToggle([this](bool enabled) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, enabled]() {
+            if (_lobby_menu) {
+                _lobby_menu->setFriendlyFireState(enabled);
+            }
+        });
+    });
 }
 
 void GameController::setupNetworkCallbacks()

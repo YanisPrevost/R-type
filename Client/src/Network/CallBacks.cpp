@@ -115,6 +115,11 @@ void ManageData::setOnErrorHandler(std::function<void(BINARY::ErrorCode, const s
     _on_error_handler = callback;
 }
 
+void ManageData::setOnFriendlyFireToggle(std::function<void(bool)> callback)
+{
+    _on_friendly_fire_toggle = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -220,4 +225,9 @@ void ManageClient::setOnGameInfo(std::function<void(uint32_t, int32_t)> callback
 void ManageClient::setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback)
 {
     _data_manager->setOnErrorHandler(callback);
+}
+
+void ManageClient::setOnFriendlyFireToggle(std::function<void(bool)> callback)
+{
+    _data_manager->setOnFriendlyFireToggle(callback);
 }

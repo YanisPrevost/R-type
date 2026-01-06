@@ -89,6 +89,7 @@ class LobbyMenu : public BaseMenu {
         void setShopOpen(bool open) { _is_shop_open = open; _just_opened = open; }
         bool isFriendlyFireEnabled() const { return _friendly_fire_enabled; }
         void toggleFriendlyFire();
+        void setFriendlyFireState(bool enabled);
 
         int handleClick(int x, int y);
         bool handleHover(int x, int y);
