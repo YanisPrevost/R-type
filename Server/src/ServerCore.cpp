@@ -162,7 +162,10 @@ void ServerCore::updateGameState(float deltaTime)
         auto bossAnimCallback = [this](int32_t boss_id) {
             _message_handler->getBroadcaster()->broadcastBossAnimationStart(boss_id);
         };
-        _level_manager->update(_registry, deltaTime, broadcastCallback, bossAnimCallback);
+        auto destroyCallback = [this](int32_t id) {
+            _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
+        };
+        _level_manager->update(_registry, deltaTime, broadcastCallback, bossAnimCallback, destroyCallback);
     }
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();

@@ -78,10 +78,11 @@ namespace Gameplay {
         }
     }
 
-    void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
         // Spawn du Boss toutes les 60 secondes
         if (currentTime - _lastBossSpawnTime >= 60.0f) {
+            destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
             float spawnX = 1920.0f;
             float speedX = getEnemySpeed(currentTime, -50.0f);
@@ -96,7 +97,6 @@ namespace Gameplay {
             }
             spawnCoralsAroundBoss(registry, bossNetworkId, broadcastCallback);
             _lastBossSpawnTime = currentTime;
-            std::cout << "[InfiniteLevel] Boss spawné à t=" << currentTime << "s avec coraux" << std::endl;
         }
     }
 
@@ -125,6 +125,32 @@ namespace Gameplay {
         _bossCorals[bossNetworkId] = coralIds;
     }
 
+    void InfiniteLevel::destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback)
+    {
+        int totalDestroyed = 0;
+        auto coral_view = registry.view<Components::Enemy, Components::EnemyTypeComponent, Components::NetworkId>();
+        std::vector<std::pair<entt::entity, int32_t>> coralsToDestroy;
+        for (auto coralEntity : coral_view) {
+            auto& coralType = registry.get<Components::EnemyTypeComponent>(coralEntity);
+            if (coralType.type == Components::EnemyType::ToxicCoral) {
+                auto& netId = registry.get<Components::NetworkId>(coralEntity);
+                coralsToDestroy.push_back({coralEntity, netId.id});
+            }
+        }
+        for (auto [coralEntity, netId] : coralsToDestroy) {
+            // Notifier les clients avant de détruire
+            if (destroyCallback) {
+                destroyCallback(netId);
+            }
+            registry.destroy(coralEntity);
+            totalDestroyed++;
+        }
+        _bossCorals.clear();
+        if (totalDestroyed > 0) {
+            std::cout << "[InfiniteLevel] Destruction de tous les coraux avant le spawn du boss, " << totalDestroyed << " coraux détruits" << std::endl;
+        }
+    }
+
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
         float basicInterval = getSpawnInterval(currentTime, 4.0f);
@@ -139,7 +165,7 @@ namespace Gameplay {
             } else if (type == FAST) {
                 baseSpeed = -90.0f;
             } else if (type == TANK) {
-                baseSpeed = -80.0f;
+                baseSpeed = -60.0f;
             }
             float speedX = getEnemySpeed(currentTime, baseSpeed);
             auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, type, spawnX, spawnY, speedX, 0.0f);
@@ -154,7 +180,7 @@ namespace Gameplay {
     void InfiniteLevel::spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
         if (currentTime > 40.0f) {
-            float fastInterval = getSpawnInterval(currentTime, 6.0f);
+            float fastInterval = getSpawnInterval(currentTime, 12.0f);
             if (currentTime - _lastFastSpawnTime >= fastInterval) {
                 float spawnY = _yDistribution(_randomEngine);
                 float spawnX = 1920.0f;
@@ -183,10 +209,10 @@ namespace Gameplay {
         }
     }
 
-    void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback)
+    void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
         updateBossAnimations(registry, currentTime, bossAnimCallback);
-        spawnBoss(registry, currentTime, broadcastCallback);
+        spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
         spawnRegularEnemies(registry, currentTime, broadcastCallback);
         spawnAdditionalWaves(registry, currentTime, broadcastCallback);
     }

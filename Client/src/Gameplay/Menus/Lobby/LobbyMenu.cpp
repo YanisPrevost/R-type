@@ -89,10 +89,11 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
-    _friendly_fire_toggle.setSize(sf::Vector2f(width * 0.19f, height * 0.08f));
-    _friendly_fire_toggle.setPosition(sf::Vector2f(width * 0.15f, height * 0.8f));
     _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
     _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 390, _chat_bg.getPosition().y - 70});
+    float chatTop = _chat_bg.getPosition().y - _chat_bg.getGlobalBounds().height;
+    _friendly_fire_toggle.setSize(sf::Vector2f(width * 0.19f, height * 0.08f));
+    _friendly_fire_toggle.setPosition(sf::Vector2f(width * 0.8f, chatTop - height * 0.12f));
 }
 
 void LobbyMenu::checkCollisions(entt::registry& registry, int local_client_id)

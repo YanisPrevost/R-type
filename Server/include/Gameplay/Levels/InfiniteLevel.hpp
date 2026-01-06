@@ -37,16 +37,17 @@ namespace Gameplay {
             uint8_t selectEnemyType(float currentTime) const;
 
             void updateBossAnimations(entt::registry& registry, float currentTime, BroadcastBossAnimationCallback bossAnimCallback);
-            void spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
+            void spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
             void spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback);
+            void destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback);
 
         public:
             InfiniteLevel();
             ~InfiniteLevel() override = default;
 
-            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr) override;
+            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr) override;
             void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
             int getLevelNumber() const override { return 1; }
             const char* getLevelName() const override { return "Infinite Mode"; }

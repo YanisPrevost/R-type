@@ -119,9 +119,9 @@ namespace Components {
             last_shoot_times[M_Type::Basic] = -999.0f;
             last_shoot_times[M_Type::Rocket] = -999.0f;
             last_shoot_times[M_Type::Heavy] = -999.0f;
-            cooldowns[M_Type::Basic] = 0.25f;
-            cooldowns[M_Type::Rocket] = 0.70f;
-            cooldowns[M_Type::Heavy] = 1.5f;
+            cooldowns[M_Type::Basic] = 0.15f;
+            cooldowns[M_Type::Rocket] = 0.50f;
+            cooldowns[M_Type::Heavy] = 1.0f;
         }
     };
 

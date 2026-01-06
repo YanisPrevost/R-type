@@ -35,18 +35,18 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
 
     switch (type) {
         case Components::M_Type::Basic:
-            speed = 1500.0f;
+            speed = 1700.0f;
             dmg = 20;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 12.0f); // 16x6 * 2
             break;
         case Components::M_Type::Rocket:
             speed = 800.0f;
-            dmg = 60;
+            dmg = 70;
             registry.emplace<Components::Hitbox>(missile, 60.0f, 18.0f); // 20x6 * 3
             break;
         case Components::M_Type::Heavy:
             speed = 1000.0f;
-            dmg = 50;
+            dmg = 100;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 24.0f); // 16x12 * 2
             break;
         case Components::M_Type::BossMissile:
@@ -85,18 +85,18 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
             registry.emplace<Components::Shooter>(entity, 2.0f, Components::M_Type::Basic);
             break;
         case Components::EnemyType::Fast:
-            registry.emplace<Components::Health>(entity, 50);
+            registry.emplace<Components::Health>(entity, 60);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 85.0f); // 33x34 * 2.5
             registry.emplace<Components::Shooter>(entity, 2.4f, Components::M_Type::Rocket);
             break;
         case Components::EnemyType::Tank:
-            registry.emplace<Components::Health>(entity, 150);
+            registry.emplace<Components::Health>(entity, 100);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 72.5f); // 33x29 * 2.5
             registry.emplace<Components::Damage>(entity, 25);
             registry.emplace<Components::Shooter>(entity, 3.0f, Components::M_Type::Heavy);
             break;
         case Components::EnemyType::ToxicCoral:
-            registry.emplace<Components::Health>(entity, 600);
+            registry.emplace<Components::Health>(entity, 400);
             registry.emplace<Components::Hitbox>(entity, 310.0f, 120.0f); // 62x24 * 5.0 scale
             registry.emplace<Components::Damage>(entity, 70);
             registry.emplace<Components::CoralOrientationComponent>(entity, coralOrientation);
@@ -104,7 +104,7 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
         case Components::EnemyType::Boss:
             registry.emplace<Components::Health>(entity, 1300);
             registry.emplace<Components::Hitbox>(entity, 90.0f, 90.0f, 180.0f, 235.0f); // 36x36 à (72,94) * 2.5 scale
-            registry.emplace<Components::Damage>(entity, 100);
+            registry.emplace<Components::Damage>(entity, 20);
             registry.emplace<Components::Shooter>(entity, 4.0f, Components::M_Type::BossMissile);
             registry.emplace<Components::BossSpawnProtection>(entity, 0.0f, 5.0f);
             break;

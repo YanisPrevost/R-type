@@ -43,7 +43,7 @@ namespace EntityFactory {
         registry.emplace<Components::VerticalMovementState>(entity);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
-        registry.emplace<Components::Health>(entity, 300);
+        registry.emplace<Components::Health>(entity, 500);
         registry.emplace<Components::IsReady>(entity, false);
         registry.emplace<Components::HatData>(entity, 0);
 

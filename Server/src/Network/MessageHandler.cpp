@@ -256,12 +256,6 @@ bool MessageHandler::canShoot(entt::entity player_entity, Components::M_Type typ
     }
     float time_since_last_shot = current_time - cooldown->last_shoot_times[type];
     if (time_since_last_shot < cooldown->cooldowns[type]) {
-        if (_is_debug_mode) {
-            auto* net_id = _registry.try_get<Components::NetworkId>(player_entity);
-            int client_id = net_id ? net_id->id : -1;
-            std::cout << "[SERVER] Client " << client_id << " cooldown actif ("
-                      << (cooldown->cooldowns[type] - time_since_last_shot) << "s restantes)" << std::endl;
-        }
         return false;
     }
 
