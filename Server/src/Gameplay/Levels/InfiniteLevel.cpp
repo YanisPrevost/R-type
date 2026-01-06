@@ -133,7 +133,7 @@ namespace Gameplay {
             uint8_t type = selectEnemyType(currentTime);
             float spawnY = _yDistribution(_randomEngine);
             float spawnX = 1920.0f;
-            float baseSpeed;
+            float baseSpeed = -150.0f;
             if (type == BASIC) {
                 baseSpeed = -150.0f;
             } else if (type == FAST) {
