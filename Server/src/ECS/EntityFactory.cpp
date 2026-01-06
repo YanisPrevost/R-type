@@ -102,7 +102,7 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
             registry.emplace<Components::CoralOrientationComponent>(entity, coralOrientation);
             break;
         case Components::EnemyType::Boss:
-            registry.emplace<Components::Health>(entity, 1300);
+            registry.emplace<Components::Health>(entity, 300);
             registry.emplace<Components::Hitbox>(entity, 90.0f, 90.0f, 180.0f, 235.0f); // 36x36 à (72,94) * 2.5 scale
             registry.emplace<Components::Damage>(entity, 20);
             registry.emplace<Components::Shooter>(entity, 4.0f, Components::M_Type::BossMissile);

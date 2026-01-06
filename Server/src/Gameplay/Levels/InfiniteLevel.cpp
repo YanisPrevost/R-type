@@ -49,7 +49,7 @@ namespace Gameplay {
 
         if (currentTime < 20.0f) {
             return (random < 80) ? BASIC : FAST;
-        } else if (currentTime < 40.0f) {
+        } else if (currentTime < 50.0f) {
             if (random < 50) return BASIC;
             if (random < 80) return FAST;
             return TANK;
@@ -81,7 +81,7 @@ namespace Gameplay {
     void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
         // Spawn du Boss toutes les 60 secondes
-        if (currentTime - _lastBossSpawnTime >= 60.0f) {
+        if (currentTime - _lastBossSpawnTime >= 90.0f) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
             float spawnX = 1920.0f;
@@ -103,13 +103,16 @@ namespace Gameplay {
     void InfiniteLevel::spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback)
     {
         std::vector<CoralSpawn> coralPositions = {
-            {700.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
-            {1000.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
-            {20.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
-            {400.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
-            {400.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
-            {1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
-            {1200.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up}
+            {250.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {600.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {850.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {1100.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+            {1500.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
+
+            {300.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
+            {600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
+            {1100.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
+            {1600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up}
         };
 
         std::vector<int32_t> coralIds;
@@ -147,6 +150,19 @@ namespace Gameplay {
         _bossCorals.clear();
     }
 
+    int InfiniteLevel::countLivingEnemies(entt::registry& registry) const
+    {
+        int count = 0;
+        auto enemy_view = registry.view<Components::Enemy, Components::EnemyTypeComponent>();
+        for (auto entity : enemy_view) {
+            auto& enemyType = enemy_view.get<Components::EnemyTypeComponent>(entity);
+            if (enemyType.type != Components::EnemyType::Boss) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
         float basicInterval = getSpawnInterval(currentTime, 4.0f);
@@ -156,13 +172,12 @@ namespace Gameplay {
             float spawnY = _yDistribution(_randomEngine);
             float spawnX = 1920.0f;
             float baseSpeed = -150.0f;
-            if (type == BASIC) {
+            if (type == BASIC)
                 baseSpeed = -150.0f;
-            } else if (type == FAST) {
+            else if (type == FAST)
                 baseSpeed = -90.0f;
-            } else if (type == TANK) {
+            else if (type == TANK)
                 baseSpeed = -60.0f;
-            }
             float speedX = getEnemySpeed(currentTime, baseSpeed);
             auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, type, spawnX, spawnY, speedX, 0.0f);
             auto& netId = registry.get<Components::NetworkId>(entity);
@@ -209,11 +224,13 @@ namespace Gameplay {
     {
         updateBossAnimations(registry, currentTime, bossAnimCallback);
         spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
+        const int MAX_ENEMIES = 20;
+        if (countLivingEnemies(registry) >= MAX_ENEMIES) { return; }
         spawnRegularEnemies(registry, currentTime, broadcastCallback);
         spawnAdditionalWaves(registry, currentTime, broadcastCallback);
     }
 
-    void InfiniteLevel::onEnemyKilled(entt::entity entity, entt::registry& registry)
+    void InfiniteLevel::onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback)
     {
         // Si c'est un boss, détruire ses coraux associés
         if (registry.all_of<Components::EnemyTypeComponent, Components::NetworkId>(entity)) {
@@ -221,18 +238,17 @@ namespace Gameplay {
             if (enemyType.type == Components::EnemyType::Boss) {
                 auto& netId = registry.get<Components::NetworkId>(entity);
                 int32_t bossNetworkId = netId.id;
-
                 auto it = _bossCorals.find(bossNetworkId);
                 if (it != _bossCorals.end()) {
                     const auto& coralIds = it->second;
                     int destroyed = 0;
-
                     auto coral_view = registry.view<Components::Enemy, Components::NetworkId, Components::EnemyTypeComponent>();
                     for (auto coralEntity : coral_view) {
                         auto& coralNetId = registry.get<Components::NetworkId>(coralEntity);
                         auto& coralType = registry.get<Components::EnemyTypeComponent>(coralEntity);
                         if (coralType.type == Components::EnemyType::ToxicCoral) {
                             if (std::find(coralIds.begin(), coralIds.end(), coralNetId.id) != coralIds.end()) {
+                                if (destroyCallback) { destroyCallback(coralNetId.id); }
                                 registry.destroy(coralEntity);
                                 destroyed++;
                                 if (destroyed == static_cast<int>(coralIds.size())) {
@@ -241,12 +257,10 @@ namespace Gameplay {
                             }
                         }
                     }
-                    std::cout << "[InfiniteLevel] Boss #" << bossNetworkId << " mort, " << destroyed << " coraux détruits" << std::endl;
                     _bossCorals.erase(it);
                 }
             }
         }
-
         bool countsForKill = true;
         if (registry.all_of<Components::EnemyTypeComponent>(entity)) {
             auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
@@ -254,13 +268,8 @@ namespace Gameplay {
                 countsForKill = false;
             }
         }
-
-        if (countsForKill) {
+        if (countsForKill)
             _totalEnemiesKilled++;
-            if (_totalEnemiesKilled % 10 == 0) {
-                std::cout << "[InfiniteLevel] " << _totalEnemiesKilled << " ennemis éliminés" << std::endl;
-            }
-        }
     }
 
     void InfiniteLevel::reset()
@@ -270,7 +279,7 @@ namespace Gameplay {
         _lastBasicSpawnTime = 0.0f;
         _lastFastSpawnTime = 0.0f;
         _lastTankSpawnTime = 0.0f;
-        _lastBossSpawnTime = -10.0f;
+        _lastBossSpawnTime = 0.0f;
         _bossCorals.clear();
         std::cout << "[InfiniteLevel] Mode réinitialisé" << std::endl;
     }

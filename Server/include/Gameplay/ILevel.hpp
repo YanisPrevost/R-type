@@ -49,7 +49,7 @@ namespace Gameplay {
             virtual int getLevelNumber() const = 0;
             virtual const char* getLevelName() const = 0;
             virtual void reset() = 0;
-            virtual void onEnemyKilled(entt::entity entity, entt::registry& registry) = 0;
+            virtual void onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback = nullptr) = 0;
             virtual int getEnemiesKilled() const = 0;
     };
 

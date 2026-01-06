@@ -62,13 +62,16 @@ bool ServerCore::waitForNetworkActivity()
 
 void ServerCore::updateSystems(float deltaTime)
 {
+    auto destroyCallback = [this](int32_t id) {
+        _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
+    };
     //collision avec callback
     Systems::CollisionDetection(_registry,
         [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
         [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
         [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); },
-        [this](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry); }, _friendly_fire_enabled
+        [this, destroyCallback](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry, destroyCallback); }, _friendly_fire_enabled
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);
@@ -83,7 +86,7 @@ void ServerCore::updateSystems(float deltaTime)
             auto& netId = _registry.get<Components::NetworkId>(entity);
             _message_handler->getBroadcaster()->broadcastEnemyDestroy(netId.id);
             if (_level_manager && _level_manager->getCurrentLevel()) {
-                _level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry);
+                _level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry, destroyCallback);
             }
         }
         _registry.destroy(entity);

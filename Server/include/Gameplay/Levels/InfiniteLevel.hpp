@@ -42,6 +42,7 @@ namespace Gameplay {
             void spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback);
             void destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback);
+            int countLivingEnemies(entt::registry& registry) const;
 
         public:
             InfiniteLevel();
@@ -52,7 +53,7 @@ namespace Gameplay {
             int getLevelNumber() const override { return 1; }
             const char* getLevelName() const override { return "Infinite Mode"; }
             void reset() override;
-            void onEnemyKilled(entt::entity entity, entt::registry& registry) override;
+            void onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback = nullptr) override;
             int getEnemiesKilled() const override { return _totalEnemiesKilled; }
     };
 
