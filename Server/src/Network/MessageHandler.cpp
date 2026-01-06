@@ -32,6 +32,7 @@ void MessageHandler::initializeHandlers()
     _message_handlers[BINARY::MessageType::CHAT_MESSAGE] = makeDataHandler([this](auto* data, auto len, auto id) { handleChatMessage(data, len, id); });
     _message_handlers[BINARY::MessageType::READY] = makeDataHandler([this](auto* data, auto len, auto id) { handleReady(data, len, id); });
     _message_handlers[BINARY::MessageType::PLAYER_HATS] = makeDataHandler([this](auto* data, auto len, auto id) { handlePlayerHats(data, len, id); });
+    _message_handlers[BINARY::MessageType::FRIENDLY_FIRE_TOGGLE] = makeDataHandler([this](auto* data, auto len, auto id) { handleFriendlyFireToggle(data, len, id); });
 }
 
 void MessageHandler::handleConnect(int client_id, const struct sockaddr_in& client_addr, socklen_t addr_len)
@@ -297,6 +298,18 @@ void MessageHandler::handleReady(const uint8_t* data, size_t length, int client_
         std::cout << "[SERVER] Client " << client_id << " set ready to: " << (ready ? "true" : "false") << std::endl;
     }
     _broadcaster->broadcastReadyStates();
+}
+
+void MessageHandler::handleFriendlyFireToggle(const uint8_t* data, size_t length, int client_id)
+{
+    bool enabled = BINARY::BinaryProtocol::deserializeFriendlyFireToggle(data, length);
+
+    if (_server_core) {
+        _server_core->setFriendlyFire(enabled);
+        if (_is_debug_mode) {
+            std::cout << "[SERVER] Friendly fire set to: " << (enabled ? "enabled" : "disabled") << " by client " << client_id << std::endl;
+        }
+    }
 }
 
 void MessageHandler::handlePlayerHats(const uint8_t* data, size_t length, int client_id)

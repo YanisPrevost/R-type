@@ -76,6 +76,7 @@ class MessageHandler {
         void handleChatMessage(const uint8_t* data, size_t length, int client_id);
         void handleReady(const uint8_t* data, size_t length, int client_id);
         void handlePlayerHats(const uint8_t* data, size_t length, int client_id);
+        void handleFriendlyFireToggle(const uint8_t* data, size_t length, int client_id);
 
         void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
         Broadcaster* getBroadcaster() const { return _broadcaster.get(); }

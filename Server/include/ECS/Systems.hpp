@@ -29,5 +29,5 @@ namespace Systems
     void updateEnemyPosition(Components::Position& pos, const Components::Velocity& vel, float deltaTime);
     void applyRandomDirectionChange(Components::Velocity& vel);
     void handleEnemyBoundaries(entt::entity entity, entt::registry& registry, Components::Position& pos, Components::Velocity& vel);
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback);
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled = false);
 }

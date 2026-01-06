@@ -30,6 +30,8 @@ class LobbyMenu : public BaseMenu {
         sf::Texture _ready_normal_texture;
         sf::Texture _ready_normal_hover_texture;
         sf::Texture _ready_ready_hover_texture;
+        sf::Texture _friendly_fire_on_texture;
+        sf::Texture _friendly_fire_off_texture;
         sf::Texture _bg_texture;
         sf::Sprite _bg_sprite;
         sf::Text _info_text;
@@ -47,11 +49,13 @@ class LobbyMenu : public BaseMenu {
         TextInputField _chat_input;
 
         Button _ready_button;
+        Button _friendly_fire_toggle;
 
         bool _is_shop_open;
         bool _is_hovering_shop;
         bool _is_sending_message;
         bool _just_opened{false};
+        bool _friendly_fire_enabled;
         int _player_count;
         ManageClient* _client;
 
@@ -83,6 +87,8 @@ class LobbyMenu : public BaseMenu {
         void setReadyState(bool is_ready);
         void clearChat() { _chat_messages.clear(); }
         void setShopOpen(bool open) { _is_shop_open = open; _just_opened = open; }
+        bool isFriendlyFireEnabled() const { return _friendly_fire_enabled; }
+        void toggleFriendlyFire();
 
         int handleClick(int x, int y);
         bool handleHover(int x, int y);

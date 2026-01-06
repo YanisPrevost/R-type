@@ -16,7 +16,7 @@ ServerCore::ServerCore(uint16_t port, bool debug_mode,
     std::shared_ptr<std::atomic<bool>> shouldStop)
     : _port(port), _is_debug_mode(debug_mode), _running(false),
       _player_count_ref(playerCount), _game_started_ref(gameStarted),
-      _should_stop_ref(shouldStop), _game_time(0.0f)
+      _should_stop_ref(shouldStop), _game_time(0.0f), _friendly_fire_enabled(false)
 {
     initialize();
 }
@@ -68,7 +68,7 @@ void ServerCore::updateSystems(float deltaTime)
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
         [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
         [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); },
-        [this](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry); }
+        [this](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry); }, _friendly_fire_enabled
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);

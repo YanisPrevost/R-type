@@ -38,6 +38,7 @@ class ServerCore {
         std::shared_ptr<std::atomic<bool>> _game_started_ref;
         std::shared_ptr<std::atomic<bool>> _should_stop_ref;
         float _game_time;
+        bool _friendly_fire_enabled;
 
         void initialize();
         void updateSystems(float deltaTime);
@@ -60,4 +61,6 @@ class ServerCore {
         void resetGameStarted();
         bool isGameStarted();
         float getGameTime() const { return _game_time; }
+        bool isFriendlyFireEnabled() const { return _friendly_fire_enabled; }
+        void setFriendlyFire(bool enabled) { _friendly_fire_enabled = enabled; }
 };

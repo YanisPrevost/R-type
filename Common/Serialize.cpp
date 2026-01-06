@@ -264,6 +264,14 @@ std::vector<uint8_t> BinaryProtocol::serializeBossAnimationStart(int32_t boss_id
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializeFriendlyFireToggle(bool enabled)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::FRIENDLY_FIRE_TOGGLE));
+    writeUint8(buffer, enabled ? 1 : 0);
+    return buffer;
+}
+
 std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
 {
     std::vector<uint8_t> buffer;

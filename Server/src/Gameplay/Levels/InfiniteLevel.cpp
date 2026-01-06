@@ -167,8 +167,8 @@ namespace Gameplay {
                 _lastFastSpawnTime = currentTime;
             }
         }
-        if (currentTime > 60.0f) {
-            float tankInterval = getSpawnInterval(currentTime, 8.0f);
+        if (currentTime > 70.0f) {
+            float tankInterval = getSpawnInterval(currentTime, 20.0f);
             if (currentTime - _lastTankSpawnTime >= tankInterval) {
                 float spawnY = _yDistribution(_randomEngine);
                 float spawnX = 1920.0f;

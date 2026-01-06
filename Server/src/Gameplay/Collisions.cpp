@@ -18,8 +18,8 @@ namespace Systems {
         return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
     }
 
-    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback)
-        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback), _enemy_killed_callback(enemyKilledCallback)
+    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled)
+        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback), _enemy_killed_callback(enemyKilledCallback), _friendly_fire_enabled(friendly_fire_enabled)
     {
     }
 
@@ -249,6 +249,13 @@ namespace Systems {
         if (isMissileOwnedByPlayer(missile_entity, player_net_id.id)) {
             return;
         }
+        if (!_friendly_fire_enabled) {
+            if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
+                if (owner->entityId > 0) {
+                    return;
+                }
+            }
+        }
         applyDamage(missile_entity, player_health);
         int32_t owner_id = -1;
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
@@ -346,9 +353,9 @@ namespace Systems {
         destroyMarkedEntities();
     }
 
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback)
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled)
     {
-        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback, enemyKilledCallback);
+        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback, enemyKilledCallback, friendly_fire_enabled);
         system.process();
     }
 

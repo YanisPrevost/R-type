@@ -316,6 +316,15 @@ int32_t BinaryProtocol::deserializeBossAnimationStart(const uint8_t* data, size_
     return readInt32(data, offset);
 }
 
+bool BinaryProtocol::deserializeFriendlyFireToggle(const uint8_t* data, size_t length)
+{
+    if (length < 2) {  // 1 byte type + 1 byte enabled
+        throw std::runtime_error("Invalid FRIENDLY_FIRE_TOGGLE message: too short");
+    }
+    size_t offset = 1;
+    return readUint8(data, offset) != 0;
+}
+
 std::vector<LobbyInfo> BinaryProtocol::deserializeResLobbyList(const uint8_t* data, size_t length)
 {
     if (length < 3) { // 1 byte type + 2 bytes count

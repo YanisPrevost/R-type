@@ -46,6 +46,7 @@ class ManageClient {
         void sendChatMessage(const std::string& message);
         void sendReady(bool ready);
         void sendPlayerHats(const std::map<int, uint8_t>& hats);
+        void sendFriendlyFireToggle(bool enabled);
         void stop();
         bool isConnected() const { return _connected; }
         int getClientId() const { return _client_id; }

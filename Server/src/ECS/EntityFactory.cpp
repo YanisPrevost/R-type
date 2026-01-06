@@ -98,11 +98,11 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
         case Components::EnemyType::ToxicCoral:
             registry.emplace<Components::Health>(entity, 600);
             registry.emplace<Components::Hitbox>(entity, 310.0f, 120.0f); // 62x24 * 5.0 scale
-            registry.emplace<Components::Damage>(entity, 50);
+            registry.emplace<Components::Damage>(entity, 70);
             registry.emplace<Components::CoralOrientationComponent>(entity, coralOrientation);
             break;
         case Components::EnemyType::Boss:
-            registry.emplace<Components::Health>(entity, 2000);
+            registry.emplace<Components::Health>(entity, 1300);
             registry.emplace<Components::Hitbox>(entity, 90.0f, 90.0f, 180.0f, 235.0f); // 36x36 à (72,94) * 2.5 scale
             registry.emplace<Components::Damage>(entity, 100);
             registry.emplace<Components::Shooter>(entity, 4.0f, Components::M_Type::BossMissile);

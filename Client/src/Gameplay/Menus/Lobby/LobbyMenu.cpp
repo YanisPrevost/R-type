@@ -15,13 +15,15 @@
 LobbyMenu::LobbyMenu(unsigned int width, unsigned int height) :
     BaseMenu(width, height),
     _chat_input("assets/button/chat_input.png", _arial, 18, 28),
-    _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready")
+    _ready_button("assets/button/ready.png", "assets/button/ready_hover.png", "Ready"),
+    _friendly_fire_toggle("assets/button/ff_ally_off.png", "assets/button/ff_ally_off.png", "FF: OFF")
 
 {
     _player_count = 1;
     _is_shop_open = false;
     _is_hovering_shop = false;
     _is_sending_message = false;
+    _friendly_fire_enabled = false;
     _client = nullptr;
     _current_shop_entity = entt::null;
     loadResources();
@@ -39,6 +41,7 @@ void LobbyMenu::loadResources()
         std::cerr << "Erreur: Impossible de charger lobby_bg.png" << std::endl;
     if (!_shop_hover_texture.loadFromFile("assets/spaceship/shop/ship_skin_hover.png"))
         std::cerr << "Erreur: Impossible de charger ship_skin_hover.png" << std::endl;
+
     if (!_ready_normal_texture.loadFromFile("assets/button/ready.png"))
         std::cerr << "Erreur: Impossible de charger ready.png" << std::endl;
     if (!_ready_ready_texture.loadFromFile("assets/button/ready_ready.png"))
@@ -47,6 +50,12 @@ void LobbyMenu::loadResources()
         std::cerr << "Erreur: Impossible de charger ready_ready_hover.png" << std::endl;
     if (!_ready_normal_hover_texture.loadFromFile("assets/button/ready_hover.png"))
         std::cerr << "Erreur: Impossible de charger ready_hover.png" << std::endl;
+
+    if (!_friendly_fire_on_texture.loadFromFile("assets/button/ff_ally_on.png"))
+        std::cerr << "Erreur: Utilisation de texture par défaut pour FF ON" << std::endl;
+    if (!_friendly_fire_off_texture.loadFromFile("assets/button/ff_ally_off.png"))
+        std::cerr << "Erreur: Utilisation de texture par défaut pour FF OFF" << std::endl;
+
     if (!_chat_bg_texture.loadFromFile("assets/background/chat_overlay.png"))
         std::cerr << "Erreur: Impossible de charger chat_overlay.png" << std::endl;
     _bg_sprite.setTexture(_bg_texture);
@@ -80,6 +89,8 @@ void LobbyMenu::updatePositions(unsigned int width, unsigned int height)
     _info_text.setPosition(width * 0.3125f, height * 0.417f);
     _ready_button.setSize(sf::Vector2f(width * 0.2f, height * 0.1f));
     _ready_button.setPosition(sf::Vector2f(width * 0.4f, height * 0.8f));
+    _friendly_fire_toggle.setSize(sf::Vector2f(width * 0.19f, height * 0.08f));
+    _friendly_fire_toggle.setPosition(sf::Vector2f(width * 0.15f, height * 0.8f));
     _chat_bg.setPosition(static_cast<float>(width), static_cast<float>(height));
     _chat_input.setPosition(sf::Vector2f{_chat_bg.getPosition().x - 390, _chat_bg.getPosition().y - 70});
 }
@@ -184,6 +195,7 @@ void LobbyMenu::render(sf::RenderWindow& window)
         _shop_ui.render(window);
     }
     _ready_button.render(window);
+    _friendly_fire_toggle.render(window);
     window.draw(_chat_bg);
     renderChatMessages(window);
     _chat_input.render(window);
@@ -274,18 +286,24 @@ int LobbyMenu::handleClick(int x, int y)
         return 0;
     }
     if (_ready_button.isClicked(x, y)) return 1;
+    if (_friendly_fire_toggle.isClicked(x, y)) {
+        toggleFriendlyFire();
+        return 0;
+    }
     return 0;
 }
 
 bool LobbyMenu::handleHover(int x, int y)
 {
     bool readyHover = _ready_button.isHovered(x, y);
+    bool ffHover = _friendly_fire_toggle.isHovered(x, y);
     bool chatHover = _chat_input.isHovered(x, y);
 
     _ready_button.applyHover(readyHover);
+    _friendly_fire_toggle.applyHover(ffHover);
     _chat_input.applyHover(chatHover);
 
-    return readyHover || chatHover;
+    return readyHover || ffHover || chatHover;
 }
 
 void LobbyMenu::addChatMessage(const std::string& message)
@@ -384,5 +402,18 @@ void LobbyMenu::setReadyState(bool is_ready)
     } else {
         _ready_button.setTexture(_ready_normal_texture);
         _ready_button.changehooverTexture(_ready_normal_hover_texture);
+    }
+}
+void LobbyMenu::toggleFriendlyFire()
+{
+    _friendly_fire_enabled = !_friendly_fire_enabled;
+    if (_friendly_fire_enabled) {
+        _friendly_fire_toggle.setTexture(_friendly_fire_on_texture);
+    } else {
+        _friendly_fire_toggle.setTexture(_friendly_fire_off_texture);
+    }
+    if (_client) {
+        _client->sendFriendlyFireToggle(_friendly_fire_enabled);
+        std::cout << "[LobbyMenu] Friendly fire " << (_friendly_fire_enabled ? "enabled" : "disabled") << std::endl;
     }
 }

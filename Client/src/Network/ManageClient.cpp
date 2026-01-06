@@ -152,6 +152,19 @@ void ManageClient::sendReady(bool ready)
     }
 }
 
+void ManageClient::sendFriendlyFireToggle(bool enabled)
+{
+    if (!_connected) {
+        std::cerr << "[CLIENT] Impossible d'envoyer friendly fire toggle : non connecté" << std::endl;
+        return;
+    }
+    auto ff_data = BINARY::BinaryProtocol::serializeFriendlyFireToggle(enabled);
+    sendBinaryMessage(ff_data);
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] Friendly fire toggle envoyé : " << (enabled ? "enabled" : "disabled") << std::endl;
+    }
+}
+
 void ManageClient::sendPlayerHats(const std::map<int, uint8_t>& hats)
 {
     if (!_connected) {

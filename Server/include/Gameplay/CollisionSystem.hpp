@@ -24,6 +24,7 @@ namespace Systems {
             PlayerDeathCallback _death_callback;
             MissileDispawnCallback _missile_despawn_callback;
             EnemyKilledCallback _enemy_killed_callback;
+            bool _friendly_fire_enabled;
             std::vector<entt::entity> _missiles_to_destroy;
             std::vector<entt::entity> _enemies_to_destroy;
             static bool checkAABBCollision(float x1, float y1, float w1, float h1, float x2, float y2, float w2, float h2);
@@ -52,7 +53,7 @@ namespace Systems {
             void handleMissilePlayerDeath(entt::entity player_entity, const Components::NetworkId& player_net_id, const Components::Position& player_pos, const Components::Missile_type& missile_type);
 
         public:
-            CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback);
+            CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled = false);
             void process();
     };
 } // namespace Systems
