@@ -409,8 +409,10 @@ void LobbyMenu::toggleFriendlyFire()
     _friendly_fire_enabled = !_friendly_fire_enabled;
     if (_friendly_fire_enabled) {
         _friendly_fire_toggle.setTexture(_friendly_fire_on_texture);
+        _friendly_fire_toggle.changehooverTexture(_friendly_fire_on_texture);
     } else {
         _friendly_fire_toggle.setTexture(_friendly_fire_off_texture);
+        _friendly_fire_toggle.changehooverTexture(_friendly_fire_off_texture);
     }
     if (_client) {
         _client->sendFriendlyFireToggle(_friendly_fire_enabled);
