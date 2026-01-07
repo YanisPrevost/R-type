@@ -13,8 +13,7 @@ Mon approche actuelle utilise des méthodes dédiées (`createPlayer()`, `create
 class EntityFactory {
 public:
     static entt::entity createPlayer(entt::registry& registry, int networkId);
-    static entt::entity createEnemy(entt::registry& registry, int32_t networkId,
-                                   uint8_t type, float x, float y, float vx, float vy);
+    static entt::entity createEnemy(entt::registry& registry, int32_t networkId, uint8_t type, float x, float y, float vx, float vy);
 };
 
 // Utilisation
