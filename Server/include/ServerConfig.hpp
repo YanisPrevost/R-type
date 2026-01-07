@@ -13,7 +13,7 @@
 namespace ServerConfig
 {
     constexpr int MAX_CLIENTS = 5;
-    constexpr int TICK_RATE = 20; // Hz
+    constexpr int TICK_RATE = 30; // Hz
     constexpr auto TICK_INTERVAL_MS = std::chrono::milliseconds(1000 / TICK_RATE);
     constexpr int CLIENT_TIMEOUT_SECONDS = 30;
     constexpr auto CLIENT_TIMEOUT = std::chrono::seconds(CLIENT_TIMEOUT_SECONDS);

@@ -20,7 +20,7 @@ void GameController::handlePlayerInput()
 
 void GameController::handleMovementInput()
 {
-    if (_input_clock.getElapsedTime().asMilliseconds() < 50) { return; }
+    if (_input_clock.getElapsedTime().asMilliseconds() < 30) { return; }
 
     bool input_sent = false;
     float vertical_input = 0.0f;
