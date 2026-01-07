@@ -18,8 +18,8 @@ namespace Systems {
         return (x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2);
     }
 
-    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled)
-        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback), _enemy_killed_callback(enemyKilledCallback), _friendly_fire_enabled(friendly_fire_enabled)
+    CollisionSystem::CollisionSystem(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, PowerUpCollectCallback powerUpCollectCallback, bool friendly_fire_enabled)
+        : _registry(registry), _callback(callback), _player_callback(playerCallback), _death_callback(deathCallback), _missile_despawn_callback(missileDispawnCallback), _enemy_killed_callback(enemyKilledCallback), _powerup_collect_callback(powerUpCollectCallback), _friendly_fire_enabled(friendly_fire_enabled)
     {
     }
 
@@ -35,12 +35,10 @@ namespace Systems {
                 return;
             }
         }
-        // évite les tirs sur soi même
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
             if (owner->entityId == enemy_net_id.id) {
                 return;
             }
-            // évite les tirs entre ennemis
             bool ownerIsEnemy = false;
             auto enemy_view_check = _registry.view<Components::Enemy, Components::NetworkId>();
             for (auto e : enemy_view_check) {
@@ -56,11 +54,11 @@ namespace Systems {
         }
 
         if (!checkAABBCollision(
-            missile_pos.x + missile_hitbox.offset_x, missile_pos.y + missile_hitbox.offset_y, missile_hitbox.width, missile_hitbox.height, 
+            missile_pos.x + missile_hitbox.offset_x, missile_pos.y + missile_hitbox.offset_y, missile_hitbox.width, missile_hitbox.height,
             enemy_pos.x + enemy_hitbox.offset_x, enemy_pos.y + enemy_hitbox.offset_y, enemy_hitbox.width, enemy_hitbox.height)) {
             return;
         }
-        applyDamage(missile_entity, enemy_health);
+        applyDamage(missile_entity, enemy_health, enemy_entity);
         notifyEnemyHit(enemy_net_id.id, missile_net_id.id, missile_type, enemy_health, enemy_pos);
         _missiles_to_destroy.push_back(missile_entity);
         // despawn missile au client
@@ -72,14 +70,34 @@ namespace Systems {
         }
     }
 
-    void CollisionSystem::applyDamage(entt::entity missile_entity, Components::Health& enemy_health)
+    void CollisionSystem::applyDamage(entt::entity missile_entity, Components::Health& health, entt::entity target_entity)
     {
         auto* damage_comp = _registry.try_get<Components::Damage>(missile_entity);
         int damage = damage_comp ? damage_comp->value : 10;
 
-        enemy_health.current -= damage;
-        if (enemy_health.current < 0) {
-            enemy_health.current = 0;
+        bool is_enemy = _registry.any_of<Components::Enemy>(target_entity);
+        bool is_boss = false;
+
+        if (is_enemy) {
+            if (auto enemy_type = _registry.try_get<Components::EnemyTypeComponent>(target_entity)) {
+                is_boss = (enemy_type->type == Components::EnemyType::Boss);
+            }
+            if (!is_boss) {
+                if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
+                    auto player_view = _registry.view<Components::Player, Components::NetworkId, Components::InstantKillActive>();
+                    for (auto player_entity : player_view) {
+                        const auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
+                        if (player_net_id.id == owner->entityId) {
+                            health.current = 0;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        health.current -= damage;
+        if (health.current < 0) {
+            health.current = 0;
         }
     }
 
@@ -124,10 +142,13 @@ namespace Systems {
 
     bool CollisionSystem::shouldSkipPlayerEnemyCollision(entt::entity player_entity, entt::entity enemy_entity)
     {
-        // Vérifier si le joueur est déjà mort
         if (_registry.any_of<Components::Dead>(player_entity)) {
             return true;
         }
+        if (_registry.any_of<Components::ShieldActive>(player_entity)) {
+            return true;
+        }
+
         if (auto boss_protection = _registry.try_get<Components::BossSpawnProtection>(enemy_entity)) {
             if (!boss_protection->animation_started) {
                 return true;
@@ -254,7 +275,7 @@ namespace Systems {
                 }
             }
         }
-        applyDamage(missile_entity, player_health);
+        applyDamage(missile_entity, player_health, player_entity);
         int32_t owner_id = -1;
         if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {
             owner_id = owner->entityId;
@@ -268,7 +289,7 @@ namespace Systems {
 
     bool CollisionSystem::shouldSkipMissilePlayerCollision(entt::entity player_entity)
     {
-        return _registry.any_of<Components::Dead>(player_entity);
+        return _registry.any_of<Components::Dead>(player_entity) || _registry.any_of<Components::ShieldActive>(player_entity);
     }
 
     bool CollisionSystem::isMissileOwnedByPlayer(entt::entity missile_entity, int32_t player_id)
@@ -348,12 +369,41 @@ namespace Systems {
         _enemies_to_destroy.clear();
         checkMissileCollisions();
         checkPlayerCollisions();
+        checkPowerUpCollisions();
         destroyMarkedEntities();
     }
 
-    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, bool friendly_fire_enabled)
+    void CollisionSystem::checkPowerUpCollisions()
     {
-        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback, enemyKilledCallback, friendly_fire_enabled);
+        auto player_view = _registry.view<Components::Player, Components::Position, Components::Hitbox, Components::NetworkId>();
+        auto powerup_view = _registry.view<Components::PowerUp, Components::Position, Components::Hitbox, Components::NetworkId, Components::PowerUpTypeComponent>();
+
+        for (auto player_entity : player_view) {
+            const auto& player_pos = player_view.get<Components::Position>(player_entity);
+            const auto& player_hitbox = player_view.get<Components::Hitbox>(player_entity);
+            const auto& player_net_id = player_view.get<Components::NetworkId>(player_entity);
+
+            for (auto powerup_entity : powerup_view) {
+                const auto& powerup_pos = powerup_view.get<Components::Position>(powerup_entity);
+                const auto& powerup_hitbox = powerup_view.get<Components::Hitbox>(powerup_entity);
+                const auto& powerup_net_id = powerup_view.get<Components::NetworkId>(powerup_entity);
+                const auto& powerup_type_comp = powerup_view.get<Components::PowerUpTypeComponent>(powerup_entity);
+
+                if (checkAABBCollision(player_pos.x, player_pos.y, player_hitbox.width, player_hitbox.height, powerup_pos.x, powerup_pos.y, powerup_hitbox.width, powerup_hitbox.height)) {
+                    uint8_t powerup_type = static_cast<uint8_t>(powerup_type_comp.type);
+                    if (_powerup_collect_callback) {
+                        _powerup_collect_callback(powerup_net_id.id, player_net_id.id, powerup_type);
+                    }
+                    std::cout << "[COLLISION] Player " << player_net_id.id << " collected Power-Up " << powerup_net_id.id << " of type " << static_cast<int>(powerup_type) << std::endl;
+                    _registry.destroy(powerup_entity);
+                }
+            }
+        }
+    }
+
+    void CollisionDetection(entt::registry& registry, CollisionCallback callback, PlayerCollisionCallback playerCallback, PlayerDeathCallback deathCallback, MissileDispawnCallback missileDispawnCallback, EnemyKilledCallback enemyKilledCallback, PowerUpCollectCallback powerUpCollectCallback, bool friendly_fire_enabled)
+    {
+        CollisionSystem system(registry, callback, playerCallback, deathCallback, missileDispawnCallback, enemyKilledCallback, powerUpCollectCallback, friendly_fire_enabled);
         system.process();
     }
 

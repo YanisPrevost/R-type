@@ -11,6 +11,7 @@
 #include <SFML/Graphics.hpp>
 #include <map>
 #include <string>
+#include "Components.hpp"
 
 namespace Systems {
 
@@ -27,6 +28,9 @@ namespace Systems {
             static void renderSprites(entt::registry& registry, sf::RenderWindow& window, int filter_mask, bool hide_shop_entities);
             static void renderHats(entt::registry& registry, sf::RenderWindow& window, int filter_mask);
             static void renderPlayerInfo(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, sf::Font& font);
+            static sf::Color getPlayerNameColor(entt::registry& registry, entt::entity entity, int filter_mask);
+            static void renderPlayerName(sf::RenderWindow& window, const std::string& name, const Components::Position& pos, const Components::Sprite& sprite, sf::Color color, sf::Font& font);
+            static void renderPlayerHealth(sf::RenderWindow& window, entt::registry& registry, entt::entity entity, const Components::Position& pos, const Components::Sprite& sprite, sf::Font& font);
     };
 
     class ShopMovementSystem {

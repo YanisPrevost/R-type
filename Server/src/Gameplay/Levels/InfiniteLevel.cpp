@@ -199,9 +199,9 @@ namespace Gameplay {
             if (type == BASIC)
                 baseSpeed = -150.0f;
             else if (type == FAST)
-                baseSpeed = -90.0f;
+                baseSpeed = -100.0f;
             else if (type == TANK)
-                baseSpeed = -60.0f;
+                baseSpeed = -80.0f;
             float speedX = getEnemySpeed(currentTime, baseSpeed);
             auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, type, spawnX, spawnY, speedX, 0.0f);
             auto& netId = registry.get<Components::NetworkId>(entity);
@@ -255,7 +255,7 @@ namespace Gameplay {
         spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
         spawnPowerUps(registry, currentTime, powerUpCallback);
         autoDespawnPowerUps(registry, currentTime, despawnCallback);
-        const int MAX_ENEMIES = 20;
+        const int MAX_ENEMIES = 30;
         if (countLivingEnemies(registry) >= MAX_ENEMIES) { return; }
         spawnRegularEnemies(registry, currentTime, broadcastCallback);
         spawnAdditionalWaves(registry, currentTime, broadcastCallback);
@@ -366,23 +366,18 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback)
     {
-        float spawnInterval = 6.0f;
+        float spawnInterval = 15.0f;
 
-        if (currentTime - _lastPowerUpSpawnTime < spawnInterval) {
-            return;
-        }
+        if (currentTime - _lastPowerUpSpawnTime < spawnInterval) { return; }
         int spawnChance = _percentDistribution(_randomEngine);
-        if (spawnChance >= 60) {
-            return;
-        }
+        if (spawnChance >= 40) { return; }
         std::uniform_int_distribution<int> typeDistribution(1, 4);
         uint8_t powerUpType = static_cast<uint8_t>(typeDistribution(_randomEngine));
-
-        std::uniform_real_distribution<float> xDistribution(50.0f, 1440.0f);
+        std::uniform_real_distribution<float> xDistribution(100.0f, 1440.0f);
         float spawnX = xDistribution(_randomEngine);
         float spawnY = _yDistribution(_randomEngine);
-        // Créer l'entité power-up côté serveur
         Components::PowerUpType type = static_cast<Components::PowerUpType>(powerUpType);
+
         auto entity = EntityFactory::createPowerUp(registry, _nextPowerUpId, type, spawnX, spawnY);
         if (registry.all_of<Components::PowerUpLifetime>(entity)) {
             auto& lifetime = registry.get<Components::PowerUpLifetime>(entity);
@@ -398,7 +393,6 @@ namespace Gameplay {
     {
         auto expired_powerups = Systems::PowerUpLifetimeSystem(registry, currentTime);
         for (int32_t powerup_id : expired_powerups) {
-            std::cout << "[InfiniteLevel] Power-up despawned: ID " << powerup_id << std::endl;
             callback(powerup_id);
         }
     }

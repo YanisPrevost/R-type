@@ -107,4 +107,16 @@ namespace Components {
         BossAnimation(float speed = 0.25f) : animation_speed(speed), current_step(0), direction(1), initial_done(false), animation_started(false) {}
     };
 
+    struct PowerUpVisualEffect {
+        enum class EffectType {
+            None,
+            ShieldActive,    // Pseudo bleu
+            InstantKillActive // Pseudo violet
+        };
+        EffectType type;
+        sf::Clock clock;
+        float duration;
+        PowerUpVisualEffect(EffectType t = EffectType::None, float dur = 5.0f) : type(t), duration(dur) {}
+    };
+
 }

@@ -168,7 +168,7 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseButtonPressed) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        int action = _lobby_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        int action = _lobby_menu->handleClick(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y), _ecs_manager.getRegistry());
         if (action == 1) {
             _is_ready = !_is_ready;
             _client.sendReady(_is_ready);
@@ -184,7 +184,7 @@ void GameController::handleLobbyEvents(const sf::Event& event)
     if (event.type == sf::Event::MouseMoved) {
         sf::Vector2i pixel_pos = sf::Mouse::getPosition(_window);
         sf::Vector2f world_pos = _window.mapPixelToCoords(pixel_pos);
-        bool hovered = _lobby_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y));
+        bool hovered = _lobby_menu->handleHover(static_cast<int>(world_pos.x), static_cast<int>(world_pos.y), _ecs_manager.getRegistry());
         setCursor(hovered);
     }
 

@@ -125,6 +125,63 @@ namespace Systems {
         }
     }
 
+    sf::Color RenderSystem::getPlayerNameColor(entt::registry& registry, entt::entity entity, int filter_mask)
+    {
+        if (filter_mask == Components::RenderLayer::GAME_ONLY) {
+            if (auto effect = registry.try_get<Components::PowerUpVisualEffect>(entity)) {
+                if (effect->clock.getElapsedTime().asSeconds() < effect->duration) {
+                    if (effect->type == Components::PowerUpVisualEffect::EffectType::ShieldActive) {
+                        return sf::Color::Cyan; // Bleu pour shield
+                    } else if (effect->type == Components::PowerUpVisualEffect::EffectType::InstantKillActive) {
+                        return sf::Color(200, 100, 255); // Violet pour instant kill
+                    }
+                } else {
+                    registry.remove<Components::PowerUpVisualEffect>(entity);
+                }
+            }
+            return sf::Color::White;
+        } else {
+            auto* ready_comp = registry.try_get<Components::IsReady>(entity);
+            return (ready_comp && ready_comp->ready) ? sf::Color::Green : sf::Color::Red;
+        }
+    }
+
+    void RenderSystem::renderPlayerName(sf::RenderWindow& window, const std::string& name, const Components::Position& pos, const Components::Sprite& sprite, sf::Color color, sf::Font& font)
+    {
+        sf::Text name_text;
+        name_text.setFont(font);
+        name_text.setString(name);
+        name_text.setCharacterSize(14);
+        name_text.setFillColor(color);
+        name_text.setOutlineColor(sf::Color::Black);
+        name_text.setOutlineThickness(1);
+        sf::FloatRect textRect = name_text.getLocalBounds();
+        name_text.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
+        float sprite_width = sprite.frame_width * sprite.scale;
+        name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
+        window.draw(name_text);
+    }
+
+    void RenderSystem::renderPlayerHealth(sf::RenderWindow& window, entt::registry& registry, entt::entity entity, const Components::Position& pos, const Components::Sprite& sprite, sf::Font& font)
+    {
+        auto* health = registry.try_get<Components::Health>(entity);
+        if (!health) return;
+
+        sf::Text hp_text;
+        hp_text.setFont(font);
+        hp_text.setString(std::to_string(health->current) + " HP");
+        hp_text.setCharacterSize(12);
+        hp_text.setFillColor(sf::Color::White);
+        hp_text.setOutlineColor(sf::Color::Black);
+        hp_text.setOutlineThickness(1);
+        sf::FloatRect hpRect = hp_text.getLocalBounds();
+        hp_text.setOrigin(hpRect.left + hpRect.width / 2.0f, hpRect.top + hpRect.height / 2.0f);
+        float sprite_width = sprite.frame_width * sprite.scale;
+        float sprite_height = sprite.frame_height * sprite.scale;
+        hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
+        window.draw(hp_text);
+    }
+
     void RenderSystem::renderPlayerInfo(entt::registry& registry, sf::RenderWindow& window, const std::map<int, std::string>& player_names, int filter_mask, sf::Font& font)
     {
         auto view = registry.view<Components::Position, Components::Sprite>();
@@ -141,42 +198,13 @@ namespace Systems {
             auto& sprite_comp = view.get<Components::Sprite>(entity);
             auto& net_id = registry.get<Components::NetworkId>(entity);
             auto it = player_names.find(net_id.id);
-            if (it != player_names.end()) {
-                sf::Text name_text;
-                name_text.setFont(font);
-                name_text.setString(it->second);
-                name_text.setCharacterSize(14);
-                if (filter_mask == Components::RenderLayer::GAME_ONLY)
-                    name_text.setFillColor(sf::Color::White);
-                else {
-                    auto* ready_comp = registry.try_get<Components::IsReady>(entity);
-                    if (ready_comp && ready_comp->ready) name_text.setFillColor(sf::Color::Green);
-                    else name_text.setFillColor(sf::Color::Red);
-                }
-                name_text.setOutlineColor(sf::Color::Black);
-                name_text.setOutlineThickness(1);
-                sf::FloatRect textRect = name_text.getLocalBounds();
-                name_text.setOrigin(textRect.left + textRect.width/2.0f, textRect.top + textRect.height/2.0f);
-                float sprite_width = sprite_comp.frame_width * sprite_comp.scale;
-                name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
-                window.draw(name_text);
-                if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
-                    auto* health = registry.try_get<Components::Health>(entity);
-                    if (health) {
-                        sf::Text hp_text;
-                        hp_text.setFont(font);
-                        hp_text.setString(std::to_string(health->current) + " HP");
-                        hp_text.setCharacterSize(12);
-                        hp_text.setFillColor(sf::Color::White);
-                        hp_text.setOutlineColor(sf::Color::Black);
-                        hp_text.setOutlineThickness(1);
-                        sf::FloatRect hpRect = hp_text.getLocalBounds();
-                        hp_text.setOrigin(hpRect.left + hpRect.width/2.0f, hpRect.top + hpRect.height/2.0f);
-                        float sprite_height = sprite_comp.frame_height * sprite_comp.scale;
-                        hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
-                        window.draw(hp_text);
-                    }
-                }
+            if (it == player_names.end()) continue;
+
+            sf::Color name_color = getPlayerNameColor(registry, entity, filter_mask);
+            renderPlayerName(window, it->second, pos, sprite_comp, name_color, font);
+
+            if (filter_mask == Components::RenderLayer::GAME_ONLY && registry.any_of<Components::Player>(entity)) {
+                renderPlayerHealth(window, registry, entity, pos, sprite_comp, font);
             }
         }
     }

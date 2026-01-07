@@ -192,6 +192,53 @@ void GameController::setupGameplayCallbacks()
             _ecs_manager.removePowerUp(id);
         });
     });
+
+    _client.setOnPowerUpCollect([this](int32_t powerup_id, int32_t player_id) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, powerup_id, player_id]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto player_entity = _ecs_manager.getEntityByClientId(player_id);
+
+            // Récupérer le type de power-up avant qu'il soit détruit
+            auto powerup_view = registry.view<Components::PowerUp, Components::PowerUpTypeComponent>();
+            Components::PowerUpType powerup_type = Components::PowerUpType::Heart;
+            for (auto pu_entity : powerup_view) {
+                if (auto net_id = registry.try_get<Components::NetworkId>(pu_entity)) {
+                    if (net_id->id == powerup_id) {
+                        auto& type_comp = registry.get<Components::PowerUpTypeComponent>(pu_entity);
+                        powerup_type = type_comp.type;
+                        break;
+                    }
+                }
+            }
+
+            // Appliquer les effets visuels selon le type
+            if (powerup_type == Components::PowerUpType::Heart) {
+                if (!registry.any_of<Components::FlashEffect>(player_entity)) {
+                    registry.emplace<Components::FlashEffect>(player_entity, 0.3f, sf::Color::Green);
+                }
+                auto& flash = registry.get<Components::FlashEffect>(player_entity);
+                flash.clock.restart();
+                flash.active = true;
+                if (registry.any_of<Components::Sprite>(player_entity)) {
+                    auto& sprite = registry.get<Components::Sprite>(player_entity);
+                    flash.original_color = sprite.sprite.getColor();
+                }
+            } else if (powerup_type == Components::PowerUpType::Shield) {
+                if (registry.any_of<Components::PowerUpVisualEffect>(player_entity)) {
+                    registry.remove<Components::PowerUpVisualEffect>(player_entity);
+                }
+                auto& effect = registry.emplace<Components::PowerUpVisualEffect>(player_entity, Components::PowerUpVisualEffect::EffectType::ShieldActive, 5.0f);
+                effect.clock.restart();
+            } else if (powerup_type == Components::PowerUpType::InstantKill) {
+                if (registry.any_of<Components::PowerUpVisualEffect>(player_entity)) {
+                    registry.remove<Components::PowerUpVisualEffect>(player_entity);
+                }
+                auto& effect = registry.emplace<Components::PowerUpVisualEffect>(player_entity, Components::PowerUpVisualEffect::EffectType::InstantKillActive, 5.0f);
+                effect.clock.restart();
+            }
+        });
+    });
 }
 
 void GameController::setupCombatCallbacks()

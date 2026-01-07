@@ -183,7 +183,38 @@ void LobbyMenu::render(sf::RenderWindow& window, entt::registry& registry, int l
         }
     }
 
-    render(window);
+    window.draw(_bg_sprite);
+    window.draw(_info_text);
+    window.draw(_ready_count_text);
+    if (_is_shop_open) {
+        _shop_ui.update(window);
+        _shop_ui.render(window);
+    }
+    _ready_button.render(window);
+    if (isCurrentPlayerHost(registry)) {
+        _friendly_fire_toggle.render(window);
+    }
+    window.draw(_chat_bg);
+    renderChatMessages(window);
+    _chat_input.render(window);
+}
+
+bool LobbyMenu::isCurrentPlayerHost(entt::registry& registry) const
+{
+    if (!_client) return false;
+
+    int current_client_id = _client->getClientId();
+    int lowest_id = current_client_id;
+
+    auto view = registry.view<Components::Player, Components::NetworkId>();
+    for (auto entity : view) {
+        const auto& net_id = view.get<Components::NetworkId>(entity);
+        if (net_id.id < lowest_id) {
+            lowest_id = net_id.id;
+        }
+    }
+
+    return current_client_id == lowest_id;
 }
 
 void LobbyMenu::render(sf::RenderWindow& window)
@@ -280,28 +311,33 @@ void LobbyMenu::handleShopInteraction(entt::registry& registry, sf::Event::KeyEv
     }
 }
 
-int LobbyMenu::handleClick(int x, int y)
+int LobbyMenu::handleClick(int x, int y, entt::registry& registry)
 {
     if (_is_shop_open) {
         _shop_ui.handleClick(x, y);
         return 0;
     }
     if (_ready_button.isClicked(x, y)) return 1;
-    if (_friendly_fire_toggle.isClicked(x, y)) {
+    if (isCurrentPlayerHost(registry) && _friendly_fire_toggle.isClicked(x, y)) {
         toggleFriendlyFire();
         return 0;
     }
     return 0;
 }
 
-bool LobbyMenu::handleHover(int x, int y)
+bool LobbyMenu::handleHover(int x, int y, entt::registry& registry)
 {
     bool readyHover = _ready_button.isHovered(x, y);
-    bool ffHover = _friendly_fire_toggle.isHovered(x, y);
+    bool ffHover = false;
+    if (isCurrentPlayerHost(registry)) {
+        ffHover = _friendly_fire_toggle.isHovered(x, y);
+    }
     bool chatHover = _chat_input.isHovered(x, y);
 
     _ready_button.applyHover(readyHover);
-    _friendly_fire_toggle.applyHover(ffHover);
+    if (isCurrentPlayerHost(registry)) {
+        _friendly_fire_toggle.applyHover(ffHover);
+    }
     _chat_input.applyHover(chatHover);
 
     return readyHover || ffHover || chatHover;

@@ -66,13 +66,22 @@ void ServerCore::updateSystems(float deltaTime)
     auto destroyCallback = [this](int32_t id) {
         _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
     };
+    Systems::UpdatePowerUpEffects(_registry, _game_time);
     //collision avec callback
     Systems::CollisionDetection(_registry,
         [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
         [this](const BINARY::PlayerDeathData& death) { _message_handler->getBroadcaster()->broadcastPlayerDeath(death); },
         [this](int32_t missile_id) { _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id); },
-        [this, destroyCallback](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry, destroyCallback); }, _friendly_fire_enabled
+        [this, destroyCallback](entt::entity entity) {_level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry, destroyCallback); },
+        [this, destroyCallback](int32_t powerup_id, int32_t player_id, uint8_t powerup_type) {
+            _message_handler->getBroadcaster()->broadcastPowerUpCollect(powerup_id, player_id);
+            _message_handler->getBroadcaster()->broadcastPowerUpDespawn(powerup_id);
+            auto destroyEnemyCallback = [this](int32_t id) { _message_handler->getBroadcaster()->broadcastEnemyDestroy(id); };
+            auto enemyKilledCallback = [this, destroyCallback](entt::entity entity) { _level_manager->getCurrentLevel()->onEnemyKilled(entity, _registry, destroyCallback); };
+            Systems::ApplyPowerUpEffect(_registry, player_id, static_cast<Components::PowerUpType>(powerup_type), _game_time, destroyEnemyCallback, enemyKilledCallback);
+        },
+        _friendly_fire_enabled
     );
     // mouvement
     auto dead_entities = Systems::Movement(_registry, deltaTime);

@@ -59,6 +59,8 @@ class LobbyMenu : public BaseMenu {
         int _player_count;
         ManageClient* _client;
 
+        bool isCurrentPlayerHost(entt::registry& registry) const;
+
     public:
         LobbyMenu(unsigned int width, unsigned int height);
         ~LobbyMenu() override;
@@ -91,6 +93,6 @@ class LobbyMenu : public BaseMenu {
         void toggleFriendlyFire();
         void setFriendlyFireState(bool enabled);
 
-        int handleClick(int x, int y);
-        bool handleHover(int x, int y);
+        int handleClick(int x, int y, entt::registry& registry);
+        bool handleHover(int x, int y, entt::registry& registry);
 };

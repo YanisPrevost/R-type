@@ -160,6 +160,18 @@ namespace Components {
         PowerUpLifetime(float spawn = 0.0f, float life = 8.0f) : spawn_time(spawn), lifetime(life) {}
     };
 
+    struct ShieldActive {
+        float activation_time;
+        float duration;
+        ShieldActive(float time = 0.0f, float dur = 5.0f) : activation_time(time), duration(dur) {}
+    };
+
+    struct InstantKillActive {
+        float activation_time;
+        float duration;
+        InstantKillActive(float time = 0.0f, float dur = 5.0f) : activation_time(time), duration(dur) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};
