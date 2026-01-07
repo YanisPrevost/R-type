@@ -7,10 +7,26 @@
 
 #pragma once
 
-#include "../ILevel.hpp"
+#include "../../../External/entt.hpp"
+#include "../../../Common/Components.hpp"
+#include <functional>
+#include <cstdint>
+#include <map>
 #include <random>
+#include <vector>
+
+#define BASIC 1
+#define FAST 2
+#define TANK 3
+#define TOXIC_CORAL 4
+#define BOSS1 5
 
 namespace Gameplay {
+
+    using BroadcastEnemySpawnCallback = std::function<void(int32_t id, float x, float y, uint8_t type)>;
+    using RegisterMissileCallback = std::function<void(entt::entity missile)>;
+    using BroadcastBossAnimationCallback = std::function<void(int32_t boss_id)>;
+    using BroadcastEnemyDestroyCallback = std::function<void(int32_t id)>;
 
     struct CoralSpawn {
         float x;
@@ -18,7 +34,8 @@ namespace Gameplay {
         Components::CoralOrientation orientation;
     };
 
-    class InfiniteLevel : public ILevel {
+    class InfiniteLevel {
+
         private:
             int32_t _nextEnemyId;
             int _totalEnemiesKilled;
@@ -46,15 +63,15 @@ namespace Gameplay {
 
         public:
             InfiniteLevel();
-            ~InfiniteLevel() override = default;
+            ~InfiniteLevel() = default;
 
-            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr) override;
-            void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback) override;
-            int getLevelNumber() const override { return 1; }
-            const char* getLevelName() const override { return "Infinite Mode"; }
-            void reset() override;
-            void onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback = nullptr) override;
-            int getEnemiesKilled() const override { return _totalEnemiesKilled; }
+            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
+            void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
+            int getLevelNumber() const { return 1; }
+            const char* getLevelName() const { return "Infinite Mode"; }
+            void reset();
+            void onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
+            int getEnemiesKilled() const { return _totalEnemiesKilled; }
     };
 
 } // namespace Gameplay
