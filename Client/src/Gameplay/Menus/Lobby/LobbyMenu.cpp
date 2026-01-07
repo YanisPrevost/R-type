@@ -417,7 +417,6 @@ void LobbyMenu::toggleFriendlyFire()
     }
     if (_client) {
         _client->sendFriendlyFireToggle(_friendly_fire_enabled);
-        std::cout << "[LobbyMenu] Friendly fire " << (_friendly_fire_enabled ? "enabled" : "disabled") << std::endl;
     }
 }
 
