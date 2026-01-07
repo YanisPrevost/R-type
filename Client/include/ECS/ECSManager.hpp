@@ -17,7 +17,8 @@ class ECSManager {
         std::map<int, entt::entity> _network_entities;
         std::map<int, entt::entity> _missiles;
         std::map<int, entt::entity> _enemies;
-        std::map<int, entt::entity> _hats;  // player_id -> hat entity
+        std::map<int, entt::entity> _hats;
+        std::map<int, entt::entity> _powerups;
     public:
         ECSManager() = default;
         ~ECSManager() = default;
@@ -40,6 +41,9 @@ class ECSManager {
         void createHat(int player_id, uint8_t hat_id, const std::map<uint8_t, sf::Texture>& hat_textures);
         void removeHat(int player_id);
         void clearHats();
+
+        entt::entity createPowerUp(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& powerup_textures);
+        void removePowerUp(int32_t id);
 
         void update(float dt, float window_width = 0, float window_height = 0);
         void render(sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0, bool hide_shop_entities = false);

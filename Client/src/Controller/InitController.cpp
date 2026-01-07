@@ -178,6 +178,20 @@ void GameController::setupGameplayCallbacks()
             }
         });
     });
+
+    _client.setOnPowerUpSpawn([this](int32_t id, float x, float y, uint8_t type) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id, x, y, type]() {
+            _ecs_manager.createPowerUp(id, x, y, type, _powerup_textures);
+        });
+    });
+
+    _client.setOnPowerUpDespawn([this](int32_t id) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, id]() {
+            _ecs_manager.removePowerUp(id);
+        });
+    });
 }
 
 void GameController::setupCombatCallbacks()

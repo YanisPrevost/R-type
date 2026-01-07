@@ -145,6 +145,27 @@ void ECSManager::clearHats()
     _hats.clear();
 }
 
+entt::entity ECSManager::createPowerUp(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& powerup_textures)
+{
+    auto entity = EntityFactory::createPowerUp(_registry, id, x, y, type, powerup_textures);
+    if (entity != entt::null) {
+        _powerups[id] = entity;
+    }
+    return entity;
+}
+
+void ECSManager::removePowerUp(int32_t id)
+{
+    auto it = _powerups.find(id);
+    if (it != _powerups.end()) {
+        entt::entity entity = it->second;
+        _powerups.erase(it);
+        if (_registry.valid(entity)) {
+            _registry.destroy(entity);
+        }
+    }
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);

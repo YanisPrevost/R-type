@@ -75,6 +75,9 @@ class ManageClient {
         void setOnGameInfo(std::function<void(uint32_t, int32_t)> callback);
         void setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback);
         void setOnFriendlyFireToggle(std::function<void(bool)> callback);
+        void setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
+        void setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback);
+        void setOnPowerUpDespawn(std::function<void(int32_t)> callback);
 
         // Lobby methods
         void requestLobbyList();

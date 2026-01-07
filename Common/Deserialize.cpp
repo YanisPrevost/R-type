@@ -388,6 +388,41 @@ ErrorData BinaryProtocol::deserializeErrorHandler(const uint8_t* data, size_t le
     return error;
 }
 
+PowerUpSpawnData BinaryProtocol::deserializePowerUpSpawn(const uint8_t* data, size_t length)
+{
+    if (length < 14) { // 1 byte type + 4 bytes id + 4 bytes x + 4 bytes y + 1 byte type
+        throw std::runtime_error("Invalid POWERUP_SPAWN message: too short");
+    }
+    size_t offset = 1;
+    PowerUpSpawnData powerup;
+    powerup.id = readInt32(data, offset);
+    powerup.x = readFloat(data, offset);
+    powerup.y = readFloat(data, offset);
+    powerup.type = readUint8(data, offset);
+    return powerup;
+}
+
+PowerUpCollectData BinaryProtocol::deserializePowerUpCollect(const uint8_t* data, size_t length)
+{
+    if (length < 9) { // 1 byte type + 4 bytes powerup_id + 4 bytes player_id
+        throw std::runtime_error("Invalid POWERUP_COLLECT message: too short");
+    }
+    size_t offset = 1;
+    PowerUpCollectData collect;
+    collect.powerup_id = readInt32(data, offset);
+    collect.player_id = readInt32(data, offset);
+    return collect;
+}
+
+int32_t BinaryProtocol::deserializePowerUpDespawn(const uint8_t* data, size_t length)
+{
+    if (length < 5) { // 1 byte type + 4 bytes id
+        throw std::runtime_error("Invalid POWERUP_DESPAWN message: too short");
+    }
+    size_t offset = 1;
+    return readInt32(data, offset);
+}
+
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
 {
     return data[offset++];

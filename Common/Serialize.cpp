@@ -271,6 +271,34 @@ std::vector<uint8_t> BinaryProtocol::serializeFriendlyFireToggle(bool enabled)
     return buffer;
 }
 
+std::vector<uint8_t> BinaryProtocol::serializePowerUpSpawn(int32_t id, float x, float y, uint8_t type)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::POWERUP_SPAWN));
+    writeInt32(buffer, id);
+    writeFloat(buffer, x);
+    writeFloat(buffer, y);
+    writeUint8(buffer, type);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePowerUpCollect(int32_t powerup_id, int32_t player_id)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::POWERUP_COLLECT));
+    writeInt32(buffer, powerup_id);
+    writeInt32(buffer, player_id);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializePowerUpDespawn(int32_t id)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::POWERUP_DESPAWN));
+    writeInt32(buffer, id);
+    return buffer;
+}
+
 std::vector<uint8_t> BinaryProtocol::serializeReqLobbyList()
 {
     std::vector<uint8_t> buffer;

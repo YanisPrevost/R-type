@@ -51,6 +51,9 @@ class ManageData {
         std::function<void(uint16_t)> _on_lobby_created;
         std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> _on_error_handler;
         std::function<void(bool)> _on_friendly_fire_toggle;
+        std::function<void(int32_t id, float x, float y, uint8_t type)> _on_powerup_spawn;
+        std::function<void(int32_t powerup_id, int32_t player_id)> _on_powerup_collect;
+        std::function<void(int32_t id)> _on_powerup_despawn;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -107,6 +110,9 @@ class ManageData {
         void handleResLobbyCreated(const uint8_t* data, size_t length);
         void handleErrorHandler(const uint8_t* data, size_t length);
         void handleFriendlyFireToggle(const uint8_t* data, size_t length);
+        void handlePowerUpSpawn(const uint8_t* data, size_t length);
+        void handlePowerUpCollect(const uint8_t* data, size_t length);
+        void handlePowerUpDespawn(const uint8_t* data, size_t length);
 
         void reset();
 
@@ -136,6 +142,9 @@ class ManageData {
         void setOnLobbyCreated(std::function<void(uint16_t)> callback);
         void setOnErrorHandler(std::function<void(BINARY::ErrorCode, const std::string&, uint64_t)> callback);
         void setOnFriendlyFireToggle(std::function<void(bool)> callback);
+        void setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
+        void setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback);
+        void setOnPowerUpDespawn(std::function<void(int32_t)> callback);
 
         bool isConnected() const { return _connected; }
 };

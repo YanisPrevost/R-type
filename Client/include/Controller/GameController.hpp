@@ -79,6 +79,11 @@ class GameController {
         sf::Texture _boss_missile_texture;
         std::map<uint8_t, const sf::Texture*> _enemy_textures;
         std::map<uint8_t, sf::Texture> _hat_textures;
+        sf::Texture _powerup_heart_texture;
+        sf::Texture _powerup_instant_kill_texture;
+        sf::Texture _powerup_nuke_texture;
+        sf::Texture _powerup_shield_texture;
+        std::map<uint8_t, const sf::Texture*> _powerup_textures;
         ECSManager _ecs_manager;
 
         sf::Clock _fps_clock;

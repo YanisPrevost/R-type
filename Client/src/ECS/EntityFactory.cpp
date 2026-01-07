@@ -239,4 +239,59 @@ namespace EntityFactory {
         return entity;
     }
 
+    entt::entity createPowerUp(entt::registry& registry, int32_t network_id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& powerup_textures)
+    {
+        auto entity = registry.create();
+        registry.emplace<Components::Position>(entity, x, y);
+        registry.emplace<Components::NetworkId>(entity, network_id);
+        registry.emplace<Components::PowerUp>(entity);
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+        Components::PowerUpType powerup_type = static_cast<Components::PowerUpType>(type);
+        registry.emplace<Components::PowerUpTypeComponent>(entity, powerup_type);
+
+        auto texture_it = powerup_textures.find(type);
+        if (texture_it == powerup_textures.end()) {
+            registry.destroy(entity);
+            return entt::null;
+        }
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = texture_it->second;
+        sprite.current_frame = 0;
+        sprite.color_offset_y = 0;
+        sprite.sprite.setTexture(*sprite.texture);
+        sprite.scale = 2.0f;
+
+        if (powerup_type == Components::PowerUpType::Heart) {
+            sprite.total_frames = 14;
+            sprite.frame_width = 20;
+            sprite.frame_height = 20;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 20));
+            registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
+        } else if (powerup_type == Components::PowerUpType::InstantKill) {
+            sprite.total_frames = 27;
+            sprite.frame_width = 17;
+            sprite.frame_height = 14;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 17, 14));
+            registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
+        } else if (powerup_type == Components::PowerUpType::Nuke) {
+            sprite.total_frames = 12;
+            sprite.frame_width = 17;
+            sprite.frame_height = 8;
+            sprite.scale = 3.0f;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 17, 8));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
+        } else if (powerup_type == Components::PowerUpType::Shield) {
+            sprite.total_frames = 12;
+            sprite.frame_width = 16;
+            sprite.frame_height = 16;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 16, 16));
+            registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
+        }
+        sprite.sprite.setScale(sprite.scale, sprite.scale);
+        return entity;
+    }
+
 } // namespace EntityFactory
+

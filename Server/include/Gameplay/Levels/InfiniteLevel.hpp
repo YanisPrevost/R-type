@@ -27,6 +27,8 @@ namespace Gameplay {
     using RegisterMissileCallback = std::function<void(entt::entity missile)>;
     using BroadcastBossAnimationCallback = std::function<void(int32_t boss_id)>;
     using BroadcastEnemyDestroyCallback = std::function<void(int32_t id)>;
+    using BroadcastPowerUpSpawnCallback = std::function<void(int32_t id, float x, float y, uint8_t type)>;
+    using BroadcastPowerUpDespawnCallback = std::function<void(int32_t id)>;
 
     struct CoralSpawn {
         float x;
@@ -38,11 +40,13 @@ namespace Gameplay {
 
         private:
             int32_t _nextEnemyId;
+            int32_t _nextPowerUpId;
             int _totalEnemiesKilled;
             float _lastBasicSpawnTime;
             float _lastFastSpawnTime;
             float _lastTankSpawnTime;
             float _lastBossSpawnTime;
+            float _lastPowerUpSpawnTime;
             int _playerCount;
 
             std::map<int32_t, std::vector<int32_t>> _bossCorals;
@@ -60,6 +64,8 @@ namespace Gameplay {
             void spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
             void spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
+            void spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback);
+            void autoDespawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpDespawnCallback callback);
             void spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback);
             void destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback);
             int countLivingEnemies(entt::registry& registry) const;
@@ -68,7 +74,7 @@ namespace Gameplay {
             InfiniteLevel();
             ~InfiniteLevel() = default;
 
-            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
+            void update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr, BroadcastPowerUpSpawnCallback powerUpCallback = nullptr, BroadcastPowerUpDespawnCallback despawnCallback = nullptr);
             void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
             int getLevelNumber() const { return 1; }
             const char* getLevelName() const { return "Infinite Mode"; }

@@ -142,9 +142,28 @@ namespace Components {
         BossSpawnProtection(float time = 0.0f, float duration = 5.0f) : spawn_time(time), protection_duration(duration), animation_started(false) {}
     };
 
+    enum class PowerUpType : uint8_t {
+        Heart = 1,       // +HP restoration
+        InstantKill = 2, // One-shot kill ability
+        Nuke = 3,        // Clear screen of enemies
+        Shield = 4       // Temporary invincibility
+    };
+
+    struct PowerUpTypeComponent {
+        PowerUpType type;
+        PowerUpTypeComponent(PowerUpType t = PowerUpType::Heart) : type(t) {}
+    };
+
+    struct PowerUpLifetime {
+        float spawn_time;
+        float lifetime;
+        PowerUpLifetime(float spawn = 0.0f, float life = 8.0f) : spawn_time(spawn), lifetime(life) {}
+    };
+
     // Tags
     struct Player {};
     struct Missile {};
     struct Enemy {};
+    struct PowerUp {};
 
 } // namespace Components

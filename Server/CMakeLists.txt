@@ -18,6 +18,7 @@ set(SERVER_SOURCES
     src/Gameplay/Mouvement.cpp
     src/Gameplay/Collisions.cpp
     src/Gameplay/LevelManager.cpp
+    src/Gameplay/PowerUpSystem.cpp
     src/Gameplay/Levels/InfiniteLevel.cpp
     src/ECS/EntityFactory.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp

@@ -61,6 +61,9 @@ enum class MessageType : uint8_t {
     GAME_INFO = 0x19,
     BOSS_ANIMATION_START = 0x1A,
     FRIENDLY_FIRE_TOGGLE = 0x1B,
+    POWERUP_SPAWN = 0x1C,
+    POWERUP_COLLECT = 0x1D,
+    POWERUP_DESPAWN = 0x1E,
     REQ_LOBBY_LIST = 0x50,
     RES_LOBBY_LIST = 0x51,
     REQ_CREATE_LOBBY = 0x52,
@@ -148,6 +151,18 @@ struct GameInfoData {
     int32_t enemies_killed; // Nombre d'ennemis tués
 };
 
+struct PowerUpSpawnData {
+    int32_t id;
+    float x;
+    float y;
+    uint8_t type;
+};
+
+struct PowerUpCollectData {
+    int32_t powerup_id;
+    int32_t player_id;
+};
+
 struct ShipPosition {
     int32_t client_id;
     float x;
@@ -207,6 +222,9 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeGameInfo(const GameInfoData& info);
         static std::vector<uint8_t> serializeBossAnimationStart(int32_t boss_id);
         static std::vector<uint8_t> serializeFriendlyFireToggle(bool enabled);
+        static std::vector<uint8_t> serializePowerUpSpawn(int32_t id, float x, float y, uint8_t type);
+        static std::vector<uint8_t> serializePowerUpCollect(int32_t powerup_id, int32_t player_id);
+        static std::vector<uint8_t> serializePowerUpDespawn(int32_t id);
         static std::vector<uint8_t> serializeReqLobbyList();
         static std::vector<uint8_t> serializeResLobbyList(const std::vector<LobbyInfo>& lobbies);
         static std::vector<uint8_t> serializeReqCreateLobby(const std::string& name);
@@ -239,6 +257,9 @@ class BinaryProtocol {
         static GameInfoData deserializeGameInfo(const uint8_t* data, size_t length);
         static bool deserializeFriendlyFireToggle(const uint8_t* data, size_t length);
         static int32_t deserializeBossAnimationStart(const uint8_t* data, size_t length);
+        static PowerUpSpawnData deserializePowerUpSpawn(const uint8_t* data, size_t length);
+        static PowerUpCollectData deserializePowerUpCollect(const uint8_t* data, size_t length);
+        static int32_t deserializePowerUpDespawn(const uint8_t* data, size_t length);
         static std::vector<LobbyInfo> deserializeResLobbyList(const uint8_t* data, size_t length);
         static std::string deserializeReqCreateLobby(const uint8_t* data, size_t length);
         static uint16_t deserializeResLobbyCreated(const uint8_t* data, size_t length);

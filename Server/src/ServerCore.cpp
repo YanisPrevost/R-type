@@ -7,6 +7,7 @@
 
 #include "../include/ServerCore.hpp"
 #include "../include/ECS/Systems.hpp"
+#include "../include/Gameplay/LevelManager.hpp"
 #include "../include/ECS/EntityFactory.hpp"
 #include <iostream>
 
@@ -159,18 +160,14 @@ void ServerCore::updateGameState(float deltaTime)
     _client_manager->checkClientTimeouts();
 
     if (_level_manager && _level_manager->isLevelActive()) {
-        auto broadcastCallback = [this](int32_t id, float x, float y, uint8_t type) {
-            _message_handler->getBroadcaster()->broadcastEnemySpawn(id, x, y, type);
-        };
-        auto bossAnimCallback = [this](int32_t boss_id) {
-            _message_handler->getBroadcaster()->broadcastBossAnimationStart(boss_id);
-        };
-        auto destroyCallback = [this](int32_t id) {
-            _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
-        };
         int playerCount = _client_manager->getClientCount();
+        auto EnemiesCallback = [this](int32_t id, float x, float y, uint8_t type) { _message_handler->getBroadcaster()->broadcastEnemySpawn(id, x, y, type); };
+        auto bossAnimCallback = [this](int32_t boss_id) { _message_handler->getBroadcaster()->broadcastBossAnimationStart(boss_id); };
+        auto destroyCallback = [this](int32_t id) { _message_handler->getBroadcaster()->broadcastEnemyDestroy(id); };
+        auto powerUpCallback = [this](int32_t id, float x, float y, uint8_t type) { _message_handler->getBroadcaster()->broadcastPowerUpSpawn(id, x, y, type); };
+        auto despawnCallback = [this](int32_t id) { _message_handler->getBroadcaster()->broadcastPowerUpDespawn(id); };
         _level_manager->setPlayerCount(playerCount);
-        _level_manager->update(_registry, deltaTime, broadcastCallback, bossAnimCallback, destroyCallback);
+        _level_manager->update(_registry, deltaTime, EnemiesCallback, bossAnimCallback, destroyCallback, powerUpCallback, despawnCallback);
     }
     if (_player_count_ref) {
         int count = _client_manager->getClientCount();

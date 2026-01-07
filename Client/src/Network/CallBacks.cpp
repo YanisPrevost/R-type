@@ -120,6 +120,21 @@ void ManageData::setOnFriendlyFireToggle(std::function<void(bool)> callback)
     _on_friendly_fire_toggle = callback;
 }
 
+void ManageData::setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback)
+{
+    _on_powerup_spawn = callback;
+}
+
+void ManageData::setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback)
+{
+    _on_powerup_collect = callback;
+}
+
+void ManageData::setOnPowerUpDespawn(std::function<void(int32_t)> callback)
+{
+    _on_powerup_despawn = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -230,4 +245,19 @@ void ManageClient::setOnErrorHandler(std::function<void(BINARY::ErrorCode, const
 void ManageClient::setOnFriendlyFireToggle(std::function<void(bool)> callback)
 {
     _data_manager->setOnFriendlyFireToggle(callback);
+}
+
+void ManageClient::setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback)
+{
+    _data_manager->setOnPowerUpSpawn(callback);
+}
+
+void ManageClient::setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback)
+{
+    _data_manager->setOnPowerUpCollect(callback);
+}
+
+void ManageClient::setOnPowerUpDespawn(std::function<void(int32_t)> callback)
+{
+    _data_manager->setOnPowerUpDespawn(callback);
 }

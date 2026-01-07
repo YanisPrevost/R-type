@@ -184,7 +184,8 @@ void Broadcaster::broadcastBossAnimationStart(int32_t boss_id)
 {
     std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeBossAnimationStart(boss_id);
     broadcastToAll(data);
-    std::cout << "[Broadcaster] Boss animation start broadcasted for boss ID: " << boss_id << std::endl;
+    if (_is_debug_mode)
+        std::cout << "[Broadcaster] Boss animation start broadcasted for boss ID: " << boss_id << std::endl;
 }
 
 void Broadcaster::broadcastFriendlyFireToggle(bool enabled)
@@ -193,5 +194,34 @@ void Broadcaster::broadcastFriendlyFireToggle(bool enabled)
     broadcastToAll(data);
     if (_is_debug_mode) {
         std::cout << "[Broadcaster] Friendly fire state broadcasted: " << (enabled ? "enabled" : "disabled") << std::endl;
+    }
+}
+void Broadcaster::broadcastPowerUpSpawn(int32_t id, float x, float y, uint8_t type)
+{
+    auto message = BINARY::BinaryProtocol::serializePowerUpSpawn(id, x, y, type);
+    broadcastToAll(message);
+
+    if (_is_debug_mode) {
+        std::cout << "[BROADCAST] PowerUp spawn: ID " << id << " Type " << (int)type << " at (" << x << ", " << y << ")" << std::endl;
+    }
+}
+
+void Broadcaster::broadcastPowerUpCollect(int32_t powerup_id, int32_t player_id)
+{
+    auto message = BINARY::BinaryProtocol::serializePowerUpCollect(powerup_id, player_id);
+    broadcastToAll(message);
+
+    if (_is_debug_mode) {
+        std::cout << "[BROADCAST] PowerUp collect: PowerUp " << powerup_id << " by Player " << player_id << std::endl;
+    }
+}
+
+void Broadcaster::broadcastPowerUpDespawn(int32_t id)
+{
+    auto message = BINARY::BinaryProtocol::serializePowerUpDespawn(id);
+    broadcastToAll(message);
+
+    if (_is_debug_mode) {
+        std::cout << "[BROADCAST] PowerUp despawn: ID " << id << std::endl;
     }
 }

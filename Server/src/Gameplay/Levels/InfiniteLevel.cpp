@@ -7,6 +7,7 @@
 
 #include "../../include/Gameplay/Levels/InfiniteLevel.hpp"
 #include "../../include/ECS/EntityFactory.hpp"
+#include "../../include/ECS/Systems.hpp"
 #include "../../../Common/Components.hpp"
 #include "ServerConfig.hpp"
 #include <iostream>
@@ -17,11 +18,13 @@ namespace Gameplay {
 
     InfiniteLevel::InfiniteLevel()
         : _nextEnemyId(10000),
+          _nextPowerUpId(50000),
           _totalEnemiesKilled(0),
           _lastBasicSpawnTime(0.0f),
           _lastFastSpawnTime(0.0f),
           _lastTankSpawnTime(0.0f),
           _lastBossSpawnTime(-30.0f),
+          _lastPowerUpSpawnTime(0.0f),
           _playerCount(1),
           _randomEngine(std::random_device{}()),
           _yDistribution(100.0f, 600.0f),
@@ -246,10 +249,12 @@ namespace Gameplay {
         }
     }
 
-    void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback, BroadcastEnemyDestroyCallback destroyCallback)
+    void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback, BroadcastEnemyDestroyCallback destroyCallback, BroadcastPowerUpSpawnCallback powerUpCallback, BroadcastPowerUpDespawnCallback despawnCallback)
     {
         updateBossAnimations(registry, currentTime, bossAnimCallback);
         spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
+        spawnPowerUps(registry, currentTime, powerUpCallback);
+        autoDespawnPowerUps(registry, currentTime, despawnCallback);
         const int MAX_ENEMIES = 20;
         if (countLivingEnemies(registry) >= MAX_ENEMIES) { return; }
         spawnRegularEnemies(registry, currentTime, broadcastCallback);
@@ -301,11 +306,13 @@ namespace Gameplay {
     void InfiniteLevel::reset()
     {
         _nextEnemyId = 10000;
+        _nextPowerUpId = 50000;
         _totalEnemiesKilled = 0;
         _lastBasicSpawnTime = 0.0f;
         _lastFastSpawnTime = 0.0f;
         _lastTankSpawnTime = 0.0f;
         _lastBossSpawnTime = 0.0f;
+        _lastPowerUpSpawnTime = 0.0f;
         _bossCorals.clear();
         std::cout << "[InfiniteLevel] Mode réinitialisé" << std::endl;
     }
@@ -354,6 +361,45 @@ namespace Gameplay {
                     }
                 }
             }
+        }
+    }
+
+    void InfiniteLevel::spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback)
+    {
+        float spawnInterval = 6.0f;
+
+        if (currentTime - _lastPowerUpSpawnTime < spawnInterval) {
+            return;
+        }
+        int spawnChance = _percentDistribution(_randomEngine);
+        if (spawnChance >= 60) {
+            return;
+        }
+        std::uniform_int_distribution<int> typeDistribution(1, 4);
+        uint8_t powerUpType = static_cast<uint8_t>(typeDistribution(_randomEngine));
+
+        std::uniform_real_distribution<float> xDistribution(50.0f, 1440.0f);
+        float spawnX = xDistribution(_randomEngine);
+        float spawnY = _yDistribution(_randomEngine);
+        // Créer l'entité power-up côté serveur
+        Components::PowerUpType type = static_cast<Components::PowerUpType>(powerUpType);
+        auto entity = EntityFactory::createPowerUp(registry, _nextPowerUpId, type, spawnX, spawnY);
+        if (registry.all_of<Components::PowerUpLifetime>(entity)) {
+            auto& lifetime = registry.get<Components::PowerUpLifetime>(entity);
+            lifetime.spawn_time = currentTime;
+        }
+        broadcastCallback(_nextPowerUpId, spawnX, spawnY, powerUpType);
+        std::cout << "[InfiniteLevel] Power-up spawned: Type " << (int)powerUpType << " at (" << spawnX << ", " << spawnY << ")" << std::endl;
+        _nextPowerUpId++;
+        _lastPowerUpSpawnTime = currentTime;
+    }
+
+    void InfiniteLevel::autoDespawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpDespawnCallback callback)
+    {
+        auto expired_powerups = Systems::PowerUpLifetimeSystem(registry, currentTime);
+        for (int32_t powerup_id : expired_powerups) {
+            std::cout << "[InfiniteLevel] Power-up despawned: ID " << powerup_id << std::endl;
+            callback(powerup_id);
         }
     }
 

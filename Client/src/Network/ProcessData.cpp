@@ -38,6 +38,9 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::RES_LOBBY_CREATED] = makeDataHandler([this](auto* data, auto len) { handleResLobbyCreated(data, len); });
     _message_handlers[BINARY::MessageType::ERROR_HANDLER] = makeDataHandler([this](auto* data, auto len) { handleErrorHandler(data, len); });
     _message_handlers[BINARY::MessageType::FRIENDLY_FIRE_TOGGLE] = makeDataHandler([this](auto* data, auto len) { handleFriendlyFireToggle(data, len); });
+    _message_handlers[BINARY::MessageType::POWERUP_SPAWN] = makeDataHandler([this](auto* data, auto len) { handlePowerUpSpawn(data, len); });
+    _message_handlers[BINARY::MessageType::POWERUP_COLLECT] = makeDataHandler([this](auto* data, auto len) { handlePowerUpCollect(data, len); });
+    _message_handlers[BINARY::MessageType::POWERUP_DESPAWN] = makeDataHandler([this](auto* data, auto len) { handlePowerUpDespawn(data, len); });
 }
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
@@ -438,5 +441,46 @@ void ManageData::handleFriendlyFireToggle(const uint8_t* data, size_t length)
 
     if (_on_friendly_fire_toggle) {
         _on_friendly_fire_toggle(enabled);
+    }
+}
+void ManageData::handlePowerUpSpawn(const uint8_t* data, size_t length)
+{
+    BINARY::PowerUpSpawnData spawnData = BINARY::BinaryProtocol::deserializePowerUpSpawn(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] POWERUP_SPAWN: ID " << spawnData.id 
+                  << " Type " << (int)spawnData.type 
+                  << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
+    }
+
+    if (_on_powerup_spawn) {
+        _on_powerup_spawn(spawnData.id, spawnData.x, spawnData.y, spawnData.type);
+    }
+}
+
+void ManageData::handlePowerUpCollect(const uint8_t* data, size_t length)
+{
+    BINARY::PowerUpCollectData collectData = BINARY::BinaryProtocol::deserializePowerUpCollect(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] POWERUP_COLLECT: PowerUp ID " << collectData.powerup_id 
+                  << " collected by Player " << collectData.player_id << std::endl;
+    }
+
+    if (_on_powerup_collect) {
+        _on_powerup_collect(collectData.powerup_id, collectData.player_id);
+    }
+}
+
+void ManageData::handlePowerUpDespawn(const uint8_t* data, size_t length)
+{
+    int32_t id = BINARY::BinaryProtocol::deserializePowerUpDespawn(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] POWERUP_DESPAWN: ID " << id << std::endl;
+    }
+
+    if (_on_powerup_despawn) {
+        _on_powerup_despawn(id);
     }
 }

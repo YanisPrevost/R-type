@@ -52,4 +52,7 @@ class Broadcaster {
         void broadcastGameInfo(const BINARY::GameInfoData& info);
         void broadcastBossAnimationStart(int32_t boss_id);
         void broadcastFriendlyFireToggle(bool enabled);
+        void broadcastPowerUpSpawn(int32_t id, float x, float y, uint8_t type);
+        void broadcastPowerUpCollect(int32_t powerup_id, int32_t player_id);
+        void broadcastPowerUpDespawn(int32_t id);
 };

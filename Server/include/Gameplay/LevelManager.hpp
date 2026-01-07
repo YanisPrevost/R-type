@@ -27,12 +27,13 @@ namespace Gameplay {
             LevelManager();
             ~LevelManager() = default;
             bool loadLevel();
-            void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
+            void update(entt::registry& registry, float deltaTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback = nullptr, BroadcastEnemyDestroyCallback destroyCallback = nullptr, BroadcastPowerUpSpawnCallback powerUpCallback = nullptr, BroadcastPowerUpDespawnCallback despawnCallback = nullptr);
             void updateEnemyShooting(entt::registry& registry, float deltaTime, RegisterMissileCallback registerCallback);
             void startLevel();
             void stopLevel();
             bool isLevelActive() const { return _levelActive; }
             int getCurrentLevelNumber() const { return _currentLevelNumber; }
+            float getLevelTime() const { return _totalTime - _levelStartTime; }
             bool hasLevel() const { return _currentLevel != nullptr; }
             InfiniteLevel* getCurrentLevel() { return _currentLevel.get(); }
             void resetCurrentLevel();

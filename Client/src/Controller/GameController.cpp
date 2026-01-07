@@ -92,6 +92,21 @@ void GameController::loadSharedResources()
         {4, &_toxic_coral_texture},
         {5, &_boss_texture}
     };
+    // Charger les textures de power-ups
+    if (!_powerup_heart_texture.loadFromFile("assets/power_up/heart.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/power_up/heart.png" << std::endl;
+    if (!_powerup_instant_kill_texture.loadFromFile("assets/power_up/instant_kill.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/power_up/instant_kill.png" << std::endl;
+    if (!_powerup_nuke_texture.loadFromFile("assets/power_up/nuke.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/power_up/nuke.png" << std::endl;
+    if (!_powerup_shield_texture.loadFromFile("assets/power_up/shield.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/power_up/shield.png" << std::endl;
+    _powerup_textures = {
+        {1, &_powerup_heart_texture},
+        {2, &_powerup_instant_kill_texture},
+        {3, &_powerup_nuke_texture},
+        {4, &_powerup_shield_texture}
+    };
 }
 
 void GameController::initMenus()

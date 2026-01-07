@@ -112,3 +112,35 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
 
     return entity;
 }
+
+entt::entity EntityFactory::createPowerUp(entt::registry& registry, int32_t networkId, Components::PowerUpType type, float x, float y)
+{
+    auto entity = registry.create();
+
+    registry.emplace<Components::Position>(entity, x, y);
+    registry.emplace<Components::NetworkId>(entity, networkId);
+    registry.emplace<Components::PowerUpTypeComponent>(entity, type);
+    registry.emplace<Components::PowerUp>(entity);
+
+    float lifetime = 8.0f; // Par défaut
+    switch (type) {
+        case Components::PowerUpType::Heart:
+            lifetime = 8.0f;
+            registry.emplace<Components::Hitbox>(entity, 40.0f, 40.0f); // 20x20 * 2
+            break;
+        case Components::PowerUpType::InstantKill:
+            lifetime = 5.0f;
+            registry.emplace<Components::Hitbox>(entity, 51.0f, 42.0f); // 17x14 * 3
+            break;
+        case Components::PowerUpType::Nuke:
+            lifetime = 3.0f;
+            registry.emplace<Components::Hitbox>(entity, 34.0f, 16.0f); // 17x8 * 2
+            break;
+        case Components::PowerUpType::Shield:
+            lifetime = 8.0f;
+            registry.emplace<Components::Hitbox>(entity, 32.0f, 32.0f); // 16x16 * 2
+            break;
+    }
+    registry.emplace<Components::PowerUpLifetime>(entity, 0.0f, lifetime);
+    return entity;
+}
