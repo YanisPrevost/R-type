@@ -34,7 +34,7 @@ class ManageData {
         std::function<void(const std::map<int, std::string>&)> _on_player_names_update;
         std::function<void(const std::string&)> _on_chat_message;
         std::function<void(const std::map<int, bool>&)> _on_ready_states_update;
-        std::function<void(int32_t)> _on_game_start;
+        std::function<void()> _on_game_start;
         std::function<void(int32_t id, float x, float y, int type, float vx)> _on_missile_spawn;
         std::function<void(int32_t id)> _on_missile_dispawn;
         std::function<void(int32_t id, float x, float y, uint8_t type)> _on_enemy_spawn;
@@ -119,7 +119,7 @@ class ManageData {
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
-        void setGameStartCallback(std::function<void(int32_t)> callback);
+        void setGameStartCallback(std::function<void()> callback);
         void setConnectionRefusedCallback(std::function<void()> callback);
         void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);

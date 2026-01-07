@@ -58,7 +58,7 @@ class ManageClient {
         void setPlayerNamesCallback(std::function<void(const std::map<int, std::string>&)> callback);
         void setChatMessageCallback(std::function<void(const std::string&)> callback);
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
-        void setGameStartCallback(std::function<void(int32_t)> callback);
+        void setGameStartCallback(std::function<void()> callback);
         void setConnectionRefusedCallback(std::function<void()> callback);
         void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);

@@ -22,11 +22,27 @@ namespace Gameplay {
           _lastFastSpawnTime(0.0f),
           _lastTankSpawnTime(0.0f),
           _lastBossSpawnTime(-30.0f),
+          _playerCount(1),
           _randomEngine(std::random_device{}()),
           _yDistribution(100.0f, 600.0f),
           _percentDistribution(0, 99)
     {
         std::cout << "[InfiniteLevel] Mode Infini initialisé" << std::endl;
+    }
+
+    void InfiniteLevel::setPlayerCount(int playerCount)
+    {
+        _playerCount = std::max(1, playerCount);
+    }
+
+    float InfiniteLevel::getDifficultyMultiplier() const
+    {
+        return 1.0f + (_playerCount - 1) * 0.4f;
+    }
+
+    int InfiniteLevel::getMaxEnemies() const
+    {
+        return std::min(50, static_cast<int>(30 * getDifficultyMultiplier()));
     }
 
     float InfiniteLevel::getSpawnInterval(float currentTime, float baseInterval) const
@@ -80,8 +96,9 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
-        // Spawn du Boss toutes les 60 secondes
-        if (currentTime - _lastBossSpawnTime >= 90.0f) {
+        float bossInterval = 90.0f - (_playerCount - 1) * 10.0f;
+        bossInterval = std::max(60.0f, bossInterval);
+        if (currentTime - _lastBossSpawnTime >= bossInterval) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
             float spawnX = 1920.0f;
@@ -107,7 +124,6 @@ namespace Gameplay {
             {600.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
             {850.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
             {1100.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
-            {1500.0f, ServerConfig::SPAWN_TOP_CORRAL_Y, Components::CoralOrientation::Down},
 
             {300.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
             {600.0f, ServerConfig::SPAWN_BOT_CORRAL_Y, Components::CoralOrientation::Up},
@@ -165,6 +181,11 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
+        const int MAX_ENEMIES = getMaxEnemies();
+        if (countLivingEnemies(registry) >= MAX_ENEMIES) {
+            return;
+        }
+
         float basicInterval = getSpawnInterval(currentTime, 4.0f);
 
         if (currentTime - _lastBasicSpawnTime >= basicInterval) {
@@ -190,6 +211,11 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
+        const int MAX_ENEMIES = getMaxEnemies();
+        if (countLivingEnemies(registry) >= MAX_ENEMIES) {
+            return;
+        }
+
         if (currentTime > 40.0f) {
             float fastInterval = getSpawnInterval(currentTime, 12.0f);
             if (currentTime - _lastFastSpawnTime >= fastInterval) {

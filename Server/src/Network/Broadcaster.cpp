@@ -113,9 +113,9 @@ void Broadcaster::broadcastReadyStates()
     );
 }
 
-void Broadcaster::broadcastGameStart(int32_t level)
+void Broadcaster::broadcastGameStart()
 {
-    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart(level);
+    std::vector<uint8_t> data = BINARY::BinaryProtocol::serializeGameStart();
     broadcastToAll(data);
 }
 

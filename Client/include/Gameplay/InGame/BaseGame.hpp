@@ -40,6 +40,10 @@ class BaseGame
         uint32_t _elapsed_time;
         int32_t _enemies_killed;
         sf::Text _info_text;
+        // Difficulty stars
+        sf::Texture _star_texture;
+        int _player_count;
+        std::vector<sf::Sprite> _star_sprites;
 
     public:
         BaseGame(unsigned int width, unsigned int height);
@@ -60,4 +64,8 @@ class BaseGame
         // Game info methods
         void updateGameInfo(uint32_t elapsed_time, int32_t enemies_killed);
         void renderGameInfo(sf::RenderWindow& window);
+        // Difficulty stars
+        void setPlayerCount(int player_count);
+        void initStars();
+        void renderDifficultyStars(sf::RenderWindow& window);
 };

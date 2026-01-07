@@ -29,6 +29,9 @@ void GameController::setupBasicCallbacks()
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, count]() {
             _player_count = count;
+            if (_game) {
+                _game->setPlayerCount(count);
+            }
         });
     });
 
@@ -114,10 +117,10 @@ void GameController::setupGameplayCallbacks()
         });
     });
 
-    _client.setGameStartCallback([this](int32_t level) {
+    _client.setGameStartCallback([this]() {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, level]() {
-            handleGameStart(level);
+        _pending_actions.push_back([this]() {
+            handleGameStart();
         });
     });
 

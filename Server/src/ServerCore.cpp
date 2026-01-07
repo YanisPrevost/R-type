@@ -168,6 +168,8 @@ void ServerCore::updateGameState(float deltaTime)
         auto destroyCallback = [this](int32_t id) {
             _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
         };
+        int playerCount = _client_manager->getClientCount();
+        _level_manager->setPlayerCount(playerCount);
         _level_manager->update(_registry, deltaTime, broadcastCallback, bossAnimCallback, destroyCallback);
     }
     if (_player_count_ref) {
@@ -188,7 +190,7 @@ void ServerCore::checkAndStartGame()
         }
         _level_manager->loadLevel();
         _level_manager->startLevel();
-        _message_handler->getBroadcaster()->broadcastGameStart(1);
+        _message_handler->getBroadcaster()->broadcastGameStart();
         {
             std::lock_guard<std::mutex> lock(g_console_mutex);
             std::cout << "[SERVER " << _port << "] La partie commence !" << std::endl;

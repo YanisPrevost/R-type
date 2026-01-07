@@ -35,7 +35,7 @@ void ManageData::setReadyStatesCallback(std::function<void(const std::map<int, b
     _on_ready_states_update = callback;
 }
 
-void ManageData::setGameStartCallback(std::function<void(int32_t)> callback)
+void ManageData::setGameStartCallback(std::function<void()> callback)
 {
     _on_game_start = callback;
 }
@@ -147,7 +147,7 @@ void ManageClient::setReadyStatesCallback(std::function<void(const std::map<int,
     _data_manager->setReadyStatesCallback(callback);
 }
 
-void ManageClient::setGameStartCallback(std::function<void(int32_t)> callback)
+void ManageClient::setGameStartCallback(std::function<void()> callback)
 {
     _data_manager->setGameStartCallback(callback);
 }

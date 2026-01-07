@@ -7,7 +7,7 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0), _player_count(1)
 {
     loadFont();
     _background.load({
@@ -18,12 +18,15 @@ BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(widt
     _background.setLayerSpeed(1, 200);
     initializeDeathScreen();
 
-    // Initialiser le texte d'information
     _info_text.setFont(_retro);
     _info_text.setCharacterSize(20);
     _info_text.setFillColor(sf::Color::White);
     _info_text.setOutlineColor(sf::Color::Black);
     _info_text.setOutlineThickness(2);
+    if (!_star_texture.loadFromFile("assets/Decor/star.png")) {
+        std::cerr << "[ERROR] Impossible de charger assets/Decor/star.png" << std::endl;
+    }
+    initStars();
 }
 
 void BaseGame::loadFont()
@@ -154,5 +157,46 @@ void BaseGame::renderGameInfo(sf::RenderWindow& window)
     _info_text.setPosition(1920 - bounds.width - 30, 30);
 
     window.draw(_info_text);
+    window.setView(originalView);
+}
+
+void BaseGame::setPlayerCount(int player_count)
+{
+    if (_player_count != player_count) {
+        _player_count = player_count;
+        initStars();
+    }
+}
+
+void BaseGame::initStars()
+{
+    _star_sprites.clear();
+    float star_scale = 40.0f / 165.0f;
+    for (int i = 0; i < _player_count; ++i) {
+        sf::Sprite star;
+        star.setTexture(_star_texture);
+        star.setScale(star_scale, star_scale);
+        _star_sprites.push_back(star);
+    }
+}
+
+void BaseGame::renderDifficultyStars(sf::RenderWindow& window)
+{
+    if (_star_sprites.empty())
+        return;
+    sf::View originalView = window.getView();
+    sf::View uiView(sf::FloatRect(0, 0, 1920, 1080));
+    window.setView(uiView);
+
+    sf::Vector2f textPos = _info_text.getPosition();
+    sf::FloatRect textBounds = _info_text.getLocalBounds();
+    float start_x = textPos.x;
+    float start_y = textPos.y + textBounds.height + 15.0f;
+    float star_spacing = 45.0f;
+
+    for (size_t i = 0; i < _star_sprites.size(); ++i) {
+        _star_sprites[i].setPosition(start_x + i * star_spacing, start_y);
+        window.draw(_star_sprites[i]);
+    }
     window.setView(originalView);
 }

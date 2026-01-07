@@ -43,15 +43,18 @@ namespace Gameplay {
             float _lastFastSpawnTime;
             float _lastTankSpawnTime;
             float _lastBossSpawnTime;
+            int _playerCount;
 
             std::map<int32_t, std::vector<int32_t>> _bossCorals;
             mutable std::mt19937 _randomEngine;
             mutable std::uniform_real_distribution<float> _yDistribution;
             mutable std::uniform_int_distribution<int> _percentDistribution;
 
+            float getDifficultyMultiplier() const;
             float getSpawnInterval(float currentTime, float baseInterval) const;
             float getEnemySpeed(float currentTime, float baseSpeed) const;
             uint8_t selectEnemyType(float currentTime) const;
+            int getMaxEnemies() const;
 
             void updateBossAnimations(entt::registry& registry, float currentTime, BroadcastBossAnimationCallback bossAnimCallback);
             void spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
@@ -72,6 +75,7 @@ namespace Gameplay {
             void reset();
             void onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
             int getEnemiesKilled() const { return _totalEnemiesKilled; }
+            void setPlayerCount(int playerCount);
     };
 
 } // namespace Gameplay

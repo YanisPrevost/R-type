@@ -193,7 +193,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeChatMessage(const std::string& message);
         static std::vector<uint8_t> serializeReady(bool ready);
         static std::vector<uint8_t> serializeReadyPlayers(const std::vector<PlayerReadyState>& players);
-        static std::vector<uint8_t> serializeGameStart(int32_t level);
+        static std::vector<uint8_t> serializeGameStart();
         static std::vector<uint8_t> serializeConnectionRefused();
         static std::vector<uint8_t> serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx);
         static std::vector<uint8_t> serializeMissileDispawn(int32_t id);
@@ -226,7 +226,7 @@ class BinaryProtocol {
         static std::string deserializeChatMessage(const uint8_t* data, size_t length);
         static bool deserializeReady(const uint8_t* data, size_t length);
         static std::vector<PlayerReadyState> deserializeReadyPlayers(const uint8_t* data, size_t length);
-        static int32_t deserializeGameStart(const uint8_t* data, size_t length);
+        static void deserializeGameStart(const uint8_t* data, size_t length);
         static MissileSpawnData deserializeMissileSpawn(const uint8_t* data, size_t length);
         static int32_t deserializeMissileDispawn(const uint8_t* data, size_t length);
         static EnemySpawnData deserializeEnemySpawn(const uint8_t* data, size_t length);

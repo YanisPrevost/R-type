@@ -131,11 +131,10 @@ std::vector<uint8_t> BinaryProtocol::serializeReadyPlayers(const std::vector<Pla
     return buffer;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeGameStart(int32_t level)
+std::vector<uint8_t> BinaryProtocol::serializeGameStart()
 {
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::GAME_START));
-    writeInt32(buffer, level);
     return buffer;
 }
 

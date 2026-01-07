@@ -148,13 +148,12 @@ std::vector<PlayerReadyState> BinaryProtocol::deserializeReadyPlayers(const uint
     return players;
 }
 
-int32_t BinaryProtocol::deserializeGameStart(const uint8_t* data, size_t length)
+void BinaryProtocol::deserializeGameStart(const uint8_t* data, size_t length)
 {
-    if (length < 5) {  // 1 byte type + 4 bytes level
+    (void)data;
+    if (length < 1) {
         throw std::runtime_error("Invalid GAME_START message: too short");
     }
-    size_t offset = 1;  // Skip message type
-    return readInt32(data, offset);
 }
 
 MissileSpawnData BinaryProtocol::deserializeMissileSpawn(const uint8_t* data, size_t length)

@@ -6,17 +6,15 @@
 */
 
 #include "../../include/Controller/GameController.hpp"
+#include "../../include/Gameplay/InGame/GameView.hpp"
 #include "../../include/ECS/Components.hpp"
 
-void GameController::handleGameStart(int32_t level)
+void GameController::handleGameStart()
 {
-    std::cout << "[GAME] Starting Level " << level << std::endl;
+    std::cout << "[GAME] Starting Infinite Mode" << std::endl;
     _current_state = GAME_PLAY;
-    if (level == 1) {
-        _game = std::make_unique<Level1>(1920, 1080);
-    } else {
-        // _game = std::make_unique<Level2>(_window_width, _window_height); // Default to Level1 for now
-    }
+    _game = std::make_unique<GameView>(1920, 1080);
+    _game->setPlayerCount(_player_count);
 }
 
 void GameController::handleGameEvents(const sf::Event& event, sf::RenderWindow& window)

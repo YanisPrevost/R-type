@@ -23,7 +23,7 @@ set(CLIENT_SOURCES
     src/Gameplay/Menus/Connect/ConnectMenu.cpp
     src/Gameplay/Menus/Lobby/LobbyMenu.cpp
     src/Gameplay/InGame/BaseGame.cpp
-    src/Gameplay/InGame/Level1.cpp
+    src/Gameplay/InGame/InfiniteLevel.cpp
     src/Gameplay/InGame/BackgroundParallax.cpp
     src/Elements/Button.cpp
     src/Elements/TextInputField.cpp

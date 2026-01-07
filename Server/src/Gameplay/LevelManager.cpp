@@ -73,6 +73,13 @@ namespace Gameplay {
         }
     }
 
+    void LevelManager::setPlayerCount(int playerCount)
+    {
+        if (_currentLevel) {
+            _currentLevel->setPlayerCount(playerCount);
+        }
+    }
+
     BINARY::GameInfoData LevelManager::getGameInfo() const
     {
         BINARY::GameInfoData info;

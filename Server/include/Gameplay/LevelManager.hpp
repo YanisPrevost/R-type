@@ -36,6 +36,7 @@ namespace Gameplay {
             bool hasLevel() const { return _currentLevel != nullptr; }
             InfiniteLevel* getCurrentLevel() { return _currentLevel.get(); }
             void resetCurrentLevel();
+            void setPlayerCount(int playerCount);
             BINARY::GameInfoData getGameInfo() const;
         };
 

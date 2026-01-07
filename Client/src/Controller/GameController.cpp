@@ -106,7 +106,7 @@ void GameController::initMenus()
     _server_list_menu = std::make_unique<ServerListMenu>(1920, 1080, _client);
     _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);
     _lobby_menu->setClient(&_client);
-    _game = std::make_unique<Level1>(1920, 1080);
+    _game = std::make_unique<GameView>(1920, 1080);
 }
 
 void GameController::handleEvents()

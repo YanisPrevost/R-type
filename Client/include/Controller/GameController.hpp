@@ -22,7 +22,7 @@
 #include "../Gameplay/Menus/LobbyMenu.hpp"
 #include "../Gameplay/Menus/ServerListMenu.hpp"
 #include "../Gameplay/InGame/BaseGame.hpp"
-#include "../Gameplay/InGame/Level1.hpp"
+#include "../Gameplay/InGame/GameView.hpp"
 #include "../ECS/ECSManager.hpp"
 #include "../Utils/DebugHUD.hpp"
 #include <mutex>
@@ -131,7 +131,7 @@ class GameController {
 
         // Game event handler (Level gameplay)
         void handleGameEvents(const sf::Event& event, sf::RenderWindow& window);
-        void handleGameStart(int32_t level);
+        void handleGameStart();
 
         // Player input handling
         void handlePlayerInput();

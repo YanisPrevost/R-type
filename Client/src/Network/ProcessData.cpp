@@ -180,13 +180,13 @@ void ManageData::handleReadyPlayers(const uint8_t* data, size_t length)
 }
 void ManageData::handleGameStart(const uint8_t* data, size_t length)
 {
-    int32_t level = BINARY::BinaryProtocol::deserializeGameStart(data, length);
+    BINARY::BinaryProtocol::deserializeGameStart(data, length);
 
     if (_is_debug_mode) {
-        std::cout << "[CLIENT] GAME_START: Level " << level << std::endl;
+        std::cout << "[CLIENT] GAME_START: Infinite Mode" << std::endl;
     }
     if (_on_game_start) {
-        _on_game_start(level);
+        _on_game_start();
     }
 }
 
