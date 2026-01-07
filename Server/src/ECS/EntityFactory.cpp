@@ -40,18 +40,18 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
             registry.emplace<Components::Hitbox>(missile, 32.0f, 12.0f); // 16x6 * 2
             break;
         case Components::M_Type::Rocket:
-            speed = 800.0f;
-            dmg = 70;
+            speed = 1000.0f;
+            dmg = 60;
             registry.emplace<Components::Hitbox>(missile, 60.0f, 18.0f); // 20x6 * 3
             break;
         case Components::M_Type::Heavy:
-            speed = 1000.0f;
+            speed = 1150.0f;
             dmg = 100;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 24.0f); // 16x12 * 2
             break;
         case Components::M_Type::BossMissile:
             speed = 600.0f;
-            dmg = 100;
+            dmg = 120;
             registry.emplace<Components::Hitbox>(missile, 92.0f, 96.0f); // 23x24 * 4
             break;
     }
@@ -87,7 +87,7 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
         case Components::EnemyType::Fast:
             registry.emplace<Components::Health>(entity, 60);
             registry.emplace<Components::Hitbox>(entity, 82.5f, 85.0f); // 33x34 * 2.5
-            registry.emplace<Components::Shooter>(entity, 2.4f, Components::M_Type::Rocket);
+            registry.emplace<Components::Shooter>(entity, 2.5f, Components::M_Type::Rocket);
             break;
         case Components::EnemyType::Tank:
             registry.emplace<Components::Health>(entity, 100);
@@ -102,9 +102,9 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
             registry.emplace<Components::CoralOrientationComponent>(entity, coralOrientation);
             break;
         case Components::EnemyType::Boss:
-            registry.emplace<Components::Health>(entity, 300);
+            registry.emplace<Components::Health>(entity, 500);
             registry.emplace<Components::Hitbox>(entity, 90.0f, 90.0f, 180.0f, 235.0f); // 36x36 à (72,94) * 2.5 scale
-            registry.emplace<Components::Damage>(entity, 20);
+            registry.emplace<Components::Damage>(entity, 100);
             registry.emplace<Components::Shooter>(entity, 4.0f, Components::M_Type::BossMissile);
             registry.emplace<Components::BossSpawnProtection>(entity, 0.0f, 5.0f);
             break;
