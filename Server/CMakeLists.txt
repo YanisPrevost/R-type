@@ -25,6 +25,7 @@ set(SERVER_SOURCES
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/Serialize.cpp
     ${CMAKE_SOURCE_DIR}/Common/Deserialize.cpp
+    ${CMAKE_SOURCE_DIR}/Common/UdpNetworkManager.cpp
 )
 
 add_executable(r-type_server ${SERVER_SOURCES})
