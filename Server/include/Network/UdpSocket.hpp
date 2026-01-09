@@ -8,16 +8,16 @@
 #pragma once
 
 #include <string>
+#include <memory>
 #include <cstring>
 #include <iostream>
-#include "NetworkSocket.hpp"
+#include "UdpNetworkManager.hpp"
 
 #define BUFFER_SIZE 1024
 
 class UdpSocket {
     private:
-        NetworkSocket::socket_t _socket;
-        struct sockaddr_in _address;
+        std::unique_ptr<UdpNetworkManager> _network_manager;
         int _port;
 
     public:
@@ -27,6 +27,6 @@ class UdpSocket {
         ssize_t receiveFrom(char* buffer, size_t buffer_size, struct sockaddr_in& client_addr, socklen_t& addr_len);
         void sendTo(const char* data, size_t length, const struct sockaddr_in& client_addr, socklen_t addr_len);
 
-        int getSocket() const { return _socket; }
+        int getSocket() const { return _network_manager->getSocket(); }
         int getPort() const { return _port; }
 };

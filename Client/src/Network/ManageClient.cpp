@@ -8,10 +8,9 @@
 #include "../../include/Network/ManageClient.hpp"
 
 ManageClient::ManageClient(bool debug_mode)
-    : _sock(-1), _running(false), _connected(false), _client_id(-1), _is_debug_mode(debug_mode)
+    : _running(false), _connected(false), _client_id(-1), _is_debug_mode(debug_mode)
 {
-    NetworkSocket::initializeNetworking();
-    _server_addr_len = sizeof(_server_addr);
+    _network_manager = std::make_unique<UdpNetworkManager>(debug_mode);
     _data_manager = std::make_unique<ManageData>(_connected, _client_id, debug_mode);
 }
 
@@ -26,15 +25,12 @@ void ManageClient::connectToServer(const std::string& ip, int port)
     _server_ip = ip;
     _server_port = port;
 
-    _sock = NetworkSocket::createUdpSocket();
+    _network_manager = std::make_unique<UdpNetworkManager>(_is_debug_mode);
 
-    memset(&_server_addr, 0, sizeof(_server_addr));
-    _server_addr.sin_family = AF_INET;
-    _server_addr.sin_port = htons(_server_port);
-
-    if (inet_pton(AF_INET, _server_ip.c_str(), &_server_addr.sin_addr) <= 0) {
-        NetworkSocket::closeSocket(_sock);
-        throw std::runtime_error("Adresse IP invalide");
+    try {
+        _network_manager->setDestination(ip, port);
+    } catch (const std::exception& e) {
+        throw std::runtime_error("Erreur lors de la configuration de la destination: " + std::string(e.what()));
     }
 
     if (_data_manager) {
@@ -50,25 +46,18 @@ void ManageClient::connectToServer(const std::string& ip, int port)
 
 void ManageClient::sendBinaryMessage(const std::vector<uint8_t>& data)
 {
-    ssize_t bytes_sent = sendto(_sock, reinterpret_cast<const char*>(data.data()), data.size(), 0,
-        (struct sockaddr*)&_server_addr, _server_addr_len);
-    if (bytes_sent < 0) {
-        std::cerr << "[CLIENT] Erreur lors de l'envoi: " << NetworkSocket::getLastErrorMessage() << std::endl;
-    }
+    _network_manager->send(data);
 }
 
 void ManageClient::receiveData()
 {
     char buffer[BUFFER_SIZE];
-    memset(buffer, 0, BUFFER_SIZE);
 
-    ssize_t bytes_received = recvfrom(_sock, buffer, BUFFER_SIZE - 1, 0, nullptr, nullptr);
+    ssize_t bytes_received = _network_manager->receive(buffer, BUFFER_SIZE);
     if (bytes_received < 0) {
-        std::cerr << "[CLIENT] Erreur lors de la réception: " << NetworkSocket::getLastErrorMessage() << std::endl;
         return;
     }
     if (bytes_received > 0) {
-        buffer[bytes_received] = '\0';
         _data_manager->handleReceivedData(buffer, bytes_received);
     }
 }
@@ -76,22 +65,7 @@ void ManageClient::receiveData()
 void ManageClient::networkLoop()
 {
     while (_running) {
-        struct timeval tv;
-        tv.tv_sec = 0;
-        tv.tv_usec = 100000;
-        fd_set readfds;
-        FD_ZERO(&readfds);
-        FD_SET(_sock, &readfds);
-
-        int activity = select(_sock + 1, &readfds, nullptr, nullptr, &tv);
-        if (activity < 0) {
-            std::cerr << "[CLIENT] Erreur select: " << NetworkSocket::getLastErrorMessage() << std::endl;
-            break;
-        }
-        if (activity == 0) {
-            continue;
-        }
-        if (FD_ISSET(_sock, &readfds)) {
+        if (_network_manager->waitForData(100)) {
             receiveData();
         }
     }
@@ -110,10 +84,7 @@ void ManageClient::stop()
     if (_network_thread.joinable()) {
         _network_thread.join();
     }
-    if (NetworkSocket::isValid(_sock)) {
-        NetworkSocket::closeSocket(_sock);
-        _sock = NetworkSocket::INVALID_SOCKET_VALUE;
-    }
+    _network_manager->close();
     std::cout << "[CLIENT] Déconnecté" << std::endl;
 }
 

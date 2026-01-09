@@ -169,7 +169,7 @@ bool UdpNetworkManager::waitForData(int timeout_ms)
     if (activity == 0) {
         return false;
     }
-    return FD_ISSET(_socket, &readfds);
+     return FD_ISSET(_socket, &readfds);
 }
 
 void UdpNetworkManager::close()

@@ -15,18 +15,16 @@
 #include <memory>
 #include <vector>
 #include <cstdint>
-#include "NetworkSocket.hpp"
+#include "UdpNetworkManager.hpp"
 #include "ManageData.hpp"
 
 #define BUFFER_SIZE 1024
 
 class ManageClient {
     private:
-        NetworkSocket::socket_t _sock;
+        std::unique_ptr<UdpNetworkManager> _network_manager;
         std::string _server_ip;
         int _server_port;
-        struct sockaddr_in _server_addr;
-        socklen_t _server_addr_len;
         std::atomic<bool> _running;
         std::atomic<bool> _connected;
         std::thread _network_thread;
