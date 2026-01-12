@@ -100,9 +100,9 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
-        float bossInterval = 90.0f - (_playerCount - 1) * 10.0f;
+        float bossInterval = 10.0f - (_playerCount - 1) * 10.0f;
         bossInterval = std::max(60.0f, bossInterval);
-        if (currentTime - _lastBossSpawnTime >= bossInterval) {
+        if (currentTime >= 15.0f && _lastBossSpawnTime < 0.0f) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
             float spawnX = 1920.0f;
@@ -167,7 +167,6 @@ namespace Gameplay {
 
     void InfiniteLevel::destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback)
     {
-        // int totalDestroyed = 0;
         auto coral_view = registry.view<Components::Enemy, Components::EnemyTypeComponent, Components::NetworkId>();
         std::vector<std::pair<entt::entity, int32_t>> coralsToDestroy;
         for (auto coralEntity : coral_view) {
@@ -182,7 +181,6 @@ namespace Gameplay {
                 destroyCallback(netId);
             }
             registry.destroy(coralEntity);
-            // totalDestroyed++;
         }
         _bossCorals.clear();
     }

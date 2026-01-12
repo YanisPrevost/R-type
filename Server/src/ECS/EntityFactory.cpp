@@ -125,7 +125,6 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
             registry.emplace<Components::Shooter>(entity, 2.0f, Components::M_Type::Boss2Missile);
             break;
     }
-
     return entity;
 }
 
