@@ -263,8 +263,6 @@ namespace Systems {
         }
         for (auto laser_entity : lasers_to_destroy) {
             if (_registry.valid(laser_entity)) {
-                if (auto net_id = _registry.try_get<Components::NetworkId>(laser_entity)) {
-                }
                 _registry.destroy(laser_entity);
             }
         }
