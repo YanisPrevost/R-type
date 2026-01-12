@@ -6,18 +6,19 @@
 */
 
 #ifdef _WIN32
-#ifdef __MINGW64__
+    #ifdef __MINGW64__
 
-typedef long long jmp_buf[16];
+    typedef long long jmp_buf[16];
 
-extern "C" {
-    int __attribute__((used)) _setjmp_impl(jmp_buf env)
-    {
-        return 0;
+    extern "C" {
+        int __attribute__((used)) _setjmp_impl(jmp_buf env)
+        {
+            (void)env;  // Suppress unused parameter warning
+            return 0;
+        }
+        asm(".global _setjmp\n\t"
+            ".set _setjmp, _setjmp_impl");
     }
-    asm(".global _setjmp\n\t"
-        ".set _setjmp, _setjmp_impl");
-}
 
-#endif
+    #endif
 #endif

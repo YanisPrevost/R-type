@@ -31,15 +31,11 @@ void GameController::handleMainMenuEvents(const sf::Event& event)
         } else if (action == 3) {
             _window.close();
         } else if (action == 4) {
-#ifdef AUDIO_ENABLED
             _music_manager.setMenuVolume(std::min(_music_manager.getMenuVolume() + 2.f, 100.f));
             _settings_menu->setVolumeText(_music_manager.getMenuVolume());
-#endif
         } else if (action == 5) {
-#ifdef AUDIO_ENABLED
             _music_manager.setMenuVolume(std::max(_music_manager.getMenuVolume() - 2.f, 0.f));
             _settings_menu->setVolumeText(_music_manager.getMenuVolume());
-#endif
         }
     }
     if (event.type == sf::Event::MouseMoved) {
@@ -59,15 +55,11 @@ void GameController::handleSettingsMenuEvents(const sf::Event& event)
         if (action == 1) {
             _current_state = MAIN_MENU;
         } else if (action == 2) {
-#ifdef AUDIO_ENABLED
             _music_manager.setMenuVolume(std::min(_music_manager.getMenuVolume() + 2.f, 100.f));
             _settings_menu->setVolumeText(_music_manager.getMenuVolume());
-#endif
         } else if (action == 3) {
-#ifdef AUDIO_ENABLED
             _music_manager.setMenuVolume(std::max(_music_manager.getMenuVolume() - 2.f, 0.f));
             _settings_menu->setVolumeText(_music_manager.getMenuVolume());
-#endif
         } else if (action == 6) {
             changeWindowRatio(16.f, 9.f, 768);
         } else if (action == 7) {

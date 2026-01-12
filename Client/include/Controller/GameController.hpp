@@ -3,7 +3,6 @@
 ** R-Type
 ** File description:
 ** GameController.hpp
-#if !defined(_WIN32) || !defined(__MINGW64__)
 */
 
 #pragma once
@@ -11,7 +10,6 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Audio.hpp>
-#define AUDIO_ENABLED
 #include <memory>
 #include <map>
 #include "../Network/ManageClient.hpp"
@@ -50,13 +48,11 @@ class GameController {
         sf::Image _icon;
         sf::Clock _input_clock;
         GameState _current_state;
-#ifdef AUDIO_ENABLED
         MusicManager _music_manager;
         sf::SoundBuffer _menu_select_buffer;
         sf::SoundBuffer _menu_hover_buffer;
         sf::Sound _menu_select_sound;
         sf::Sound _menu_hover_sound;
-#endif
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;

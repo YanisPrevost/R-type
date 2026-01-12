@@ -118,11 +118,7 @@ void GameController::loadSharedResources()
 void GameController::initMenus()
 {
     _home_menu = std::make_unique<HomeMenu>(1920, 1080);
-#ifdef AUDIO_ENABLED
     _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, _music_manager);
-#else
-    _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, nullptr);
-#endif
     _connect_menu = std::make_unique<ConnectMenu>(1920, 1080);
     _server_list_menu = std::make_unique<ServerListMenu>(1920, 1080, _client);
     _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);

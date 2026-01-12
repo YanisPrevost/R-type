@@ -57,13 +57,14 @@ if(NOT SFML_FOUND)
     
     # Configure SFML build options
     set(BUILD_SHARED_LIBS FALSE)
-    # Disable audio on Windows with MinGW due to incompatible prebuilt libraries
-    if(WIN32 AND MINGW)
-        set(SFML_BUILD_AUDIO FALSE)
-    else()
-        set(SFML_BUILD_AUDIO TRUE)
-    endif()
+    # Enable audio for Windows as well
+    set(SFML_BUILD_AUDIO TRUE)
     set(SFML_BUILD_NETWORK FALSE)
+    # Disable FLAC on Windows MinGW due to incompatibility with newer MinGW versions
+    if(WIN32 AND MINGW)
+        set(SFML_USE_SYSTEM_DEPS FALSE)
+        # We'll use Vorbis/Ogg instead of FLAC
+    endif()
     
     FetchContent_MakeAvailable(SFML)
     

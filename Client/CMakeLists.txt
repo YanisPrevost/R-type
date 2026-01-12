@@ -42,6 +42,7 @@ set(CLIENT_SOURCES
 # Add stub for MinGW compatibility
 if(WIN32 AND MINGW)
     list(APPEND CLIENT_SOURCES src/setjmp_stub.cpp)
+    list(APPEND CLIENT_SOURCES src/iob_func_stub.cpp)
 endif()
 
 add_executable(r-type_client ${CLIENT_SOURCES})
@@ -58,18 +59,31 @@ target_link_libraries(r-type_client PRIVATE
     sfml-graphics
     sfml-window
     sfml-system
+    sfml-audio
 )
-
-# Link audio only if available (not on Windows MinGW)
-if(TARGET sfml-audio)
-    target_link_libraries(r-type_client PRIVATE sfml-audio)
-endif()
 
 if(WIN32)
     # Windows: link with Winsock
     target_link_libraries(r-type_client PRIVATE ws2_32)
+    
+    # Workaround for FLAC library compatibility issues with newer MinGW
+    # The __imp___iob_func symbol is missing in MinGW 15+
+    if(MINGW)
+        target_link_options(r-type_client PRIVATE 
+            -Wl,--allow-multiple-definition
+            -Wl,--defsym,__imp___iob_func=__iob_func
+        )
+    endif()
 
-    # Copy DLLs on Windows
+    # Copy OpenAL DLL for audio support
+    add_custom_command(TARGET r-type_client POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_BINARY_DIR}/_deps/sfml-src/extlibs/bin/x64/openal32.dll"
+        $<TARGET_FILE_DIR:r-type_client>
+        COMMENT "Copying OpenAL32.dll for audio support..."
+    )
+    
+    # Copy SFML DLLs if building shared libraries
     if(BUILD_SHARED_LIBS)
         add_custom_command(TARGET r-type_client POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -96,6 +110,16 @@ endif()
 set_target_properties(r-type_client PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
+
+# Copy assets directory to build/bin for Windows (so the executable can find assets)
+if(WIN32)
+    add_custom_command(TARGET r-type_client POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/assets"
+        "${CMAKE_BINARY_DIR}/bin/assets"
+        COMMENT "Copying assets directory to build/bin..."
+    )
+endif()
 
 # Copy executable to project root after build (Linux/macOS only)
 if(UNIX)

@@ -8,10 +8,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#if !defined(_WIN32) || !defined(__MINGW64__)
-    #include <SFML/Audio.hpp>
-    #define AUDIO_ENABLED
-#endif
+#include <SFML/Audio.hpp>
 #include <string>
 #include <vector>
 #include <memory>

@@ -31,7 +31,6 @@ Button::Button(const std::string& textureFile,
     if (_size.x > 0 && _size.y > 0) {
         _sprite.setScale(_size.x / _texture.getSize().x, _size.y / _texture.getSize().y);
     }
-#ifdef AUDIO_ENABLED
     if (!clickSoundFile.empty()) {
         if (!_click_buffer.loadFromFile(clickSoundFile)) {
             std::cerr << "Erreur: impossible de charger click sound " << clickSoundFile << std::endl;
@@ -44,7 +43,6 @@ Button::Button(const std::string& textureFile,
         }
         _hover_sound.setBuffer(_hover_buffer);
     }
-#endif
 }
 
 void Button::render(sf::RenderWindow& window)
@@ -57,9 +55,7 @@ void Button::render(sf::RenderWindow& window)
 bool Button::isClicked(int x, int y)
 {
     if (_is_visible && isHovered(x, y)) {
-#ifdef AUDIO_ENABLED
         _click_sound.play();
-#endif
     }
     if (!_is_visible) {
         return false;
@@ -76,9 +72,7 @@ void Button::applyHover(bool hover)
 {
     if (hover) {
         if (!_is_hovered && _hover_texture.getSize().x > 0) {
-#ifdef AUDIO_ENABLED
             _hover_sound.play();
-#endif
         }
         _is_hovered = true;
         _sprite.setTexture(_hover_texture);
