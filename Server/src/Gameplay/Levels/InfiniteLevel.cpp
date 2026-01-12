@@ -149,7 +149,7 @@ namespace Gameplay {
 
     void InfiniteLevel::destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback)
     {
-        int totalDestroyed = 0;
+        // int totalDestroyed = 0;
         auto coral_view = registry.view<Components::Enemy, Components::EnemyTypeComponent, Components::NetworkId>();
         std::vector<std::pair<entt::entity, int32_t>> coralsToDestroy;
         for (auto coralEntity : coral_view) {
@@ -164,7 +164,7 @@ namespace Gameplay {
                 destroyCallback(netId);
             }
             registry.destroy(coralEntity);
-            totalDestroyed++;
+            // totalDestroyed++;
         }
         _bossCorals.clear();
     }
