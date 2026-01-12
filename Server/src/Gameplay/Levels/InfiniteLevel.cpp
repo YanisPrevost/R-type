@@ -366,11 +366,11 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback)
     {
-        float spawnInterval = 15.0f;
+        float spawnInterval = 5.0f;
 
         if (currentTime - _lastPowerUpSpawnTime < spawnInterval) { return; }
         int spawnChance = _percentDistribution(_randomEngine);
-        if (spawnChance >= 40) { return; }
+        if (spawnChance >= 80) { return; }
         std::uniform_int_distribution<int> typeDistribution(1, 4);
         uint8_t powerUpType = static_cast<uint8_t>(typeDistribution(_randomEngine));
         std::uniform_real_distribution<float> xDistribution(100.0f, 1440.0f);

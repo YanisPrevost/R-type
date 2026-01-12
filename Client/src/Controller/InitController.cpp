@@ -215,6 +215,10 @@ void GameController::setupGameplayCallbacks()
 
             // Appliquer les effets visuels selon le type
             if (powerup_type == Components::PowerUpType::Heart) {
+                if (registry.all_of<Components::Health>(player_entity)) {
+                    auto& health = registry.get<Components::Health>(player_entity);
+                    health.current = std::min(health.current + 100, health.max);
+                }
                 if (!registry.any_of<Components::FlashEffect>(player_entity)) {
                     registry.emplace<Components::FlashEffect>(player_entity, 0.3f, sf::Color::Green);
                 }
