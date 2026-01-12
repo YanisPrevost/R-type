@@ -30,8 +30,9 @@ namespace Components {
         Basic = 1, // SPACE
         Rocket = 2,  // A
         Heavy = 3,  // E
-        BossMissile = 4,  // Missile du boss
-        Laser = 5  // R - Laser traversant
+        BossMissile = 4,  // Missile du boss 1
+        Laser = 5,  // R - Laser traversant
+        Boss2Missile = 6  // Missile du boss 2
     };
 
     struct Missile_type {
@@ -93,7 +94,8 @@ namespace Components {
         Fast = 2,       // Ennemi rapide
         Tank = 3,       // Ennemi résistant
         ToxicCoral = 4, // Corail toxique
-        Boss = 5        // Boss de niveau
+        Boss = 5,       // Boss de niveau 1
+        Boss2 = 6       // Boss de niveau 2
     };
 
     struct EnemyTypeComponent {

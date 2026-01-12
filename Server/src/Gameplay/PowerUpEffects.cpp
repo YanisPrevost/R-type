@@ -67,7 +67,7 @@ namespace Systems {
 
                 for (auto enemy_entity : enemy_view) {
                     const auto& enemy_type = enemy_view.get<Components::EnemyTypeComponent>(enemy_entity);
-                    if (enemy_type.type != Components::EnemyType::Boss) {
+                    if (enemy_type.type != Components::EnemyType::Boss && enemy_type.type != Components::EnemyType::Boss2) {
                         enemies_to_destroy.push_back(enemy_entity);
                     }
                 }

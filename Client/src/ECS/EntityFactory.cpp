@@ -125,12 +125,19 @@ namespace EntityFactory {
             sprite.scale = 1.7486f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
             registry.emplace<Components::LaserLifetime>(entity, 0.0f, 1.0f);
+        } else if (type == 6) {
+            sprite.total_frames = 8;
+            sprite.frame_width = 96;
+            sprite.frame_height = 8;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 96, 8));
+            registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         }
         if (vx < 0) {
             sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             sprite.sprite.setRotation(180.0f);
         }
         if (type == 5) sprite.sprite.setScale(1.7486f, 2.0f);
+        if (type == 6) sprite.sprite.setScale(3.0f, 7.0f);
         else sprite.sprite.setScale(sprite.scale, sprite.scale);
         return entity;
     }
@@ -241,6 +248,13 @@ namespace EntityFactory {
             sprite.scale = 2.5f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 155, 204));
             registry.emplace<Components::BossAnimation>(entity, 0.35f);
+        } else if (enemy_type == Components::EnemyType::Boss2) {
+            sprite.total_frames = 5;
+            sprite.frame_width = 64;
+            sprite.frame_height = 64;
+            sprite.scale = 6.0f;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, 64, 64));
+            registry.emplace<Components::Animation>(entity, 0.15f, Components::Animation::Type::PingPong);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
 

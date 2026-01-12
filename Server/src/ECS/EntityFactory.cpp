@@ -59,6 +59,11 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
             dmg = 70;
             registry.emplace<Components::Hitbox>(missile, 1920.0f, 6.0f);
             break;
+        case Components::M_Type::Boss2Missile:
+            speed = 700.0f;
+            dmg = 500;
+            registry.emplace<Components::Hitbox>(missile, 288.0f, 56.0f); // 96*3 x 8*7
+            break;
     }
     registry.emplace<Components::Position>(missile, x, y);
     registry.emplace<Components::Velocity>(missile, speed, 0.0f);
@@ -112,6 +117,12 @@ entt::entity EntityFactory::createEnemy(entt::registry& registry, int32_t networ
             registry.emplace<Components::Damage>(entity, 100);
             registry.emplace<Components::Shooter>(entity, 4.0f, Components::M_Type::BossMissile);
             registry.emplace<Components::BossSpawnProtection>(entity, 0.0f, 5.0f);
+            break;
+        case Components::EnemyType::Boss2:
+            registry.emplace<Components::Health>(entity, 800);
+            registry.emplace<Components::Hitbox>(entity, 384.0f, 384.0f); // 384x384 (64x64 x6)
+            registry.emplace<Components::Damage>(entity, 150);
+            registry.emplace<Components::Shooter>(entity, 2.0f, Components::M_Type::Boss2Missile);
             break;
     }
 

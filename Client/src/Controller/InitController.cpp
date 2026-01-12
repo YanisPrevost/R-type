@@ -132,6 +132,7 @@ void GameController::setupGameplayCallbacks()
             else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
             else if (type == 4) _ecs_manager.createMissile(id, x, y, type, vx, _boss_missile_texture);
             else if (type == 5) _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture);
+            else if (type == 6) _ecs_manager.createMissile(id, x, y, type, vx, _boss2_missile_texture);
         });
     });
 

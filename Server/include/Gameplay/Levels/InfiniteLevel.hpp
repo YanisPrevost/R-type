@@ -20,6 +20,7 @@
 #define TANK 3
 #define TOXIC_CORAL 4
 #define BOSS1 5
+#define BOSS2 6
 
 namespace Gameplay {
 
@@ -46,6 +47,7 @@ namespace Gameplay {
             float _lastFastSpawnTime;
             float _lastTankSpawnTime;
             float _lastBossSpawnTime;
+            float _lastBoss2SpawnTime;
             float _lastPowerUpSpawnTime;
             int _playerCount;
 
@@ -62,6 +64,7 @@ namespace Gameplay {
 
             void updateBossAnimations(entt::registry& registry, float currentTime, BroadcastBossAnimationCallback bossAnimCallback);
             void spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback = nullptr);
+            void spawnBoss2(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnAdditionalWaves(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback);
             void spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback);
@@ -69,6 +72,7 @@ namespace Gameplay {
             void spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback);
             void destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback);
             int countLivingEnemies(entt::registry& registry) const;
+            bool isBoss2Alive(entt::registry& registry) const;
 
         public:
             InfiniteLevel();

@@ -80,7 +80,7 @@ namespace Systems {
         }
 
         // Gestion spéciale pour le boss
-        if (registry.all_of<Components::EnemyTypeComponent>(entity) && registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss) {
+        if (registry.all_of<Components::EnemyTypeComponent>(entity) && (registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss || registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss2)) {
             if (pos.y < 0.0f) {
                 pos.y = 0.0f;
                 vel.vy = std::abs(vel.vy);

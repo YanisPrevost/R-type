@@ -85,7 +85,7 @@ namespace Systems {
 
         if (is_enemy) {
             if (auto enemy_type = _registry.try_get<Components::EnemyTypeComponent>(target_entity)) {
-                is_boss = (enemy_type->type == Components::EnemyType::Boss);
+                is_boss = (enemy_type->type == Components::EnemyType::Boss || enemy_type->type == Components::EnemyType::Boss2);
             }
             if (!is_boss) {
                 if (auto owner = _registry.try_get<Components::Owner>(missile_entity)) {

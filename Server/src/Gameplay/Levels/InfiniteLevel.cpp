@@ -24,6 +24,7 @@ namespace Gameplay {
           _lastFastSpawnTime(0.0f),
           _lastTankSpawnTime(0.0f),
           _lastBossSpawnTime(-30.0f),
+          _lastBoss2SpawnTime(-999.0f),
           _lastPowerUpSpawnTime(0.0f),
           _playerCount(1),
           _randomEngine(std::random_device{}()),
@@ -120,6 +121,23 @@ namespace Gameplay {
         }
     }
 
+    void InfiniteLevel::spawnBoss2(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
+    {
+        // Boss2 spawn à 10 secondes pour le test
+        if (currentTime >= 10.0f && _lastBoss2SpawnTime < 0.0f) {
+            float spawnY = 300.0f;
+            float spawnX = 1920.0f;
+            float speedX = -140.0f;
+            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS2, spawnX, spawnY, speedX, 50.0f, Components::CoralOrientation::Down);
+            auto& netId = registry.get<Components::NetworkId>(entity);
+            if (broadcastCallback) {
+                broadcastCallback(netId.id, spawnX, spawnY, BOSS2);
+            }
+            std::cout << "[InfiniteLevel] Boss2 spawned at " << currentTime << "s with ID " << netId.id << std::endl;
+            _lastBoss2SpawnTime = currentTime;
+        }
+    }
+
     void InfiniteLevel::spawnCoralsAroundBoss(entt::registry& registry, int32_t bossNetworkId, BroadcastEnemySpawnCallback broadcastCallback)
     {
         std::vector<CoralSpawn> coralPositions = {
@@ -180,6 +198,18 @@ namespace Gameplay {
             }
         }
         return count;
+    }
+
+    bool InfiniteLevel::isBoss2Alive(entt::registry& registry) const
+    {
+        auto boss2_view = registry.view<Components::Enemy, Components::EnemyTypeComponent>();
+        for (auto entity : boss2_view) {
+            const auto& enemy_type = boss2_view.get<Components::EnemyTypeComponent>(entity);
+            if (enemy_type.type == Components::EnemyType::Boss2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
@@ -252,13 +282,20 @@ namespace Gameplay {
     void InfiniteLevel::update(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastBossAnimationCallback bossAnimCallback, BroadcastEnemyDestroyCallback destroyCallback, BroadcastPowerUpSpawnCallback powerUpCallback, BroadcastPowerUpDespawnCallback despawnCallback)
     {
         updateBossAnimations(registry, currentTime, bossAnimCallback);
-        spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
+
+        bool boss2_alive = isBoss2Alive(registry);
+
+        if (!boss2_alive) {
+            spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
+            spawnBoss2(registry, currentTime, broadcastCallback);
+            const int MAX_ENEMIES = 30;
+            if (countLivingEnemies(registry) < MAX_ENEMIES) {
+                spawnRegularEnemies(registry, currentTime, broadcastCallback);
+                spawnAdditionalWaves(registry, currentTime, broadcastCallback);
+            }
+        }
         spawnPowerUps(registry, currentTime, powerUpCallback);
         autoDespawnPowerUps(registry, currentTime, despawnCallback);
-        const int MAX_ENEMIES = 30;
-        if (countLivingEnemies(registry) >= MAX_ENEMIES) { return; }
-        spawnRegularEnemies(registry, currentTime, broadcastCallback);
-        spawnAdditionalWaves(registry, currentTime, broadcastCallback);
     }
 
     void InfiniteLevel::onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback)
@@ -366,11 +403,11 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnPowerUps(entt::registry& registry, float currentTime, BroadcastPowerUpSpawnCallback broadcastCallback)
     {
-        float spawnInterval = 5.0f;
+        float spawnInterval = 20.0f;
 
         if (currentTime - _lastPowerUpSpawnTime < spawnInterval) { return; }
         int spawnChance = _percentDistribution(_randomEngine);
-        if (spawnChance >= 80) { return; }
+        if (spawnChance >= 50) { return; }
         std::uniform_int_distribution<int> typeDistribution(1, 4);
         uint8_t powerUpType = static_cast<uint8_t>(typeDistribution(_randomEngine));
         std::uniform_real_distribution<float> xDistribution(100.0f, 1440.0f);
