@@ -3,16 +3,15 @@
 ** R-Type
 ** File description:
 ** GameController.hpp
+#if !defined(_WIN32) || !defined(__MINGW64__)
 */
 
 #pragma once
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
-#if !defined(_WIN32) || !defined(__MINGW64__)
-    #include <SFML/Audio.hpp>
-    #define AUDIO_ENABLED
-#endif
+#include <SFML/Audio.hpp>
+#define AUDIO_ENABLED
 #include <memory>
 #include <map>
 #include "../Network/ManageClient.hpp"
