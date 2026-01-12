@@ -67,29 +67,39 @@ namespace Systems {
 
     void handleEnemyBoundaries(entt::entity entity, entt::registry& registry, Components::Position& pos, Components::Velocity& vel)
     {
-        // Gestion des limites horizontales
+        // Vérifier si c'est un boss pour exclure du clamping X
+        bool isBoss = false;
+        if (registry.all_of<Components::EnemyTypeComponent>(entity)) {
+            auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
+            isBoss = (enemyType.type == Components::EnemyType::Boss || enemyType.type == Components::EnemyType::Boss2);
+        }
+
+        // X boundaries
         if (pos.x > 1000.0f) {
-            if (pos.x > ServerConfig::MAP_WIDTH - 50.0f) {
-                pos.x = ServerConfig::MAP_WIDTH - 50.0f;
-                vel.vx = -std::abs(vel.vx);
+            if (isBoss) {
+                if (pos.x > ServerConfig::MAP_WIDTH + 400.0f) {
+                    pos.x = ServerConfig::MAP_WIDTH + 400.0f;
+                    vel.vx = -std::abs(vel.vx);
+                }
+            } else {
+                if (pos.x > ServerConfig::MAP_WIDTH - 50.0f) {
+                    pos.x = ServerConfig::MAP_WIDTH - 50.0f;
+                    vel.vx = -std::abs(vel.vx);
+                }
             }
         } else {
             if (vel.vx < 0) {
                 vel.vx = -vel.vx * 0.8f;
             }
         }
-
-        // Gestion spéciale pour le boss
-        if (registry.all_of<Components::EnemyTypeComponent>(entity) && (registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss || registry.get<Components::EnemyTypeComponent>(entity).type == Components::EnemyType::Boss2)) {
+        // Y boundaries
+        if (isBoss) {
             if (pos.y < 0.0f) {
                 pos.y = 0.0f;
                 vel.vy = std::abs(vel.vy);
             } else if (pos.y > 700.0f) {
                 pos.y = 700.0f;
                 vel.vy = -std::abs(vel.vy);
-            } else if (pos.x > 1700.0f) {
-                pos.x = 1700.0f;
-                vel.vx = -std::abs(vel.vx);
             }
         } else if (pos.y < 50.0f) {
             if (!registry.all_of<Components::EnemyTypeComponent>(entity) ||

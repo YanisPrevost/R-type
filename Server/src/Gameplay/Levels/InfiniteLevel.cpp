@@ -105,9 +105,9 @@ namespace Gameplay {
         if (currentTime - _lastBossSpawnTime >= bossInterval) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
-            float spawnX = 1920.0f;
+            float spawnX = 2000.0f;
             float speedX = getEnemySpeed(currentTime, -50.0f);
-            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS1, spawnX, spawnY, speedX, 0.0f, Components::CoralOrientation::Down);
+            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS1, spawnX, spawnY, speedX, 0.0f);
             auto& netId = registry.get<Components::NetworkId>(entity);
             int32_t bossNetworkId = netId.id;
             if (auto protection = registry.try_get<Components::BossSpawnProtection>(entity)) {
@@ -126,9 +126,9 @@ namespace Gameplay {
         // Boss2 spawn à 10 secondes pour le test
         if (currentTime >= 10.0f && _lastBoss2SpawnTime < 0.0f) {
             float spawnY = 300.0f;
-            float spawnX = 1920.0f;
+            float spawnX = 2500.0f;
             float speedX = -140.0f;
-            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS2, spawnX, spawnY, speedX, 50.0f, Components::CoralOrientation::Down);
+            auto entity = EntityFactory::createEnemy(registry, _nextEnemyId++, BOSS2, spawnX, spawnY, speedX, 50.0f);
             auto& netId = registry.get<Components::NetworkId>(entity);
             if (broadcastCallback) {
                 broadcastCallback(netId.id, spawnX, spawnY, BOSS2);
