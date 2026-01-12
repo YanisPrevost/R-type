@@ -26,7 +26,7 @@ namespace ServerConfig
     constexpr int SPAWN_TOP_CORRAL_Y = 0;
 
     namespace Missile {
-        constexpr float SPAWN_OFFSET_X = 80.0f;
-        constexpr float SPAWN_OFFSET_Y = 15.0f;
+        constexpr float SPAWN_OFFSET_X = 40.0f;
+        constexpr float SPAWN_OFFSET_Y = 0.0f;
     }
 }

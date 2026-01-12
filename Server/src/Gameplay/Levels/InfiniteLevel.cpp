@@ -102,7 +102,7 @@ namespace Gameplay {
     {
         float bossInterval = 10.0f - (_playerCount - 1) * 10.0f;
         bossInterval = std::max(60.0f, bossInterval);
-        if (currentTime >= 15.0f && _lastBossSpawnTime < 0.0f) {
+        if (currentTime - _lastBossSpawnTime >= bossInterval) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
             float spawnX = 1920.0f;
@@ -375,16 +375,14 @@ namespace Gameplay {
                 shooter.timer += deltaTime;
                 if (shooter.timer >= shooter.cooldown) {
                     shooter.timer = 0.0f;
-                    float enemyHeight = 0.0f;
-                    if (registry.all_of<Components::Hitbox>(entity)) {
-                        auto& hitbox = registry.get<Components::Hitbox>(entity);
-                        enemyHeight = hitbox.height;
-                    }
                     float spawnX = pos.x - 20.0f;
-                    float spawnY = pos.y + (enemyHeight / 2.0f);
+                    float spawnY = pos.y;
                     if (shooter.missile_type == Components::M_Type::BossMissile) {
-                        spawnX = pos.x + 200.0f;
-                        spawnY = pos.y + 270.0f;
+                        spawnX = pos.x + 100.0f;
+                        spawnY = pos.y + 50.0f;
+                    } else if (shooter.missile_type == Components::M_Type::Boss2Missile) {
+                        spawnX = pos.x - 200.0f;
+                        spawnY = pos.y;
                     }
                     auto missile = EntityFactory::createMissile(registry, netId.id, spawnX, spawnY, shooter.missile_type);
                     if (registry.all_of<Components::Velocity>(missile)) {

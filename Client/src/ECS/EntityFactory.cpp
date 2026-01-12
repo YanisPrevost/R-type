@@ -168,6 +168,7 @@ namespace EntityFactory {
             sprite.frame_height = 31;
             sprite.scale = 3.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 32, 31));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.15f, Components::Animation::Type::OneShot, true);
         } else if (type == 2) {
             sprite.total_frames = 4;
@@ -175,6 +176,7 @@ namespace EntityFactory {
             sprite.frame_height = 14;
             sprite.scale = 4.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 16, 14));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.15f, Components::Animation::Type::OneShot, true);
         } else if (type == 3) {
             sprite.total_frames = 4;
@@ -186,6 +188,7 @@ namespace EntityFactory {
             };
             sprite.scale = 2.0f;
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
+            sprite.sprite.setOrigin(25.0f, 21.0f);
             registry.emplace<Components::Animation>(entity, 0.15f, Components::Animation::Type::OneShot, true);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);

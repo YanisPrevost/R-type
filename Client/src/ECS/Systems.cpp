@@ -157,8 +157,9 @@ namespace Systems {
         name_text.setOutlineThickness(1);
         sf::FloatRect textRect = name_text.getLocalBounds();
         name_text.setOrigin(textRect.left + textRect.width / 2.0f, textRect.top + textRect.height / 2.0f);
-        float sprite_width = sprite.frame_width * sprite.scale;
-        name_text.setPosition(pos.x + sprite_width / 2.0f, pos.y - 15.0f);
+        // Position ajustée car le sprite est maintenant centré
+        float sprite_height = sprite.frame_height * sprite.scale;
+        name_text.setPosition(pos.x, pos.y - sprite_height / 2.0f - 15.0f);
         window.draw(name_text);
     }
 
@@ -176,9 +177,9 @@ namespace Systems {
         hp_text.setOutlineThickness(1);
         sf::FloatRect hpRect = hp_text.getLocalBounds();
         hp_text.setOrigin(hpRect.left + hpRect.width / 2.0f, hpRect.top + hpRect.height / 2.0f);
-        float sprite_width = sprite.frame_width * sprite.scale;
+        // Position ajustée car le sprite est maintenant centré
         float sprite_height = sprite.frame_height * sprite.scale;
-        hp_text.setPosition(pos.x + sprite_width / 2.0f, pos.y + sprite_height + 10.0f);
+        hp_text.setPosition(pos.x, pos.y + sprite_height / 2.0f + 10.0f);
         window.draw(hp_text);
     }
 
