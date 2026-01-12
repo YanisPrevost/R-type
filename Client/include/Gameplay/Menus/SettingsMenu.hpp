@@ -21,9 +21,9 @@ class SettingsMenu : public BaseMenu {
         sf::Sprite _bg_sprite;
         sf::Text _volume_text;
 
-#ifdef AUDIO_ENABLED
-        sf::Music* _menu_music;
-#endif
+        #ifdef AUDIO_ENABLED
+                MusicManager &_music_manager;
+        #endif
 
         Button _back_button;
         Button _volume_up_button;
@@ -37,9 +37,9 @@ class SettingsMenu : public BaseMenu {
     public:
         SettingsMenu(unsigned int width, unsigned int height,
 #ifdef AUDIO_ENABLED
-            sf::Music* menu_music
+            MusicManager &_music_manager
 #else
-            void* menu_music = nullptr
+            void* menu_music
 #endif
         );
         ~SettingsMenu() override;

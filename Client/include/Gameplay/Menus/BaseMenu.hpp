@@ -9,6 +9,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "../Elements/Button.hpp"
+#include "../Utils/MusicManager.hpp"
 
 class BaseMenu {
     protected:

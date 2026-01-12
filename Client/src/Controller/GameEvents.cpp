@@ -12,6 +12,7 @@
 void GameController::handleGameStart()
 {
     std::cout << "[GAME] Starting Infinite Mode" << std::endl;
+    _music_manager.switchToGameMusic();
     _current_state = GAME_PLAY;
     _game = std::make_unique<GameView>(1920, 1080);
     _game->setPlayerCount(_player_count);
@@ -29,6 +30,7 @@ void GameController::handleGameEvents(const sf::Event& event, sf::RenderWindow& 
                     _client.stop();
                     _is_ready = false;
                     _lobby_menu->setReadyState(false);
+                    _music_manager.switchToMenuMusic();
                     _current_state = MAIN_MENU;
                     if (_game) {
                         _game->hideDeathScreen();
@@ -52,6 +54,7 @@ void GameController::handleGameEvents(const sf::Event& event, sf::RenderWindow& 
             _is_ready = false;
             _lobby_menu->setReadyState(false);
             _current_state = MAIN_MENU;
+            _music_manager.switchToMenuMusic();
         }
     }
 }

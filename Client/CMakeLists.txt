@@ -32,6 +32,7 @@ set(CLIENT_SOURCES
     src/ECS/ECSManager.cpp
     src/Utils/DebugHUD.cpp
     src/Elements/ShopUI.cpp
+    src/Utils/MusicManager.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/Serialize.cpp
     ${CMAKE_SOURCE_DIR}/Common/Deserialize.cpp
