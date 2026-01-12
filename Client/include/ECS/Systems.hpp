@@ -67,4 +67,9 @@ namespace Systems {
             static void update(entt::registry& registry);
     };
 
+    class LaserLifetimeSystem {
+        public:
+            static void update(entt::registry& registry, float deltaTime);
+    };
+
 } // namespace Systems

@@ -432,4 +432,21 @@ namespace Systems {
         }
     }
 
+    void LaserLifetimeSystem::update(entt::registry& registry, float deltaTime)
+    {
+        auto view = registry.view<Components::LaserLifetime>();
+        std::vector<entt::entity> lasers_to_destroy;
+
+        for (auto entity : view) {
+            auto& lifetime = view.get<Components::LaserLifetime>(entity);
+            lifetime.spawn_time += deltaTime;
+            if (lifetime.spawn_time >= 0.5f) {
+                lasers_to_destroy.push_back(entity);
+            }
+        }
+        for (auto entity : lasers_to_destroy) {
+            registry.destroy(entity);
+        }
+    }
+
 } // namespace Systems

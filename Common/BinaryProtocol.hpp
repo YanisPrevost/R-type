@@ -92,7 +92,8 @@ enum class InputKey : uint8_t {
     D = 0x04,   // Droite
     SPACE = 0x05, // Tir Type 1
     A = 0x06,     // Tir Type 2
-    E = 0x07      // Tir Type 3
+    E = 0x07,     // Tir Type 3
+    R = 0x08      // Tir Type 4 - Laser
 };
 
 struct MissileSpawnData {

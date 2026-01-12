@@ -68,4 +68,8 @@ void GameController::handleShootingInput(const sf::Event& event)
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::E);
         _client.sendBinaryMessage(input_msg);
     }
+    if (event.key.code == sf::Keyboard::R) {
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::R);
+        _client.sendBinaryMessage(input_msg);
+    }
 }

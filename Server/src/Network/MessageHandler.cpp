@@ -176,7 +176,7 @@ void MessageHandler::handleInput(const uint8_t* data, size_t length, int client_
         key == BINARY::InputKey::S || key == BINARY::InputKey::D) {
         handleMoveInput(key, client_id);
     } else if (key == BINARY::InputKey::SPACE || key == BINARY::InputKey::A ||
-        key == BINARY::InputKey::E) {
+        key == BINARY::InputKey::E || key == BINARY::InputKey::R) {
         handleShootInput(key, client_id);
     }
 }
@@ -242,6 +242,8 @@ Components::M_Type MessageHandler::getMissileTypeFromKey(BINARY::InputKey key) c
             return Components::M_Type::Rocket;
         case BINARY::InputKey::E:
             return Components::M_Type::Heavy;
+        case BINARY::InputKey::R:
+            return Components::M_Type::Laser;
         default:
             return Components::M_Type::BossMissile; // erreur
     }

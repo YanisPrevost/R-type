@@ -119,4 +119,10 @@ namespace Components {
         PowerUpVisualEffect(EffectType t = EffectType::None, float dur = 5.0f) : type(t), duration(dur) {}
     };
 
+    struct LaserLifetime {
+        float spawn_time;
+        float duration;
+        LaserLifetime(float time = 0.0f, float dur = 1.0f) : spawn_time(time), duration(dur) {}
+    };
+
 }

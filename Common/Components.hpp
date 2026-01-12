@@ -30,7 +30,8 @@ namespace Components {
         Basic = 1, // SPACE
         Rocket = 2,  // A
         Heavy = 3,  // E
-        BossMissile = 4  // Missile du boss
+        BossMissile = 4,  // Missile du boss
+        Laser = 5  // R - Laser traversant
     };
 
     struct Missile_type {
@@ -108,7 +109,7 @@ namespace Components {
     };
 
     struct HatData {
-        uint8_t hat_id;  // 0 = no hat, 1-11 = hat number
+        uint8_t hat_id;
         HatData(uint8_t id = 0) : hat_id(id) {}
     };
 
@@ -119,9 +120,11 @@ namespace Components {
             last_shoot_times[M_Type::Basic] = -999.0f;
             last_shoot_times[M_Type::Rocket] = -999.0f;
             last_shoot_times[M_Type::Heavy] = -999.0f;
+            last_shoot_times[M_Type::Laser] = -999.0f;
             cooldowns[M_Type::Basic] = 0.15f;
             cooldowns[M_Type::Rocket] = 0.50f;
             cooldowns[M_Type::Heavy] = 1.0f;
+            cooldowns[M_Type::Laser] = 6.7f;
         }
     };
 

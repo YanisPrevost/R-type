@@ -89,6 +89,14 @@ void ServerCore::updateSystems(float deltaTime)
         if (_registry.any_of<Components::Missile>(entity)) {
             int32_t missile_id = _message_handler->getMissileId(entity);
             if (missile_id != -1) {
+                // Vérifier si c'est un laser pour ne pas envoyer de despawn
+                if (auto missile_type = _registry.try_get<Components::Missile_type>(entity)) {
+                    if (missile_type->type == Components::M_Type::Laser) {
+                        _message_handler->removeMissileIdMapping(entity);
+                        _registry.destroy(entity);
+                        continue;
+                    }
+                }
                 _message_handler->getBroadcaster()->broadcastMissileDispawn(missile_id);
                 _message_handler->removeMissileIdMapping(entity);
             }

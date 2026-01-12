@@ -68,6 +68,7 @@ class GameController {
         sf::Texture _missile1_texture;
         sf::Texture _missile2_texture;
         sf::Texture _missile3_texture;
+        sf::Texture _laser_texture;
         sf::Texture _explode1_texture;
         sf::Texture _explode2_texture;
         sf::Texture _explode3_texture;

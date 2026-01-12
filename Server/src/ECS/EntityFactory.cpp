@@ -54,6 +54,11 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
             dmg = 120;
             registry.emplace<Components::Hitbox>(missile, 92.0f, 96.0f); // 23x24 * 4
             break;
+        case Components::M_Type::Laser:
+            speed = 0.0f;
+            dmg = 70;
+            registry.emplace<Components::Hitbox>(missile, 1920.0f, 6.0f);
+            break;
     }
     registry.emplace<Components::Position>(missile, x, y);
     registry.emplace<Components::Velocity>(missile, speed, 0.0f);

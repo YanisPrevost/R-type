@@ -60,11 +60,16 @@ namespace Systems {
         }
         applyDamage(missile_entity, enemy_health, enemy_entity);
         notifyEnemyHit(enemy_net_id.id, missile_net_id.id, missile_type, enemy_health, enemy_pos);
-        _missiles_to_destroy.push_back(missile_entity);
-        // despawn missile au client
-        if (_missile_despawn_callback) {
-            _missile_despawn_callback(missile_net_id.id);
+
+        bool is_laser = (missile_type.type == Components::M_Type::Laser);
+        if (!is_laser) {
+            _missiles_to_destroy.push_back(missile_entity);
+            // despawn missile au client
+            if (_missile_despawn_callback) {
+                _missile_despawn_callback(missile_net_id.id);
+            }
         }
+
         if (enemy_health.current <= 0) {
             _enemies_to_destroy.push_back(enemy_entity);
         }
@@ -230,12 +235,14 @@ namespace Systems {
         auto missile_view = _registry.view<Components::Missile, Components::Position, Components::Hitbox, Components::Missile_type, Components::NetworkId>();
         auto enemy_view = _registry.view<Components::Enemy, Components::Position, Components::Hitbox, Components::Health, Components::NetworkId>();
         auto player_view = _registry.view<Components::Player, Components::Position, Components::Hitbox, Components::Health, Components::NetworkId>();
+        std::vector<entt::entity> lasers_to_destroy;
 
         for (auto missile_entity : missile_view) {
             const auto& missile_pos = missile_view.get<Components::Position>(missile_entity);
             const auto& missile_hitbox = missile_view.get<Components::Hitbox>(missile_entity);
             const auto& missile_type = missile_view.get<Components::Missile_type>(missile_entity);
             const auto& missile_net_id = missile_view.get<Components::NetworkId>(missile_entity);
+            bool is_laser = (missile_type.type == Components::M_Type::Laser);
             // check la collision entre les ennemis
             for (auto enemy_entity : enemy_view) {
                 processMissileEnemyCollision(missile_entity, enemy_entity, missile_pos, missile_hitbox, missile_type, missile_net_id);
@@ -251,6 +258,14 @@ namespace Systems {
                         break;
                     }
                 }
+            }
+            if (is_laser) lasers_to_destroy.push_back(missile_entity);
+        }
+        for (auto laser_entity : lasers_to_destroy) {
+            if (_registry.valid(laser_entity)) {
+                if (auto net_id = _registry.try_get<Components::NetworkId>(laser_entity)) {
+                }
+                _registry.destroy(laser_entity);
             }
         }
     }

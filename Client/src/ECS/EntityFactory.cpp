@@ -118,12 +118,20 @@ namespace EntityFactory {
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 23, 24));
             sprite.scale = 4;
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
+        } else if (type == 5) {
+            sprite.total_frames = 1;
+            sprite.frame_width = texture.getSize().x;
+            sprite.frame_height = texture.getSize().y;
+            sprite.scale = 1.7486f;
+            sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+            registry.emplace<Components::LaserLifetime>(entity, 0.0f, 1.0f);
         }
         if (vx < 0) {
             sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             sprite.sprite.setRotation(180.0f);
         }
-        sprite.sprite.setScale(sprite.scale, sprite.scale);
+        if (type == 5) sprite.sprite.setScale(1.7486f, 2.0f);
+        else sprite.sprite.setScale(sprite.scale, sprite.scale);
         return entity;
     }
 

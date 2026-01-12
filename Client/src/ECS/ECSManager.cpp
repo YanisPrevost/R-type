@@ -224,6 +224,7 @@ void ECSManager::update(float dt, float window_width, float window_height)
     Systems::VerticalMovementSystem::update(_registry);
     Systems::MovementSystem::update(_registry, dt);
     Systems::FlashSystem::update(_registry);
+    Systems::LaserLifetimeSystem::update(_registry, dt);
 
     if (window_width > 0 && window_height > 0) {
         Systems::ShopMovementSystem::update(_registry, dt, window_width, window_height);
