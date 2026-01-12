@@ -40,6 +40,8 @@ namespace EntityFactory {
         image.scale = 2.0f;
         image.sprite.setScale(image.scale, image.scale);
         image.sprite.setTextureRect(sf::IntRect(2 * 33, image.color_offset_y, 33, 18));
+        // Centrer l'origine du sprite pour correspondre à la hitbox serveur
+        image.sprite.setOrigin(image.frame_width / 2.0f, image.frame_height / 2.0f);
         registry.emplace<Components::VerticalMovementState>(entity);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
@@ -93,12 +95,14 @@ namespace EntityFactory {
             sprite.frame_width = texture.getSize().x;
             sprite.frame_height = texture.getSize().y;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
         } else if (type == 2) {
             sprite.total_frames = 4;
             sprite.frame_width = 20;
             sprite.frame_height = 6;
             sprite.scale = 3.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 6));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         } else if (type == 3) {
             sprite.total_frames = 5;
@@ -110,6 +114,7 @@ namespace EntityFactory {
                 sf::IntRect(96, 0, 48, 12)
             };
             sprite.sprite.setTextureRect(sprite.custom_frames[0]);
+            sprite.sprite.setOrigin(16.0f, 6.0f); // Centre du premier frame
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::OneShot);
         } else if (type == 4) {
             sprite.total_frames = 4;
@@ -117,6 +122,7 @@ namespace EntityFactory {
             sprite.frame_height = 24;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 23, 24));
             sprite.scale = 4;
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         } else if (type == 5) {
             sprite.total_frames = 1;
@@ -124,12 +130,16 @@ namespace EntityFactory {
             sprite.frame_height = texture.getSize().y;
             sprite.scale = 1.7486f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
+            // Laser ne doit pas être centré verticalement (part du canon du joueur)
+            sprite.sprite.setOrigin(0.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::LaserLifetime>(entity, 0.0f, 1.0f);
         } else if (type == 6) {
             sprite.total_frames = 8;
             sprite.frame_width = 96;
             sprite.frame_height = 8;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 96, 8));
+            // Centrer l'origine du sprite pour correspondre à la hitbox serveur
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         }
         if (vx < 0) {
@@ -211,18 +221,21 @@ namespace EntityFactory {
             sprite.frame_width = 21;
             sprite.frame_height = 24;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 21, 24));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         } else if (enemy_type == Components::EnemyType::Fast) {
             sprite.total_frames = 16;
             sprite.frame_width = 33;
             sprite.frame_height = 34;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 34));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
         } else if (enemy_type == Components::EnemyType::Tank) {
             sprite.total_frames = 6;
             sprite.frame_width = 33;
             sprite.frame_height = 29;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 33, 29));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.12f, Components::Animation::Type::Loop);
         } else if (enemy_type == Components::EnemyType::ToxicCoral) {
             sprite.total_frames = 5;
@@ -240,6 +253,7 @@ namespace EntityFactory {
             }
             sprite.color_offset_y = y_offset;
             sprite.sprite.setTextureRect(sf::IntRect(0, y_offset, 62, 24));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::CoralAnimation>(entity, 0.15f, orientation);
         } else if (enemy_type == Components::EnemyType::Boss) {
             sprite.total_frames = 8;
@@ -247,6 +261,7 @@ namespace EntityFactory {
             sprite.frame_height = 204;
             sprite.scale = 2.5f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 155, 204));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::BossAnimation>(entity, 0.35f);
         } else if (enemy_type == Components::EnemyType::Boss2) {
             sprite.total_frames = 5;
@@ -254,6 +269,7 @@ namespace EntityFactory {
             sprite.frame_height = 64;
             sprite.scale = 6.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 64, 64));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.15f, Components::Animation::Type::PingPong);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
@@ -290,12 +306,14 @@ namespace EntityFactory {
             sprite.frame_width = 20;
             sprite.frame_height = 20;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 20, 20));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
         } else if (powerup_type == Components::PowerUpType::InstantKill) {
             sprite.total_frames = 27;
             sprite.frame_width = 17;
             sprite.frame_height = 14;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 17, 14));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
         } else if (powerup_type == Components::PowerUpType::Nuke) {
             sprite.total_frames = 12;
@@ -303,12 +321,14 @@ namespace EntityFactory {
             sprite.frame_height = 8;
             sprite.scale = 3.0f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 17, 8));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::PingPong);
         } else if (powerup_type == Components::PowerUpType::Shield) {
             sprite.total_frames = 12;
             sprite.frame_width = 16;
             sprite.frame_height = 16;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 16, 16));
+            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::Loop);
         }
         sprite.sprite.setScale(sprite.scale, sprite.scale);
