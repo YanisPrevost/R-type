@@ -25,6 +25,7 @@
 #include "../Gameplay/InGame/GameView.hpp"
 #include "../ECS/ECSManager.hpp"
 #include "../Utils/DebugHUD.hpp"
+#include "../Utils/MusicManager.hpp"
 #include <mutex>
 #include <functional>
 #include <vector>
@@ -51,7 +52,7 @@ class GameController {
         sf::Clock _input_clock;
         GameState _current_state;
 #ifdef AUDIO_ENABLED
-        sf::Music _menu_music;
+        MusicManager _music_manager;
         sf::SoundBuffer _menu_select_buffer;
         sf::SoundBuffer _menu_hover_buffer;
         sf::Sound _menu_select_sound;
@@ -115,7 +116,6 @@ class GameController {
         void initWindow();
         void initMenus();
         void loadSharedResources();
-        void initMusic();
         void setupNetworkCallbacks();
         void setupBasicCallbacks();
         void setupGameplayCallbacks();

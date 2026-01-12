@@ -11,12 +11,11 @@
 #include <iostream>
 #include <set>
 
-GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU), _player_count(0), _is_ready(false)
+GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU), _music_manager(), _player_count(0), _is_ready(false)
 {
     initWindow();
     loadSharedResources();
     initMenus();
-    initMusic();
     setupNetworkCallbacks();
 }
 
@@ -120,7 +119,7 @@ void GameController::initMenus()
 {
     _home_menu = std::make_unique<HomeMenu>(1920, 1080);
 #ifdef AUDIO_ENABLED
-    _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, &_menu_music);
+    _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, _music_manager);
 #else
     _settings_menu = std::make_unique<SettingsMenu>(1920, 1080, nullptr);
 #endif

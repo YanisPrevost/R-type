@@ -10,14 +10,14 @@
 
 SettingsMenu::SettingsMenu(unsigned int width, unsigned int height,
 #ifdef AUDIO_ENABLED
-    sf::Music* menu_music
+    MusicManager &_music_manager
 #else
     void* menu_music
 #endif
 ) : BaseMenu(width, height),
-#ifdef AUDIO_ENABLED
-    _menu_music(menu_music),
-#endif
+    #ifdef AUDIO_ENABLED
+        _music_manager(_music_manager),
+    #endif
     _back_button("assets/button/back.png", "assets/button/back_hover.png", "Back"),
     _volume_up_button("assets/button/plus.png", "assets/button/plus_hover.png", "Volume Up"),
     _volume_down_button("assets/button/minus.png", "assets/button/minus_hover.png", "Volume Down"),
@@ -29,6 +29,7 @@ SettingsMenu::SettingsMenu(unsigned int width, unsigned int height,
 {
     loadResources();
     updatePositions(width, height);
+    _music_manager.switchToMenuMusic();
 }
 
 SettingsMenu::~SettingsMenu()
@@ -44,8 +45,8 @@ void SettingsMenu::loadResources()
 
     _volume_text.setFont(_retro);
 #ifdef AUDIO_ENABLED
-    if (_menu_music) {
-        setVolumeText(_menu_music->getVolume());
+    if (_music_manager.isMenuMusicPlaying()) {
+        setVolumeText(_music_manager.getMenuVolume());
     } else {
         setVolumeText(0.0f);
     }
