@@ -150,13 +150,33 @@ void GameController::setupGameplayCallbacks()
     _client.setOnEnemyDestroy([this](int32_t id) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, id]() {
+            std::cout << "[CLIENT] Enemy destroy callback for ID: " << id << std::endl;
             auto& registry = _ecs_manager.getRegistry();
             auto enemy_entity = _ecs_manager.getEnemyEntity(id);
-            if (enemy_entity != entt::null && registry.valid(enemy_entity)) {
-                if (registry.any_of<Components::EnemyTypeComponent>(enemy_entity)) {
+
+            if (enemy_entity == entt::null) {
+                std::cout << "[CLIENT] Enemy entity is null for ID: " << id << std::endl;
+            } else if (!registry.valid(enemy_entity)) {
+                std::cout << "[CLIENT] Enemy entity is not valid for ID: " << id << std::endl;
+            } else {
+                std::cout << "[CLIENT] Enemy entity is valid for ID: " << id << std::endl;
+                
+                if (!registry.any_of<Components::EnemyTypeComponent>(enemy_entity)) {
+                    std::cout << "[CLIENT] Enemy entity has NO EnemyTypeComponent!" << std::endl;
+                } else {
                     auto& enemy_type = registry.get<Components::EnemyTypeComponent>(enemy_entity);
+                    int type_value = static_cast<int>(enemy_type.type);
+                    std::cout << "[CLIENT] Enemy type value: " << type_value << std::endl;
+                    
                     if (enemy_type.type == Components::EnemyType::Boss || enemy_type.type == Components::EnemyType::Boss2) {
-                        _game->incrementBossStage();
+                        std::cout << "[CLIENT] Boss destroyed, triggering explosion effect." << std::endl;
+                        if (registry.any_of<Components::Position>(enemy_entity)) {
+                            auto& pos = registry.get<Components::Position>(enemy_entity);
+                            _visual_effects_manager.addBossExplosion(pos.x, pos.y);
+                            std::cout << "[CLIENT] Boss explosion effect added at (" << pos.x << ", " << pos.y << ")" << std::endl;
+                        } else {
+                            std::cout << "[CLIENT] Boss has no Position component!" << std::endl;
+                        }
                     }
                 }
             }
@@ -240,6 +260,8 @@ void GameController::setupGameplayCallbacks()
                 }
                 auto& effect = registry.emplace<Components::PowerUpVisualEffect>(player_entity, Components::PowerUpVisualEffect::EffectType::InstantKillActive, 5.0f);
                 effect.clock.restart();
+            } else if (powerup_type == Components::PowerUpType::Nuke) {
+                _visual_effects_manager.addNukeExplosion(_window_width, _window_height);
             }
         });
     });
@@ -272,7 +294,13 @@ void GameController::setupCombatCallbacks()
                     if (registry.any_of<Components::EnemyTypeComponent>(enemy_entity)) {
                         auto& enemy_type = registry.get<Components::EnemyTypeComponent>(enemy_entity);
                         is_coral = (enemy_type.type == Components::EnemyType::ToxicCoral);
-                        is_boss = (enemy_type.type == Components::EnemyType::Boss);
+                        is_boss = (enemy_type.type == Components::EnemyType::Boss || enemy_type.type == Components::EnemyType::Boss2);
+                        if (is_boss) {
+                            if (registry.any_of<Components::Position>(enemy_entity)) {
+                                auto& pos = registry.get<Components::Position>(enemy_entity);
+                                _visual_effects_manager.addBossExplosion(pos.x, pos.y);
+                            }
+                        }
                     }
                     if (!is_coral && !is_boss) {
                         if (missile_type == 1)  _ecs_manager.createExplosion(x, y, 1, _explode1_texture);

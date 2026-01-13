@@ -24,7 +24,7 @@ namespace Gameplay {
           _lastFastSpawnTime(0.0f),
           _lastTankSpawnTime(0.0f),
           _lastBossSpawnTime(-30.0f),
-          _lastBoss2SpawnTime(-60.0f),
+          _lastBoss2SpawnTime(-30.0f),
           _lastPowerUpSpawnTime(0.0f),
           _playerCount(1),
           _randomEngine(std::random_device{}()),

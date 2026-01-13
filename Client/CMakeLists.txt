@@ -31,6 +31,7 @@ set(CLIENT_SOURCES
     src/ECS/EntityFactory.cpp
     src/ECS/ECSManager.cpp
     src/Utils/DebugHUD.cpp
+    src/Utils/VisualEffects.cpp
     src/Elements/ShopUI.cpp
     src/Utils/MusicManager.cpp
     src/Utils/SoundManager.cpp

@@ -213,6 +213,7 @@ void GameController::update()
         handlePlayerInput();
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt, 1920.0f, 1080.0f);
+        _visual_effects_manager.update();
     }
     _frame_count++;
     if (_fps_clock.getElapsedTime().asSeconds() >= 1.0f) {
@@ -254,6 +255,7 @@ void GameController::render()
         case GAME_PLAY:
             _game->render(_window);
             _ecs_manager.render(_window, _player_names, Components::RenderLayer::GAME_ONLY);
+            _visual_effects_manager.render(_window);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             if (_game) _game->renderDeathScreen(_window);

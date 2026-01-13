@@ -7,7 +7,7 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0), _boss_stage(0), _player_count(1)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0), _boss_stage(1), _player_count(1)
 {
     loadFont();
     _background.load({
@@ -136,6 +136,7 @@ void BaseGame::updateGameInfo(uint32_t elapsed_time, int32_t enemies_killed)
 {
     _elapsed_time = elapsed_time;
     _enemies_killed = enemies_killed;
+    _boss_stage = 1 + (_enemies_killed / 25);
 }
 
 void BaseGame::renderGameInfo(sf::RenderWindow& window)

@@ -64,7 +64,6 @@ class BaseGame
 
         // Game info methods
         void updateGameInfo(uint32_t elapsed_time, int32_t enemies_killed);
-        void incrementBossStage() { _boss_stage++; }
         void renderGameInfo(sf::RenderWindow& window);
         // Difficulty stars
         void setPlayerCount(int player_count);

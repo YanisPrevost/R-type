@@ -24,6 +24,7 @@
 #include "../Utils/DebugHUD.hpp"
 #include "../Utils/MusicManager.hpp"
 #include "../Utils/SoundManager.hpp"
+#include "../Utils/VisualEffects.hpp"
 #include <mutex>
 #include <functional>
 #include <vector>
@@ -98,6 +99,7 @@ class GameController {
         std::unique_ptr<BaseGame> _game;
 
         DebugHUD _debug_hud;
+        VisualEffectsManager _visual_effects_manager;
         bool _is_ready;
         bool _is_charging_missile;
 
