@@ -19,6 +19,7 @@ class ECSManager {
         std::map<int, entt::entity> _enemies;
         std::map<int, entt::entity> _hats;
         std::map<int, entt::entity> _powerups;
+        std::map<int, entt::entity> _charging_missiles;
     public:
         ECSManager() = default;
         ~ECSManager() = default;
@@ -30,6 +31,7 @@ class ECSManager {
         void removePlayerShip(int client_id);
 
         entt::entity createMissile(int32_t id, float x, float y, int type, float vx, const sf::Texture& texture);
+        entt::entity createChargedMissile(int32_t id, float x, float y, float vx, uint8_t charge_level, const sf::Texture& texture);
         void removeMissile(int32_t id);
         entt::entity createExplosion(float x, float y, int type, const sf::Texture& texture);
 
@@ -44,6 +46,10 @@ class ECSManager {
 
         entt::entity createPowerUp(int32_t id, float x, float y, uint8_t type, const std::map<uint8_t, const sf::Texture*>& powerup_textures);
         void removePowerUp(int32_t id);
+
+        void createChargingMissileVisual(int player_id, uint8_t charge_level, const sf::Texture& texture);
+        void updateChargingMissileLevel(int player_id, uint8_t charge_level);
+        void removeChargingMissileVisual(int player_id);
 
         void update(float dt, float window_width = 0, float window_height = 0);
         void render(sf::RenderWindow& window, const std::map<int, std::string>& player_names = {}, int filter_mask = 0, bool hide_shop_entities = false);

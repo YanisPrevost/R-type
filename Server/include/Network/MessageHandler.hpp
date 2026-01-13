@@ -80,6 +80,7 @@ class MessageHandler {
         void handlePlayerHats(const uint8_t* data, size_t length, int client_id);
         void handleFriendlyFireToggle(const uint8_t* data, size_t length, int client_id);
 
+        void updateChargeStates(float current_time);
         void setServerCore(class ServerCore* server_core) { _server_core = server_core; }
         Broadcaster* getBroadcaster() const { return _broadcaster.get(); }
         int32_t getMissileId(entt::entity entity) const;

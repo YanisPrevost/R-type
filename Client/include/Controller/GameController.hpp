@@ -72,8 +72,10 @@ class GameController {
         sf::Texture _toxic_coral_texture;
         sf::Texture _boss_texture;
         sf::Texture _boss_missile_texture;
+        sf::Texture _laser_missile_texture;
         sf::Texture _boss2_texture;
         sf::Texture _boss2_missile_texture;
+        sf::Texture _charged_missile_texture;
         std::map<uint8_t, const sf::Texture*> _enemy_textures;
         std::map<uint8_t, sf::Texture> _hat_textures;
         sf::Texture _powerup_heart_texture;
@@ -115,6 +117,7 @@ class GameController {
         void setupGameplayCallbacks();
         void setupCombatCallbacks();
         void setupHatCallbacks();
+        void setupChargedMissileCallbacks();
 
         void handleEvents();
 

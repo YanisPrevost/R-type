@@ -111,15 +111,16 @@ void GameController::setupGameplayCallbacks()
         });
     });
 
-    _client.setOnMissileSpawn([this](int32_t id, float x, float y, int type, float vx) {
+    _client.setOnMissileSpawn([this](int32_t id, float x, float y, int type, float vx, uint8_t charge_level) {
         std::lock_guard<std::mutex> lock(_mutex);
-        _pending_actions.push_back([this, id, x, y, type, vx]() {
+        _pending_actions.push_back([this, id, x, y, type, vx, charge_level]() {
             if (type == 1) _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture);
             else if (type == 2) _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture);
             else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
             else if (type == 4) _ecs_manager.createMissile(id, x, y, type, vx, _boss_missile_texture);
             else if (type == 5) _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture);
             else if (type == 6) _ecs_manager.createMissile(id, x, y, type, vx, _boss2_missile_texture);
+            else if (type == 7) _ecs_manager.createChargedMissile(id, x, y, vx, charge_level, _charged_missile_texture);
         });
     });
 
@@ -269,6 +270,7 @@ void GameController::setupCombatCallbacks()
                         else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                         else if (missile_type == 4) _ecs_manager.createExplosion(x, y, 3, _explode1_texture);
                         else if (missile_type == 5) _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
+                        else if (missile_type == 7) _ecs_manager.createExplosion(x, y, 2, _explode3_texture);
                         if (missile_type > 0 && missile_type < 6) {
                             _sound_manager.playExplosionSound();
                         }
@@ -379,4 +381,29 @@ void GameController::setupNetworkCallbacks()
     setupGameplayCallbacks();
     setupCombatCallbacks();
     setupHatCallbacks();
+    setupChargedMissileCallbacks();
+}
+
+void GameController::setupChargedMissileCallbacks()
+{
+    _client.setOnChargedMissileStart([this](int32_t player_id, uint8_t charge_level) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, player_id, charge_level]() {
+            _ecs_manager.createChargingMissileVisual(player_id, charge_level, _charged_missile_texture);
+        });
+    });
+
+    _client.setOnChargedMissileUpdate([this](int32_t player_id, uint8_t charge_level) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, player_id, charge_level]() {
+            _ecs_manager.updateChargingMissileLevel(player_id, charge_level);
+        });
+    });
+
+    _client.setOnChargedMissileLaunch([this](int32_t player_id) {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _pending_actions.push_back([this, player_id]() {
+            _ecs_manager.removeChargingMissileVisual(player_id);
+        });
+    });
 }

@@ -129,7 +129,7 @@ namespace Components {
             cooldowns[M_Type::Rocket] = 0.50f;
             cooldowns[M_Type::Heavy] = 1.0f;
             cooldowns[M_Type::Laser] = 6.7f;
-            cooldowns[M_Type::ChargedMissile] = 10.0f;
+            cooldowns[M_Type::ChargedMissile] = 7.0f;
         }
     };
 

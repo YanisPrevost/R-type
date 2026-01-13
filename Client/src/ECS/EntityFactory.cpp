@@ -130,7 +130,6 @@ namespace EntityFactory {
             sprite.frame_height = texture.getSize().y;
             sprite.scale = 1.7486f;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, sprite.frame_width, sprite.frame_height));
-            // Laser ne doit pas être centré verticalement (part du canon du joueur)
             sprite.sprite.setOrigin(0.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::LaserLifetime>(entity, 0.0f, 1.0f);
         } else if (type == 6) {
@@ -138,7 +137,6 @@ namespace EntityFactory {
             sprite.frame_width = 96;
             sprite.frame_height = 8;
             sprite.sprite.setTextureRect(sf::IntRect(0, 0, 96, 8));
-            // Centrer l'origine du sprite pour correspondre à la hitbox serveur
             sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::Animation>(entity, 0.1f, Components::Animation::Type::Loop);
         }
@@ -149,6 +147,39 @@ namespace EntityFactory {
         if (type == 5) sprite.sprite.setScale(1.7486f, 2.0f);
         if (type == 6) sprite.sprite.setScale(3.0f, 7.0f);
         else sprite.sprite.setScale(sprite.scale, sprite.scale);
+        return entity;
+    }
+
+    entt::entity createChargedMissile(entt::registry& registry, float x, float y, float vx, uint8_t charge_level, const sf::Texture& texture)
+    {
+        auto entity = registry.create();
+        registry.emplace<Components::Position>(entity, x, y);
+        registry.emplace<Components::Velocity>(entity, vx, 0.0f);
+        registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+        auto& sprite = registry.emplace<Components::Sprite>(entity);
+        sprite.texture = &texture;
+        sprite.sprite.setTexture(texture);
+        sprite.total_frames = 8;
+        sprite.frame_width = 15;
+        sprite.frame_height = 9;
+        sprite.scale = 6.0f;
+
+        int line = (charge_level >= 1 && charge_level <= 4) ? (charge_level - 1) : 0;
+        sprite.color_offset_y = line * 9;
+        sprite.custom_frames.clear();
+        for (int i = 0; i < 8; i++) {
+            sprite.custom_frames.push_back(sf::IntRect(i * 15, sprite.color_offset_y, 15, 9));
+        }
+
+        sprite.current_frame = 0;
+        sprite.sprite.setTextureRect(sprite.custom_frames[0]);
+        sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
+        registry.emplace<Components::Animation>(entity, 0.08f, Components::Animation::Type::OneShot);
+        sprite.sprite.setScale(sprite.scale, sprite.scale);
+        if (vx < 0) {
+            sprite.sprite.setRotation(180.0f);
+        }
         return entity;
     }
 

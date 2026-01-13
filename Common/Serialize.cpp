@@ -145,7 +145,7 @@ std::vector<uint8_t> BinaryProtocol::serializeConnectionRefused()
     return buffer;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx)
+std::vector<uint8_t> BinaryProtocol::serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx, uint8_t charge_level)
 {
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::MISSILE_SPAWN));
@@ -154,6 +154,7 @@ std::vector<uint8_t> BinaryProtocol::serializeMissileSpawn(int32_t id, float x, 
     writeFloat(buffer, y);
     writeUint8(buffer, type);
     writeFloat(buffer, vx);
+    writeUint8(buffer, charge_level);
     return buffer;
 }
 
@@ -299,11 +300,12 @@ std::vector<uint8_t> BinaryProtocol::serializePowerUpDespawn(int32_t id)
     return buffer;
 }
 
-std::vector<uint8_t> BinaryProtocol::serializeChargedMissileStart(int32_t player_id)
+std::vector<uint8_t> BinaryProtocol::serializeChargedMissileStart(int32_t player_id, uint8_t charge_level)
 {
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::CHARGED_MISSILE_START));
     writeInt32(buffer, player_id);
+    writeUint8(buffer, charge_level);
     return buffer;
 }
 
@@ -311,6 +313,15 @@ std::vector<uint8_t> BinaryProtocol::serializeChargedMissileLaunch(int32_t playe
 {
     std::vector<uint8_t> buffer;
     writeUint8(buffer, static_cast<uint8_t>(MessageType::CHARGED_MISSILE_LAUNCH));
+    writeInt32(buffer, player_id);
+    writeUint8(buffer, charge_level);
+    return buffer;
+}
+
+std::vector<uint8_t> BinaryProtocol::serializeChargedMissileUpdate(int32_t player_id, uint8_t charge_level)
+{
+    std::vector<uint8_t> buffer;
+    writeUint8(buffer, static_cast<uint8_t>(MessageType::CHARGED_MISSILE_UPDATE));
     writeInt32(buffer, player_id);
     writeUint8(buffer, charge_level);
     return buffer;

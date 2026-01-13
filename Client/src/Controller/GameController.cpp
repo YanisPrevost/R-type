@@ -49,7 +49,6 @@ void GameController::initWindow()
 
 void GameController::loadSharedResources()
 {
-    // Load hat textures
     for (uint8_t i = 1; i <= 11; ++i) {
         std::string hat_path = "assets/hats/hat" + std::to_string(i) + ".png";
         if (!_hat_textures[i].loadFromFile(hat_path)) {
@@ -90,6 +89,8 @@ void GameController::loadSharedResources()
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/boss1_missile.png" << std::endl;
     if (!_boss2_missile_texture.loadFromFile("assets/spaceship/missiles/boss2_missile.png"))
         std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/boss2_missile.png" << std::endl;
+    if (!_charged_missile_texture.loadFromFile("assets/spaceship/missiles/charging_laser.png"))
+        std::cerr << "[ERROR] Impossible de charger assets/spaceship/missiles/charging_laser.png" << std::endl;
     _enemy_textures = {
         {1, &_enemie1_texture},
         {2, &_enemie2_texture},
@@ -98,7 +99,6 @@ void GameController::loadSharedResources()
         {5, &_boss_texture},
         {6, &_boss2_texture}
     };
-    // Charger les textures de power-ups
     if (!_powerup_heart_texture.loadFromFile("assets/power_up/heart.png"))
         std::cerr << "[ERROR] Impossible de charger assets/power_up/heart.png" << std::endl;
     if (!_powerup_instant_kill_texture.loadFromFile("assets/power_up/instant_kill.png"))

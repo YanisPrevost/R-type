@@ -60,7 +60,6 @@ void GameController::handleShootingInput(const sf::Event& event)
         _is_charging_missile = true;
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::F_PRESS);
         _client.sendBinaryMessage(input_msg);
-        std::cout << "[CLIENT] F key pressed - Started charging missile" << std::endl;
         return;
     }
 
@@ -70,7 +69,6 @@ void GameController::handleShootingInput(const sf::Event& event)
         _is_charging_missile = false;
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::F_RELEASE);
         _client.sendBinaryMessage(input_msg);
-        std::cout << "[CLIENT] F key released - Launching charged missile" << std::endl;
         return;
     }
 

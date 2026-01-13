@@ -45,7 +45,7 @@ void ManageData::setConnectionRefusedCallback(std::function<void()> callback)
     _on_connection_refused = callback;
 }
 
-void ManageData::setOnMissileSpawn(std::function<void(int32_t id, float x, float y, int type, float vx)> callback)
+void ManageData::setOnMissileSpawn(std::function<void(int32_t id, float x, float y, int type, float vx, uint8_t charge_level)> callback)
 {
     _on_missile_spawn = callback;
 }
@@ -135,6 +135,21 @@ void ManageData::setOnPowerUpDespawn(std::function<void(int32_t)> callback)
     _on_powerup_despawn = callback;
 }
 
+void ManageData::setOnChargedMissileStart(std::function<void(int32_t, uint8_t)> callback)
+{
+    _on_charged_missile_start = callback;
+}
+
+void ManageData::setOnChargedMissileUpdate(std::function<void(int32_t, uint8_t)> callback)
+{
+    _on_charged_missile_update = callback;
+}
+
+void ManageData::setOnChargedMissileLaunch(std::function<void(int32_t)> callback)
+{
+    _on_charged_missile_launch = callback;
+}
+
 // ManageClient callback setters
 
 void ManageClient::setPlayerCountCallback(std::function<void(int)> callback)
@@ -172,7 +187,7 @@ void ManageClient::setConnectionRefusedCallback(std::function<void()> callback)
     _data_manager->setConnectionRefusedCallback(callback);
 }
 
-void ManageClient::setOnMissileSpawn(std::function<void(int32_t id, float x, float y, int type, float vx)> callback)
+void ManageClient::setOnMissileSpawn(std::function<void(int32_t id, float x, float y, int type, float vx, uint8_t charge_level)> callback)
 {
     _data_manager->setOnMissileSpawn(callback);
 }
@@ -260,4 +275,19 @@ void ManageClient::setOnPowerUpCollect(std::function<void(int32_t, int32_t)> cal
 void ManageClient::setOnPowerUpDespawn(std::function<void(int32_t)> callback)
 {
     _data_manager->setOnPowerUpDespawn(callback);
+}
+
+void ManageClient::setOnChargedMissileStart(std::function<void(int32_t, uint8_t)> callback)
+{
+    _data_manager->setOnChargedMissileStart(callback);
+}
+
+void ManageClient::setOnChargedMissileUpdate(std::function<void(int32_t, uint8_t)> callback)
+{
+    _data_manager->setOnChargedMissileUpdate(callback);
+}
+
+void ManageClient::setOnChargedMissileLaunch(std::function<void(int32_t)> callback)
+{
+    _data_manager->setOnChargedMissileLaunch(callback);
 }

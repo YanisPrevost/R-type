@@ -280,7 +280,7 @@ void MessageHandler::createAndBroadcastMissile(int client_id, float spawnX, floa
     if (_registry.all_of<Components::Velocity>(missile)) {
         speed = _registry.get<Components::Velocity>(missile).vx;
     }
-    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, spawnX, spawnY, static_cast<uint8_t>(type), speed);
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, spawnX, spawnY, static_cast<uint8_t>(type), speed, 0);
     _broadcaster->broadcastToAll(spawnMsg);
 }
 
@@ -329,9 +329,6 @@ void MessageHandler::handlePlayerHats(const uint8_t* data, size_t length, int cl
             } else {
                 _registry.get<Components::HatData>(client->entity_id).hat_id = hat.hat_id;
             }
-            if (_is_debug_mode) {
-                std::cout << "[SERVER] Player " << hat.player_id << " changed hat to " << static_cast<int>(hat.hat_id) << std::endl;
-            }
         }
     }
     _broadcaster->broadcastPlayerHats();
@@ -367,8 +364,17 @@ int32_t MessageHandler::registerMissileEntity(entt::entity missile)
     }
     auto& pos = _registry.get<Components::Position>(missile);
     auto& mtype = _registry.get<Components::Missile_type>(missile);
-
-    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, pos.x, pos.y, static_cast<uint8_t>(mtype.type), speed);
+    uint8_t charge_level = 0;
+    if (mtype.type == Components::M_Type::ChargedMissile) {
+        auto* damage = _registry.try_get<Components::Damage>(missile);
+        if (damage) {
+            if (damage->value >= 400) charge_level = 4;
+            else if (damage->value >= 250) charge_level = 3;
+            else if (damage->value >= 150) charge_level = 2;
+            else charge_level = 1;
+        }
+    }
+    auto spawnMsg = BINARY::BinaryProtocol::serializeMissileSpawn(missile_id, pos.x, pos.y, static_cast<uint8_t>(mtype.type), speed, charge_level);
     _broadcaster->broadcastToAll(spawnMsg);
 
     return missile_id;
@@ -379,30 +385,20 @@ void MessageHandler::handleChargeStart(int client_id)
     ClientInfo* client = _client_manager.getClient(client_id);
     if (!client || client->entity_id == entt::null || !_registry.valid(client->entity_id))
         return;
-
     float current_time = _server_core ? _server_core->getGameTime() : 0.0f;
-
-    // Vérifier si le joueur peut charger (cooldown)
     if (!canShoot(client->entity_id, Components::M_Type::ChargedMissile, current_time))
         return;
-
-    // Créer ou récupérer le composant ChargeState
     auto* charge_state = _registry.try_get<Components::ChargeState>(client->entity_id);
     if (!charge_state) {
         charge_state = &_registry.emplace<Components::ChargeState>(client->entity_id);
     } else if (charge_state->is_charging) {
         return;
     }
-
-    // Démarrer la charge
     charge_state->is_charging = true;
     charge_state->charge_start_time = current_time;
 
-    // Broadcast le début de charge aux clients
-    auto startMsg = BINARY::BinaryProtocol::serializeChargedMissileStart(client_id);
+    auto startMsg = BINARY::BinaryProtocol::serializeChargedMissileStart(client_id, 1);
     _broadcaster->broadcastToAll(startMsg);
-
-    std::cout << "[MessageHandler] Player " << client_id << " started charging at " << current_time << "s" << std::endl;
 }
 
 void MessageHandler::handleChargeRelease(int client_id)
@@ -417,8 +413,6 @@ void MessageHandler::handleChargeRelease(int client_id)
 
     float current_time = _server_core ? _server_core->getGameTime() : 0.0f;
     float charge_duration = current_time - charge_state->charge_start_time;
-
-    // Calculer le niveau de charge (1-4) basé sur la durée
     uint8_t charge_level = 1;
     if (charge_duration >= 3.0f) {
         charge_level = 4;
@@ -427,26 +421,16 @@ void MessageHandler::handleChargeRelease(int client_id)
     } else if (charge_duration >= 1.0f) {
         charge_level = 2;
     }
-
-    // Limiter à 4 secondes maximum
-    if (charge_duration > 4.0f) {
+    if (charge_duration > 4.0f)
         charge_level = 4;
-    }
 
-    // Arrêter la charge
     charge_state->is_charging = false;
-
-    // Obtenir la position du joueur
     auto* pos = _registry.try_get<Components::Position>(client->entity_id);
     if (!pos) return;
-
     float spawnX = pos->x + ServerConfig::Missile::SPAWN_OFFSET_X;
     float spawnY = pos->y + ServerConfig::Missile::SPAWN_OFFSET_Y;
-
-    // Créer le missile chargé
     auto missile = EntityFactory::createMissile(_registry, client_id, spawnX, spawnY, Components::M_Type::ChargedMissile);
 
-    // Ajuster les dégâts selon le niveau de charge
     int damage = 0;
     switch (charge_level) {
         case 1: damage = 80; break;   // 0-1s
@@ -454,24 +438,39 @@ void MessageHandler::handleChargeRelease(int client_id)
         case 3: damage = 250; break;  // 2-3s
         case 4: damage = 400; break;  // 3-4s
     }
-
     if (_registry.all_of<Components::Damage>(missile)) {
         _registry.get<Components::Damage>(missile).value = damage;
     }
-
-    // Enregistrer le missile et le broadcaster
-    int32_t missile_id = registerMissileEntity(missile);
-
-    // Broadcast le lancement avec le niveau de charge aux clients
+    registerMissileEntity(missile);
     auto launchMsg = BINARY::BinaryProtocol::serializeChargedMissileLaunch(client_id, charge_level);
     _broadcaster->broadcastToAll(launchMsg);
-
-    // Mettre à jour le cooldown
     auto* cooldown = _registry.try_get<Components::ShootCooldown>(client->entity_id);
     if (cooldown) {
         cooldown->last_shoot_times[Components::M_Type::ChargedMissile] = current_time;
     }
+}
 
-    std::cout << "[MessageHandler] Player " << client_id << " released charged missile (level "
-              << (int)charge_level << ", damage " << damage << ") at " << current_time << "s" << std::endl;
+void MessageHandler::updateChargeStates(float current_time)
+{
+    auto view = _registry.view<Components::ChargeState, Components::NetworkId>();
+    for (auto entity : view) {
+        auto& charge_state = view.get<Components::ChargeState>(entity);
+        if (!charge_state.is_charging)
+            continue;
+        float charge_duration = current_time - charge_state.charge_start_time;
+        uint8_t new_level = 1;
+        if (charge_duration >= 3.0f)
+            new_level = 4;
+        else if (charge_duration >= 2.0f)
+            new_level = 3;
+        else if (charge_duration >= 1.0f)
+            new_level = 2;
+        static std::unordered_map<entt::entity, uint8_t> last_levels;
+        if (last_levels[entity] != new_level) {
+            last_levels[entity] = new_level;
+            auto& netId = view.get<Components::NetworkId>(entity);
+            auto updateMsg = BINARY::BinaryProtocol::serializeChargedMissileUpdate(netId.id, new_level);
+            _broadcaster->broadcastToAll(updateMsg);
+        }
+    }
 }

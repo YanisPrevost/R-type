@@ -35,6 +35,13 @@ entt::entity ECSManager::createMissile(int32_t id, float x, float y, int type, f
     return entity;
 }
 
+entt::entity ECSManager::createChargedMissile(int32_t id, float x, float y, float vx, uint8_t charge_level, const sf::Texture& texture)
+{
+    auto entity = EntityFactory::createChargedMissile(_registry, x, y, vx, charge_level, texture);
+    _missiles[id] = entity;
+    return entity;
+}
+
 void ECSManager::removeMissile(int32_t id)
 {
     auto it = _missiles.find(id);
@@ -166,6 +173,62 @@ void ECSManager::removePowerUp(int32_t id)
     }
 }
 
+void ECSManager::createChargingMissileVisual(int player_id, uint8_t charge_level, const sf::Texture& texture)
+{
+    removeChargingMissileVisual(player_id);
+
+    auto entity = _registry.create();
+
+    _registry.emplace<Components::Position>(entity, 0.0f, 0.0f);
+    _registry.emplace<Components::ChargingMissileVisual>(entity, player_id, charge_level);
+    _registry.emplace<Components::RenderLayer>(entity, Components::RenderLayer::GAME_ONLY);
+
+    auto& sprite = _registry.emplace<Components::Sprite>(entity);
+    sprite.texture = &texture;
+    sprite.sprite.setTexture(texture);
+    sprite.total_frames = 8;
+    sprite.frame_width = 15;
+    sprite.frame_height = 9;
+    sprite.scale = 6.0f;
+    int line = (charge_level >= 1 && charge_level <= 4) ? (charge_level - 1) : 0;
+    sprite.color_offset_y = line * 9;
+    sprite.current_frame = 0;
+    sprite.sprite.setTextureRect(sf::IntRect(0, sprite.color_offset_y, 15, 9));
+    sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
+    sprite.sprite.setScale(sprite.scale, sprite.scale);
+
+    _charging_missiles[player_id] = entity;
+}
+
+void ECSManager::updateChargingMissileLevel(int player_id, uint8_t charge_level)
+{
+    auto it = _charging_missiles.find(player_id);
+    if (it == _charging_missiles.end()) return;
+    auto entity = it->second;
+    if (!_registry.valid(entity)) return;
+    auto* visual = _registry.try_get<Components::ChargingMissileVisual>(entity);
+    auto* sprite = _registry.try_get<Components::Sprite>(entity);
+
+    if (visual && sprite) {
+        visual->charge_level = charge_level;
+        int line = (charge_level >= 1 && charge_level <= 4) ? (charge_level - 1) : 0;
+        sprite->color_offset_y = line * 9;
+        sprite->sprite.setTextureRect(sf::IntRect(0, sprite->color_offset_y, 15, 9));
+    }
+}
+
+void ECSManager::removeChargingMissileVisual(int player_id)
+{
+    auto it = _charging_missiles.find(player_id);
+    if (it != _charging_missiles.end()) {
+        entt::entity entity = it->second;
+        _charging_missiles.erase(it);
+        if (_registry.valid(entity)) {
+            _registry.destroy(entity);
+        }
+    }
+}
+
 entt::entity ECSManager::getEntityByClientId(int client_id)
 {
     auto it = _network_entities.find(client_id);
@@ -218,6 +281,19 @@ void ECSManager::removePlayerShip(int client_id)
 
 void ECSManager::update(float dt, float window_width, float window_height)
 {
+    auto charging_view = _registry.view<Components::ChargingMissileVisual, Components::Position>();
+    for (auto entity : charging_view) {
+        auto& visual = charging_view.get<Components::ChargingMissileVisual>(entity);
+        auto& pos = charging_view.get<Components::Position>(entity);
+        auto player_entity = getEntityByClientId(visual.owner_player_id);
+        if (player_entity != entt::null && _registry.valid(player_entity)) {
+            auto* player_pos = _registry.try_get<Components::Position>(player_entity);
+            if (player_pos) {
+                pos.x = player_pos->x + visual.offset.x;
+                pos.y = player_pos->y + visual.offset.y;
+            }
+        }
+    }
     Systems::AnimationSystem::update(_registry);
     Systems::CoralAnimationSystem::update(_registry);
     Systems::BossAnimationSystem::update(_registry);

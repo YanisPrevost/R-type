@@ -58,7 +58,7 @@ class ManageClient {
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
         void setGameStartCallback(std::function<void()> callback);
         void setConnectionRefusedCallback(std::function<void()> callback);
-        void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
+        void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float, uint8_t)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);
         void setOnLobbyList(std::function<void(const std::vector<BINARY::LobbyInfo>&)> callback);
         void setOnLobbyCreated(std::function<void(uint16_t)> callback);
@@ -76,6 +76,9 @@ class ManageClient {
         void setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
         void setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback);
         void setOnPowerUpDespawn(std::function<void(int32_t)> callback);
+        void setOnChargedMissileStart(std::function<void(int32_t, uint8_t)> callback);
+        void setOnChargedMissileUpdate(std::function<void(int32_t, uint8_t)> callback);
+        void setOnChargedMissileLaunch(std::function<void(int32_t)> callback);
 
         // Lobby methods
         void requestLobbyList();

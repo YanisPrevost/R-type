@@ -41,6 +41,9 @@ void ManageData::initializeHandlers()
     _message_handlers[BINARY::MessageType::POWERUP_SPAWN] = makeDataHandler([this](auto* data, auto len) { handlePowerUpSpawn(data, len); });
     _message_handlers[BINARY::MessageType::POWERUP_COLLECT] = makeDataHandler([this](auto* data, auto len) { handlePowerUpCollect(data, len); });
     _message_handlers[BINARY::MessageType::POWERUP_DESPAWN] = makeDataHandler([this](auto* data, auto len) { handlePowerUpDespawn(data, len); });
+    _message_handlers[BINARY::MessageType::CHARGED_MISSILE_START] = makeDataHandler([this](auto* data, auto len) { handleChargedMissileStart(data, len); });
+    _message_handlers[BINARY::MessageType::CHARGED_MISSILE_UPDATE] = makeDataHandler([this](auto* data, auto len) { handleChargedMissileUpdate(data, len); });
+    _message_handlers[BINARY::MessageType::CHARGED_MISSILE_LAUNCH] = makeDataHandler([this](auto* data, auto len) { handleChargedMissileLaunch(data, len); });
 }
 
 void ManageData::processMessage(const uint8_t* data, size_t length)
@@ -213,7 +216,7 @@ void ManageData::handleMissileSpawn(const uint8_t* data, size_t length)
         std::cout << "[CLIENT] MISSILE_SPAWN: ID " << spawnData.id << " Type " << (int)spawnData.type << " at (" << spawnData.x << ", " << spawnData.y << ")" << std::endl;
     }
     if (_on_missile_spawn) {
-        _on_missile_spawn(spawnData.id, spawnData.x, spawnData.y, spawnData.type, spawnData.vx);
+        _on_missile_spawn(spawnData.id, spawnData.x, spawnData.y, spawnData.type, spawnData.vx, spawnData.charge_level);
     }
 }
 
@@ -482,5 +485,41 @@ void ManageData::handlePowerUpDespawn(const uint8_t* data, size_t length)
 
     if (_on_powerup_despawn) {
         _on_powerup_despawn(id);
+    }
+}
+
+void ManageData::handleChargedMissileStart(const uint8_t* data, size_t length)
+{
+    auto startData = BINARY::BinaryProtocol::deserializeChargedMissileStart(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] CHARGED_MISSILE_START: Player " << startData.player_id << " Level " << (int)startData.charge_level << std::endl;
+    }
+    if (_on_charged_missile_start) {
+        _on_charged_missile_start(startData.player_id, startData.charge_level);
+    }
+}
+
+void ManageData::handleChargedMissileUpdate(const uint8_t* data, size_t length)
+{
+    auto updateData = BINARY::BinaryProtocol::deserializeChargedMissileStart(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] CHARGED_MISSILE_UPDATE: Player " << updateData.player_id << " Level " << (int)updateData.charge_level << std::endl;
+    }
+    if (_on_charged_missile_update) {
+        _on_charged_missile_update(updateData.player_id, updateData.charge_level);
+    }
+}
+
+void ManageData::handleChargedMissileLaunch(const uint8_t* data, size_t length)
+{
+    auto launchData = BINARY::BinaryProtocol::deserializeChargedMissileLaunch(data, length);
+
+    if (_is_debug_mode) {
+        std::cout << "[CLIENT] CHARGED_MISSILE_LAUNCH: Player " << launchData.player_id << " Level " << (int)launchData.charge_level << std::endl;
+    }
+    if (_on_charged_missile_launch) {
+        _on_charged_missile_launch(launchData.player_id);
     }
 }

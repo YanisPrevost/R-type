@@ -35,7 +35,7 @@ class ManageData {
         std::function<void(const std::string&)> _on_chat_message;
         std::function<void(const std::map<int, bool>&)> _on_ready_states_update;
         std::function<void()> _on_game_start;
-        std::function<void(int32_t id, float x, float y, int type, float vx)> _on_missile_spawn;
+        std::function<void(int32_t id, float x, float y, int type, float vx, uint8_t charge_level)> _on_missile_spawn;
         std::function<void(int32_t id)> _on_missile_dispawn;
         std::function<void(int32_t id, float x, float y, uint8_t type)> _on_enemy_spawn;
         std::function<void(const std::vector<BINARY::EnemyPosition>&)> _on_enemy_update;
@@ -54,6 +54,9 @@ class ManageData {
         std::function<void(int32_t id, float x, float y, uint8_t type)> _on_powerup_spawn;
         std::function<void(int32_t powerup_id, int32_t player_id)> _on_powerup_collect;
         std::function<void(int32_t id)> _on_powerup_despawn;
+        std::function<void(int32_t player_id, uint8_t charge_level)> _on_charged_missile_start;
+        std::function<void(int32_t player_id, uint8_t charge_level)> _on_charged_missile_update;
+        std::function<void(int32_t player_id)> _on_charged_missile_launch;
 
         uint32_t _last_sequence_id = 0;
         uint32_t _total_packets_received = 0;
@@ -113,6 +116,9 @@ class ManageData {
         void handlePowerUpSpawn(const uint8_t* data, size_t length);
         void handlePowerUpCollect(const uint8_t* data, size_t length);
         void handlePowerUpDespawn(const uint8_t* data, size_t length);
+        void handleChargedMissileStart(const uint8_t* data, size_t length);
+        void handleChargedMissileUpdate(const uint8_t* data, size_t length);
+        void handleChargedMissileLaunch(const uint8_t* data, size_t length);
 
         void reset();
 
@@ -127,7 +133,7 @@ class ManageData {
         void setReadyStatesCallback(std::function<void(const std::map<int, bool>&)> callback);
         void setGameStartCallback(std::function<void()> callback);
         void setConnectionRefusedCallback(std::function<void()> callback);
-        void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float)> callback);
+        void setOnMissileSpawn(std::function<void(int32_t, float, float, int, float, uint8_t)> callback);
         void setOnMissileDispawn(std::function<void(int32_t)> callback);
         void setOnEnemySpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
         void setOnEnemyUpdate(std::function<void(const std::vector<BINARY::EnemyPosition>&)> callback);
@@ -145,6 +151,9 @@ class ManageData {
         void setOnPowerUpSpawn(std::function<void(int32_t, float, float, uint8_t)> callback);
         void setOnPowerUpCollect(std::function<void(int32_t, int32_t)> callback);
         void setOnPowerUpDespawn(std::function<void(int32_t)> callback);
+        void setOnChargedMissileStart(std::function<void(int32_t, uint8_t)> callback);
+        void setOnChargedMissileUpdate(std::function<void(int32_t, uint8_t)> callback);
+        void setOnChargedMissileLaunch(std::function<void(int32_t)> callback);
 
         bool isConnected() const { return _connected; }
 };

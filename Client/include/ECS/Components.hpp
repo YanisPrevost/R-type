@@ -103,7 +103,7 @@ namespace Components {
         int current_step;
         int direction;
         bool initial_done;
-        bool animation_started;  // Contrôle si l'animation doit être active
+        bool animation_started;
         BossAnimation(float speed = 0.25f) : animation_speed(speed), current_step(0), direction(1), initial_done(false), animation_started(false) {}
     };
 
@@ -123,6 +123,14 @@ namespace Components {
         float spawn_time;
         float duration;
         LaserLifetime(float time = 0.0f, float dur = 1.0f) : spawn_time(time), duration(dur) {}
+    };
+
+    struct ChargingMissileVisual {
+        int owner_player_id;
+        uint8_t charge_level;  // 1-4
+        sf::Vector2f offset;
+        ChargingMissileVisual(int owner = -1, uint8_t level = 1)
+            : owner_player_id(owner), charge_level(level), offset(50.0f, 0.0f) {}
     };
 
 }

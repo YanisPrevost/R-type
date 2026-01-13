@@ -66,6 +66,7 @@ enum class MessageType : uint8_t {
     POWERUP_DESPAWN = 0x1E,
     CHARGED_MISSILE_START = 0x1F,
     CHARGED_MISSILE_LAUNCH = 0x20,
+    CHARGED_MISSILE_UPDATE = 0x21,
     REQ_LOBBY_LIST = 0x50,
     RES_LOBBY_LIST = 0x51,
     REQ_CREATE_LOBBY = 0x52,
@@ -106,6 +107,7 @@ struct MissileSpawnData {
     float y;
     uint8_t type;
     float vx;
+    uint8_t charge_level;
 };
 
 struct EnemySpawnData {
@@ -152,8 +154,8 @@ struct PlayerHatData {
 };
 
 struct GameInfoData {
-    uint32_t elapsed_time;  // Temps écoulé depuis le début (en secondes)
-    int32_t enemies_killed; // Nombre d'ennemis tués
+    uint32_t elapsed_time;
+    int32_t enemies_killed;
 };
 
 struct PowerUpSpawnData {
@@ -170,11 +172,12 @@ struct PowerUpCollectData {
 
 struct ChargedMissileStartData {
     int32_t player_id;
+    uint8_t charge_level;
 };
 
 struct ChargedMissileLaunchData {
     int32_t player_id;
-    uint8_t charge_level;  // 1-4
+    uint8_t charge_level;
 };
 
 struct ShipPosition {
@@ -224,7 +227,7 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializeReadyPlayers(const std::vector<PlayerReadyState>& players);
         static std::vector<uint8_t> serializeGameStart();
         static std::vector<uint8_t> serializeConnectionRefused();
-        static std::vector<uint8_t> serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx);
+        static std::vector<uint8_t> serializeMissileSpawn(int32_t id, float x, float y, uint8_t type, float vx, uint8_t charge_level = 0);
         static std::vector<uint8_t> serializeMissileDispawn(int32_t id);
         static std::vector<uint8_t> serializeEnemySpawn(int32_t id, float x, float y, uint8_t type);
         static std::vector<uint8_t> serializeEnemyUpdate(const std::vector<EnemyPosition>& enemies);
@@ -239,8 +242,9 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializePowerUpSpawn(int32_t id, float x, float y, uint8_t type);
         static std::vector<uint8_t> serializePowerUpCollect(int32_t powerup_id, int32_t player_id);
         static std::vector<uint8_t> serializePowerUpDespawn(int32_t id);
-        static std::vector<uint8_t> serializeChargedMissileStart(int32_t player_id);
+        static std::vector<uint8_t> serializeChargedMissileStart(int32_t player_id, uint8_t charge_level);
         static std::vector<uint8_t> serializeChargedMissileLaunch(int32_t player_id, uint8_t charge_level);
+        static std::vector<uint8_t> serializeChargedMissileUpdate(int32_t player_id, uint8_t charge_level);
         static std::vector<uint8_t> serializeReqLobbyList();
         static std::vector<uint8_t> serializeResLobbyList(const std::vector<LobbyInfo>& lobbies);
         static std::vector<uint8_t> serializeReqCreateLobby(const std::string& name);

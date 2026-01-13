@@ -67,7 +67,7 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
         case Components::M_Type::ChargedMissile:
             speed = 1500.0f;
             dmg = 50;
-            registry.emplace<Components::Hitbox>(missile, 40.0f, 16.0f, -20.0f, -8.0f); // Taille moyenne, centrée
+            registry.emplace<Components::Hitbox>(missile, 90.0f, 54.0f, -45.0f, -27.0f); // Scale 6.0: 15*6 x 9*6, centré
             break;
     }
     registry.emplace<Components::Position>(missile, x, y);

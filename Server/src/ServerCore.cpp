@@ -63,11 +63,9 @@ bool ServerCore::waitForNetworkActivity()
 
 void ServerCore::updateSystems(float deltaTime)
 {
-    auto destroyCallback = [this](int32_t id) {
-        _message_handler->getBroadcaster()->broadcastEnemyDestroy(id);
-    };
+    _message_handler->updateChargeStates(_game_time);
+    auto destroyCallback = [this](int32_t id) { _message_handler->getBroadcaster()->broadcastEnemyDestroy(id); };
     Systems::UpdatePowerUpEffects(_registry, _game_time);
-    //collision avec callback
     Systems::CollisionDetection(_registry,
         [this](const BINARY::EnemyHitData& hit) { _message_handler->getBroadcaster()->broadcastEnemyHit(hit); },
         [this](const BINARY::PlayerCollisionData& collision) { _message_handler->getBroadcaster()->broadcastPlayerCollision(collision); },
