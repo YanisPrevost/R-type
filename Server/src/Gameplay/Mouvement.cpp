@@ -67,7 +67,6 @@ namespace Systems {
 
     void handleEnemyBoundaries(entt::entity entity, entt::registry& registry, Components::Position& pos, Components::Velocity& vel)
     {
-        // Vérifier si c'est un boss pour exclure du clamping X
         bool isBoss = false;
         if (registry.all_of<Components::EnemyTypeComponent>(entity)) {
             auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
@@ -77,8 +76,8 @@ namespace Systems {
         // X boundaries
         if (pos.x > 1000.0f) {
             if (isBoss) {
-                if (pos.x > ServerConfig::MAP_WIDTH + 400.0f) {
-                    pos.x = ServerConfig::MAP_WIDTH + 400.0f;
+                if (pos.x > ServerConfig::MAP_WIDTH + 200.0f) {
+                    pos.x = ServerConfig::MAP_WIDTH + 200.0f;
                     vel.vx = -std::abs(vel.vx);
                 }
             } else {
@@ -94,8 +93,8 @@ namespace Systems {
         }
         // Y boundaries
         if (isBoss) {
-            if (pos.y < 0.0f) {
-                pos.y = 0.0f;
+            if (pos.y < 20.0f) {
+                pos.y = 20.0f;
                 vel.vy = std::abs(vel.vy);
             } else if (pos.y > 700.0f) {
                 pos.y = 700.0f;
