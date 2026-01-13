@@ -18,7 +18,6 @@ namespace Systems {
         for (auto entity : view) {
             auto& lifetime = view.get<Components::PowerUpLifetime>(entity);
             auto& network_id = view.get<Components::NetworkId>(entity);
-            // Vérifier si le power-up a expiré
             if (current_time - lifetime.spawn_time >= lifetime.lifetime) {
                 expired_powerups.push_back(network_id.id);
                 registry.destroy(entity);

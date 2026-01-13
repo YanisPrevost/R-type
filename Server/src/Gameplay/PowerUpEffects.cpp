@@ -80,7 +80,6 @@ namespace Systems {
                     if (onEnemyKilled) { onEnemyKilled(enemy_entity); }
                     registry.destroy(enemy_entity);
                 }
-
                 std::cout << "[PowerUp] Player " << player_id << " used Nuke! Destroyed " << enemies_to_destroy.size() << " enemies" << std::endl;
                 break;
             }

@@ -36,7 +36,7 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
     switch (type) {
         case Components::M_Type::Basic:
             speed = 1700.0f;
-            dmg = 20;
+            dmg = 2020;
             registry.emplace<Components::Hitbox>(missile, 32.0f, 12.0f, -16.0f, -6.0f); // 16x6 * 2, centré
             break;
         case Components::M_Type::Rocket:
