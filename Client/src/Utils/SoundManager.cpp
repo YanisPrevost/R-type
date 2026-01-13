@@ -31,7 +31,7 @@ SoundManager::SoundManager(float volume) : _volume(volume)
         _shoot_sound.setVolume(_volume);
     }
 
-    if (!_explosion_buffer.loadFromFile("assets/sound/explosion.ogg")) {
+    if (!_explosion_buffer.loadFromFile("assets/sound/explosion_old.ogg")) {
         std::cerr << "[ERROR] Impossible de charger assets/sound/explosion_old.ogg" << std::endl;
     } else {
         _explosion_sound.setBuffer(_explosion_buffer);
