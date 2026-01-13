@@ -64,6 +64,7 @@ void GameController::handleShootingInput(const sf::Event& event)
     if (event.key.code == sf::Keyboard::A) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::A);
         _client.sendBinaryMessage(input_msg);
+        _sound_manager.playMissileSound();
     }
     if (event.key.code == sf::Keyboard::E) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::E);
@@ -72,5 +73,6 @@ void GameController::handleShootingInput(const sf::Event& event)
     if (event.key.code == sf::Keyboard::R) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::R);
         _client.sendBinaryMessage(input_msg);
+        _sound_manager.playLaserSound();
     }
 }

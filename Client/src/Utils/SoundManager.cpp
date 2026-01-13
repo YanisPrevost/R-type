@@ -37,6 +37,20 @@ SoundManager::SoundManager(float volume) : _volume(volume)
         _explosion_sound.setBuffer(_explosion_buffer);
         _explosion_sound.setVolume(_volume);
     }
+
+    if (!_missile_buffer.loadFromFile("assets/sound/missile.ogg")) {
+        std::cerr << "[ERROR] Impossible de charger assets/sound/missile.ogg" << std::endl;
+    } else {
+        _missile_sound.setBuffer(_missile_buffer);
+        _missile_sound.setVolume(_volume);
+    }
+
+    if (!_laser_buffer.loadFromFile("assets/sound/laser.ogg")) {
+        std::cerr << "[ERROR] Impossible de charger assets/sound/laser.ogg" << std::endl;
+    } else {
+        _laser_sound.setBuffer(_laser_buffer);
+        _laser_sound.setVolume(_volume);
+    }
 }
 
 void SoundManager::playMenuSelectSound()
@@ -57,6 +71,16 @@ void SoundManager::playShootSound()
 void SoundManager::playExplosionSound()
 {
     _explosion_sound.play();
+}
+
+void SoundManager::playMissileSound()
+{
+    _missile_sound.play();
+}
+
+void SoundManager::playLaserSound()
+{
+    _laser_sound.play();
 }
 
 void SoundManager::setVolume(float volume)

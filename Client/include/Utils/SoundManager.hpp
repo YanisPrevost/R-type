@@ -20,6 +20,10 @@ class SoundManager {
         sf::Sound _shoot_sound;
         sf::SoundBuffer _explosion_buffer;
         sf::Sound _explosion_sound;
+        sf::SoundBuffer _missile_buffer;
+        sf::Sound _missile_sound;
+        sf::SoundBuffer _laser_buffer;
+        sf::Sound _laser_sound;
         float _volume;
     
     public:
@@ -29,6 +33,8 @@ class SoundManager {
         void playMenuHoverSound();
         void playShootSound();
         void playExplosionSound();
+        void playMissileSound();
+        void playLaserSound();
         void setVolume(float volume);
         float getVolume() const { return _volume; }
         void setVolumeForAllSounds();
