@@ -23,6 +23,7 @@
 #include "../ECS/ECSManager.hpp"
 #include "../Utils/DebugHUD.hpp"
 #include "../Utils/MusicManager.hpp"
+#include "../Utils/SoundManager.hpp"
 #include <mutex>
 #include <functional>
 #include <vector>
@@ -49,10 +50,7 @@ class GameController {
         sf::Clock _input_clock;
         GameState _current_state;
         MusicManager _music_manager;
-        sf::SoundBuffer _menu_select_buffer;
-        sf::SoundBuffer _menu_hover_buffer;
-        sf::Sound _menu_select_sound;
-        sf::Sound _menu_hover_sound;
+        SoundManager _sound_manager;
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;

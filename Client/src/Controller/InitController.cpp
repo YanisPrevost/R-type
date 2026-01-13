@@ -269,6 +269,9 @@ void GameController::setupCombatCallbacks()
                         else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                         else if (missile_type == 4) _ecs_manager.createExplosion(x, y, 3, _explode1_texture);
                         else if (missile_type == 5) _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
+                        if (missile_type > 0 && missile_type < 6) {
+                            _sound_manager.playExplosionSound();
+                        }
                     }
                     _ecs_manager.removeEnemy(enemy_id);
                 }
@@ -322,6 +325,9 @@ void GameController::setupCombatCallbacks()
                 else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                 if (player_id == _client.getClientId() && _game) {
                     _game->showDeathScreen();
+                }
+                if (missile_type > 0 && missile_type < 4) {
+                    _sound_manager.playExplosionSound();
                 }
             }
         });
