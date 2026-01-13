@@ -10,6 +10,8 @@
 
 Implémentation multiplayer du jeu R-Type avec architecture client-serveur UDP et ECS (Entity Component System).
 
+**Dernière mise à jour : 13 janvier 2026 - Version 2.5.0**
+
 ## Table des matières
 
 - [Vue d'ensemble](#vue-densemble)
@@ -23,13 +25,18 @@ Implémentation multiplayer du jeu R-Type avec architecture client-serveur UDP e
 
 ## Vue d'ensemble
 
-R-Type est un shoot'em up spatial multijoueur où les joueurs contrôlent des vaisseaux dans un lobby avant de commencer une partie. Le projet démontre :
+R-Type est un shoot'em up spatial multijoueur où les joueurs contrôlent des vaisseaux dans un lobby avant de commencer une partie en mode infini. Le projet démontre :
 
-- **Networking UDP** avec protocole custom texte
+- **Networking UDP** avec protocole binaire custom
 - **Architecture ECS** (EnTT) pour la gestion des entités
 - **Rendu SFML** avec animations, sprites et UI
 - **Cross-platform** (Linux, macOS, Windows)
 - **Système de pseudos** synchronisé réseau
+- **Mode Infini** avec difficulté progressive et boss multiples
+- **Système de chapeaux** cosmétiques
+- **Effets visuels** (explosions de boss, nuke)
+- **Power-ups** (Shield, Speed, Damage, Health, Nuke)
+- **7 types de missiles** différents avec mécaniques uniques
 
 ```mermaid
 graph LR
@@ -262,15 +269,30 @@ r-type_client.exe
    - Entrer l'IP du serveur (défaut : 127.0.0.1)
    - Entrer le port (défaut : 4242)
    - Cliquer sur "Connect"
-3. **Lobby** : Visualiser les autres joueurs et leurs vaisseaux animés
+3. **Lobby** : 
+   - Visualiser les autres joueurs et leurs vaisseaux animés
+   - Sélectionner un chapeau cosmétique dans le shop
+   - Marquer comme prêt
+4. **Partie (Mode Infini)** :
+   - Contrôles : Z/Q/S/D (mouvement), SPACE/A/E/R/F (tirs)
+   - Objectif : Survivre le plus longtemps possible
+   - Ennemis progressifs : BASIC → FAST → TANK → BOSS1 → BOSS2
+   - Power-ups : Shield, Speed, Damage, Health, Nuke
+   - Stage basé sur kills (1 stage = 50 ennemis tués)
 
 ## Documentation
 
 | Document | Description |
 |----------|-------------|
-| [PROTOCOL.md](Documentation/PROTOCOL.md) | Spécification complète du protocole réseau UDP |
-| [CROSS_PLATFORM.md](Documentation/CROSS_PLATFORM.md) | Guide build multi-plateforme et dépendances |
-| [ECS/](Documentation/ECS/) | Documentation architecture ECS et composants |
+| [BINARY_PROTOCOL.md](Documentation/BINARY_PROTOCOL.md) | Protocole réseau UDP binaire complet |
+| [RECENT_FEATURES.md](Documentation/RECENT_FEATURES.md) | ⭐ **Fonctionnalités récentes** (Boss, Power-ups, Chapeaux) |
+| [CallBacksSystem.md](Documentation/CallBacksSystem.md) | Système de callbacks réseau et gameplay |
+| [ERROR_HANDLER.md](Documentation/ERROR_HANDLER.md) | Gestion des erreurs réseau |
+| [Benchmark.md](Documentation/Benchmark.md) | Analyse comparative des technologies |
+| [ECS/STRUCTURE.md](Documentation/ECS/STRUCTURE.md) | Architecture ECS et composants |
+| [ECS/CREATION_SHIP_DETAILLEE.md](Documentation/ECS/CREATION_SHIP_DETAILLEE.md) | Flux de création d'entités |
+| [Windows/BUILD_WINDOWS.md](Documentation/Windows/BUILD_WINDOWS.md) | Guide build Windows |
+| [Windows/CROSS_PLATFORM.md](Documentation/Windows/CROSS_PLATFORM.md) | Build multi-plateforme |
 
 ### Protocole réseau
 
@@ -294,6 +316,14 @@ Le protocole utilise **UDP** avec **sérialisation binaire** (big-endian) :
 - `GAME_START` (0x0E) : Démarrage de partie
 - `MISSILE_SPAWN` (0x10) : Apparition de missile
 - `MISSILE_DISPAWN` (0x11) : Disparition de missile
+- `ENEMY_SPAWN` (0x12) : Apparition d'ennemi
+- `ENEMY_UPDATE` (0x13) : Positions ennemis
+- `ENEMY_HIT` (0x15) : Ennemi touché
+- `PLAYER_HATS` (0x18) : Chapeaux des joueurs
+- `GAME_INFO` (0x19) : Info niveau/vague
+- `POWERUP_SPAWN` (0x1A) : Apparition power-up
+- `NUKE_ACTIVATION` (0x1D) : Activation nuke
+- `BOSS_ANIMATION` (0x1E) : Animation boss
 
 Voir [BINARY_PROTOCOL.md](Documentation/BINARY_PROTOCOL.md) pour les détails complets.
 
@@ -401,12 +431,29 @@ R-type/
 - **Broadcast régulier** : SHIPS envoyé à 30Hz pour synchroniser positions
 - **Gameplay** : Gestion des missiles, collisions, ennemis, système de ready
 - **État du jeu** : Lobby → Ready check → Game start → Gameplay
+- **Mode Infini** : Spawn progressif d'ennemis avec difficulté croissante
+- **Boss multiples** : 
+  - Boss1 (spawn 60s) : Protégé par coraux, missiles ciblés
+  - Boss2 (spawn 90s) : Patterns complexes (Zigzag, Circle, Spiral)
+- **Power-ups** : Shield, Speed, Damage, Health, Nuke
+- **Collisions** : Joueur-ennemi, missile-ennemi, missile-missile
+- **AI Boss** : Patterns de tir intelligents, mouvement adaptatif
 
 ## Auteurs
 
 Projet EPITECH R-Type - 2025
 
 ---
+
+**Changelog Version 2.5.0 (13 janvier 2026)** :
+- ✨ Système d'effets visuels (explosions boss/nuke)
+- 🎮 Mode Infini avec boss multiples (Boss1, Boss2)
+- 🎩 Système de chapeaux cosmétiques (11 modèles)
+- 📊 Compteur de stage basé sur kills
+- 🚀 Nouveaux missiles : Laser (R), Missile chargé (F)
+- 🎁 Power-ups : Shield, Speed, Damage, Health, Nuke
+- 🐛 Corrections : positionnement chapeaux, explosions boss
+- 📡 Nouveaux messages réseau : POWERUP, NUKE, BOSS_ANIMATION
 
 **Références utiles** :
 - [SFML Documentation](https://www.sfml-dev.org/documentation/2.6.1/)

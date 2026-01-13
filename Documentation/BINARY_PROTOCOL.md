@@ -34,7 +34,7 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x05 | 5 | PLAYER_NAMES | Pseudos des joueurs |
 | 0x06 | 6 | DISCONNECT | Déconnexion |
 | 0x07 | 7 | SET_NAME | Définir le pseudo |
-| 0x08 | 8 | INPUT | Entrée utilisateur (Z, Q, S, D, SPACE, A, E) |
+| 0x08 | 8 | INPUT | Entrée utilisateur (Z, Q, S, D, SPACE, A, E, R, F) |
 | 0x09 | 9 | PING | Mesure de latence (Aller) |
 | 0x0A | 10 | PONG | Mesure de latence (Retour) |
 | 0x0B | 11 | CHAT_MESSAGE | Message de chat |
@@ -52,6 +52,11 @@ Tous les messages binaires commencent par **1 octet** indiquant le type de messa
 | 0x17 | 23 | PLAYER_DEATH | Mort d'un joueur |
 | 0x18 | 24 | PLAYER_HATS | Chapeaux des joueurs |
 | 0x19 | 25 | GAME_INFO | Informations de jeu (niveau/vague) |
+| 0x1A | 26 | POWERUP_SPAWN | Apparition d'un power-up |
+| 0x1B | 27 | POWERUP_COLLECT | Collecte d'un power-up |
+| 0x1C | 28 | PLAYER_SHIELD | État du bouclier joueur |
+| 0x1D | 29 | NUKE_ACTIVATION | Activation du power-up Nuke |
+| 0x1E | 30 | BOSS_ANIMATION | Animation d'apparition du boss |
 | 0x50 | 80 | REQ_LOBBY_LIST | Requête liste des lobbies |
 | 0x51 | 81 | RES_LOBBY_LIST | Réponse liste des lobbies |
 | 0x52 | 82 | REQ_CREATE_LOBBY | Requête création lobby |
@@ -127,9 +132,11 @@ SET_NAME vide (2 octets) :
   - `0x02` : Q (Gauche)
   - `0x03` : S (Bas)
   - `0x04` : D (Droite)
-  - `0x05` : SPACE (Tir type 1)
-  - `0x06` : A (Tir type 2)
-  - `0x07` : E (Tir type 3)
+  - `0x05` : SPACE (Tir type 1 - Basic)
+  - `0x06` : A (Tir type 2 - Rocket)
+  - `0x07` : E (Tir type 3 - Heavy)
+  - `0x08` : R (Tir type 5 - Laser traversant)
+  - `0x09` : F (Tir type 7 - Missile chargé)
 
 **Taille** : 2 octets
 

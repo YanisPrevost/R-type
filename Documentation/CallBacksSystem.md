@@ -111,12 +111,18 @@ void GameController::setupNetworkCallbacks() {
 | ENEMY_SPAWN (0x12) | `_on_enemy_spawn` | id, x, y, type |
 | ENEMY_UPDATE (0x13) | `_on_enemy_update` | vector<EnemyData> |
 | ENEMY_DESTROY (0x14) | `_on_enemy_destroy` | id |
-| ENEMY_HIT (0x15) | `_on_enemy_hit` | enemy_id, missile_id, remaining_hp, x, y |
+| ENEMY_HIT (0x15) | `_on_enemy_hit` | enemy_id, missile_id, missile_type, remaining_hp, x, y |
 | MISSILE_SPAWN (0x10) | `_on_missile_spawn` | id, x, y, type, vx |
 | MISSILE_DISPAWN (0x11) | `_on_missile_dispawn` | id |
 | PLAYER_COLLISION (0x16) | `_on_player_collision` | player_id, enemy_id, damage, hp, x, y |
 | PLAYER_DEATH (0x17) | `_on_player_death` | player_id, missile_type, x, y |
+| PLAYER_HATS (0x18) | `_on_player_hats` | map<player_id, hat_id> |
 | GAME_INFO (0x19) | `_on_game_info` | level, wave, total, enemies |
+| POWERUP_SPAWN (0x1A) | `_on_powerup_spawn` | id, x, y, type |
+| POWERUP_COLLECT (0x1B) | `_on_powerup_collect` | player_id, powerup_id |
+| PLAYER_SHIELD (0x1C) | `_on_player_shield` | player_id, active |
+| NUKE_ACTIVATION (0x1D) | `_on_nuke_activation` | - |
+| BOSS_ANIMATION (0x1E) | `_on_boss_animation` | boss_id |
 
 ---
 

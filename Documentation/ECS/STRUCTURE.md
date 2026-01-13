@@ -43,9 +43,14 @@ Le projet R-Type utilise le pattern ECS (Entity Component System) avec la biblio
 - **Hitbox** : Zone de collision (float width, height)
 - **NetworkId** : ID unique pour synchronisation réseau (int32_t id)
 - **Player** : Tag indiquant une entité joueur
-- **Enemy** : Tag indiquant une entité ennemie (avec type: BASIC, FAST, TANK)
-- **Missile** : Tag indiquant un missile (avec type, owner_id)
+- **Enemy** : Tag indiquant une entité ennemie (avec type: BASIC, FAST, TANK, BOSS1, BOSS2, CORAL)
+- **Missile** : Tag indiquant un missile (avec type: Basic, Rocket, Heavy, BossMissile, Laser, Boss2Missile, ChargedMissile)
 - **IsReady** : Tag indiquant qu'un joueur est prêt dans le lobby
+- **HatData** : Données du chapeau équipé (uint8_t hat_id, 0=aucun, 1-11=chapeau spécifique)
+- **HatEntity** : Tag pour les entités chapeau suivant un joueur (int owner_id)
+- **BossSpawnProtection** : Protection temporaire pour les boss pendant leur apparition
+- **CoralOrientation** : Orientation des coraux autour du boss (Up/Down)
+- **Boss2Pattern** : Pattern de tir du Boss2 (Zigzag, Circle, Spiral)
 
 ### Client (Client/include/ECS/Components.hpp)
 - **Sprite** : Sprite SFML pour le rendu (sf::Sprite)
@@ -71,9 +76,12 @@ Le projet R-Type utilise le pattern ECS (Entity Component System) avec la biblio
 
 ### Serveur
 1. **MovementSystem** : Applique la vélocité (utilisé pour les missiles et ennemis)
-2. **CollisionSystem** : Détection de collisions (joueur-ennemi, missile-ennemi) avec callbacks
+2. **CollisionSystem** : Détection de collisions (joueur-ennemi, missile-ennemi, missile-missile) avec callbacks
 3. **EnemySpawnSystem** : Génère les ennemis selon la file d'attente du niveau
 4. **LevelSystem** : Gère la logique des niveaux et progression des vagues
+5. **BossAISystem** : Contrôle les patterns d'attaque des boss (Boss1: missiles ciblés, Boss2: patterns de tir)
+6. **CoralSystem** : Gère les coraux défensifs autour du Boss1
+7. **PowerUpSystem** : Gère l'apparition et la collecte des power-ups (shield, speed, damage, health)
 
 ---
 
@@ -165,6 +173,79 @@ _controller.setOnGameInfo([this](uint8_t level, uint8_t wave, uint8_t total, int
 ```
 
 ---
+
+## Système d'Effets Visuels (Client)
+
+### VisualEffectsManager (Client/src/Utils/VisualEffects.cpp)
+
+Gère les effets visuels temporaires comme les explosions de boss et les explosions nucléaires.
+
+**Classes principales :**
+- **VisualEffect** : Classe de base pour tous les effets visuels
+  - Gère l'animation sprite sheet (frames horizontales)
+  - Auto-destruction quand l'animation est terminée
+  - Paramètres : total_frames, frame_width, frame_height, position, animation_speed, scale
+
+- **NukeExplosionEffect** : Animation d'explosion nucléaire plein écran
+  - 8 frames de 48x63 pixels
+  - Scale 8.0x, vitesse 0.15s/frame
+  - Position : centre de l'écran + 200px en X
+  - Utilisé lors de l'activation du power-up Nuke
+
+- **BossExplosionEffect** : Animation d'explosion de boss
+  - 6 frames de 32x32 pixels
+  - Scale 8.0x, vitesse 0.1s/frame
+  - Position : à la position du boss détruit
+  - Déclenchée lors de la mort d'un BOSS1 ou BOSS2
+
+**Intégration :**
+```cpp
+// Ajout d'effet dans InitController.cpp
+_effects_manager.addBossExplosion(x, y);  // Mort d'un boss
+_effects_manager.addNukeExplosion(window_width, window_height);  // Power-up nuke
+
+// Mise à jour et rendu dans la boucle de jeu
+_effects_manager.update();
+_effects_manager.render(window);
+```
+
+## Mode Infini et Boss
+
+### InfiniteLevel (Server/src/Gameplay/Levels/InfiniteLevel.cpp)
+
+Mode de jeu infini avec difficulté progressive et spawn de boss multiples.
+
+**Fonctionnalités :**
+- **Difficulté dynamique** : Augmente avec le temps et le nombre de joueurs
+- **Spawn progressif** : Ennemis de base puis FAST puis TANK
+- **Boss multiples** :
+  - Boss1 : Spawn toutes les 60s (min 30s), protégé par des coraux
+  - Boss2 : Spawn toutes les 90s (min 60s), patterns de tir complexes
+  - Un seul Boss1 actif à la fois, Boss2 n'apparaît que si Boss1 est mort
+- **Power-ups** : Shield, Speed, Damage, Health, Nuke
+- **Compteur de stage** : Basé sur les ennemis tués (1 stage = 50 kills)
+
+**Mécaniques de difficulté :**
+- Intervalle de spawn réduit progressivement
+- Vitesse des ennemis augmentée (jusqu'à 2.5x)
+- Multiplicateur selon nombre de joueurs : 1.0 + (joueurs-1) * 0.4
+
+## Système de Chapeaux
+
+### Composants
+- **HatData** : Stocké sur l'entité joueur, contient l'ID du chapeau (0-11)
+- **HatEntity** : Tag pour l'entité chapeau qui suit le joueur
+
+### Fonctionnement
+1. Le joueur sélectionne un chapeau dans le shop (lobby)
+2. Le serveur synchronise via message PLAYER_HATS (0x18)
+3. Le client crée une entité chapeau avec un offset de position
+4. Le chapeau suit automatiquement les mouvements du joueur
+5. Offset : (0.0f, -20.0f) pour centrage au-dessus du vaisseau
+
+**Textures disponibles :**
+- 11 chapeaux différents dans assets/hats/
+- Synchronisés réseau pour tous les joueurs
 
 ## Utilisation dans GameController
 
