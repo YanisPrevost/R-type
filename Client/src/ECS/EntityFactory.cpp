@@ -40,12 +40,11 @@ namespace EntityFactory {
         image.scale = 2.0f;
         image.sprite.setScale(image.scale, image.scale);
         image.sprite.setTextureRect(sf::IntRect(2 * 33, image.color_offset_y, 33, 18));
-        // Centrer l'origine du sprite pour correspondre à la hitbox serveur
         image.sprite.setOrigin(image.frame_width / 2.0f, image.frame_height / 2.0f);
         registry.emplace<Components::VerticalMovementState>(entity);
         registry.emplace<Components::NetworkId>(entity, client_id);
         registry.emplace<Components::Player>(entity);
-        registry.emplace<Components::Health>(entity, 500);
+        registry.emplace<Components::Health>(entity, 501);
         registry.emplace<Components::IsReady>(entity, false);
         registry.emplace<Components::HatData>(entity, 0);
 
@@ -281,13 +280,14 @@ namespace EntityFactory {
             if (y > 700.0f) {
                 orientation = Components::CoralOrientation::Up;
                 y_offset = 25;
+                sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height);
             } else {
                 orientation = Components::CoralOrientation::Down;
                 y_offset = 0;
+                sprite.sprite.setOrigin(sprite.frame_width / 2.0f, 0.0f);
             }
             sprite.color_offset_y = y_offset;
             sprite.sprite.setTextureRect(sf::IntRect(0, y_offset, 62, 24));
-            sprite.sprite.setOrigin(sprite.frame_width / 2.0f, sprite.frame_height / 2.0f);
             registry.emplace<Components::CoralAnimation>(entity, 0.15f, orientation);
         } else if (enemy_type == Components::EnemyType::Boss) {
             sprite.total_frames = 8;

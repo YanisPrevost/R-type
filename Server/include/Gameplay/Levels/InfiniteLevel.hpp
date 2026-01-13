@@ -73,6 +73,7 @@ namespace Gameplay {
             void destroyAllCorals(entt::registry& registry, std::function<void(int32_t)> destroyCallback);
             int countLivingEnemies(entt::registry& registry) const;
             bool isBoss2Alive(entt::registry& registry) const;
+            bool isBoss1Alive(entt::registry& registry) const;
 
         public:
             InfiniteLevel();

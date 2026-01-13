@@ -24,7 +24,7 @@ namespace Gameplay {
           _lastFastSpawnTime(0.0f),
           _lastTankSpawnTime(0.0f),
           _lastBossSpawnTime(-30.0f),
-          _lastBoss2SpawnTime(-999.0f),
+          _lastBoss2SpawnTime(-60.0f),
           _lastPowerUpSpawnTime(0.0f),
           _playerCount(1),
           _randomEngine(std::random_device{}()),
@@ -100,8 +100,10 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnBoss(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback, BroadcastEnemyDestroyCallback destroyCallback)
     {
-        float bossInterval = 10.0f - (_playerCount - 1) * 10.0f;
-        bossInterval = std::max(60.0f, bossInterval);
+        if (isBoss1Alive(registry)) return;
+        // Boss1 spawn : 30s minimum, puis toutes les 60s, réduit selon le nombre de joueurs
+        float bossInterval = 60.0f / (1.0f + (_playerCount - 1) * 0.3f);
+        bossInterval = std::max(30.0f, bossInterval);
         if (currentTime - _lastBossSpawnTime >= bossInterval) {
             destroyAllCorals(registry, destroyCallback);
             float spawnY = 400.0f;
@@ -123,8 +125,11 @@ namespace Gameplay {
 
     void InfiniteLevel::spawnBoss2(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
-        // Boss2 spawn à 10 secondes pour le test
-        if (currentTime >= 10.0f && _lastBoss2SpawnTime < 0.0f) {
+        // Boss2 spawn : 60s minimum, puis toutes les 90s, réduit selon le nombre de joueurs
+        if (isBoss1Alive(registry)) return;
+        float boss2Interval = 100.0f / (1.0f + (_playerCount - 1) * 0.3f);
+        boss2Interval = std::max(80.0f, boss2Interval);
+        if (currentTime - _lastBoss2SpawnTime >= boss2Interval) {
             float spawnY = 300.0f;
             float spawnX = 2500.0f;
             float speedX = -140.0f;
@@ -210,6 +215,18 @@ namespace Gameplay {
         return false;
     }
 
+    bool InfiniteLevel::isBoss1Alive(entt::registry& registry) const
+    {
+        auto boss1_view = registry.view<Components::Enemy, Components::EnemyTypeComponent>();
+        for (auto entity : boss1_view) {
+            const auto& enemy_type = boss1_view.get<Components::EnemyTypeComponent>(entity);
+            if (enemy_type.type == Components::EnemyType::Boss) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void InfiniteLevel::spawnRegularEnemies(entt::registry& registry, float currentTime, BroadcastEnemySpawnCallback broadcastCallback)
     {
         const int MAX_ENEMIES = getMaxEnemies();
@@ -282,10 +299,18 @@ namespace Gameplay {
         updateBossAnimations(registry, currentTime, bossAnimCallback);
 
         bool boss2_alive = isBoss2Alive(registry);
+        bool boss1_alive = isBoss1Alive(registry);
 
+        // Quand Boss2 est en vie, on gèle les timers des boss
         if (!boss2_alive) {
             spawnBoss(registry, currentTime, broadcastCallback, destroyCallback);
-            spawnBoss2(registry, currentTime, broadcastCallback);
+            if (!boss1_alive)
+                spawnBoss2(registry, currentTime, broadcastCallback);
+        } else {
+            _lastBossSpawnTime = currentTime;
+            _lastBoss2SpawnTime = currentTime;
+        }
+        if (!boss2_alive) {
             const int MAX_ENEMIES = 30;
             if (countLivingEnemies(registry) < MAX_ENEMIES) {
                 spawnRegularEnemies(registry, currentTime, broadcastCallback);
@@ -298,7 +323,6 @@ namespace Gameplay {
 
     void InfiniteLevel::onEnemyKilled(entt::entity entity, entt::registry& registry, BroadcastEnemyDestroyCallback destroyCallback)
     {
-        // Si c'est un boss, détruire ses coraux associés
         if (registry.all_of<Components::EnemyTypeComponent, Components::NetworkId>(entity)) {
             auto& enemyType = registry.get<Components::EnemyTypeComponent>(entity);
             if (enemyType.type == Components::EnemyType::Boss) {

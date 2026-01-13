@@ -150,6 +150,16 @@ void GameController::setupGameplayCallbacks()
     _client.setOnEnemyDestroy([this](int32_t id) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, id]() {
+            auto& registry = _ecs_manager.getRegistry();
+            auto enemy_entity = _ecs_manager.getEnemyEntity(id);
+            if (enemy_entity != entt::null && registry.valid(enemy_entity)) {
+                if (registry.any_of<Components::EnemyTypeComponent>(enemy_entity)) {
+                    auto& enemy_type = registry.get<Components::EnemyTypeComponent>(enemy_entity);
+                    if (enemy_type.type == Components::EnemyType::Boss || enemy_type.type == Components::EnemyType::Boss2) {
+                        _game->incrementBossStage();
+                    }
+                }
+            }
             _ecs_manager.removeEnemy(id);
         });
     });
@@ -270,7 +280,7 @@ void GameController::setupCombatCallbacks()
                         else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                         else if (missile_type == 4) _ecs_manager.createExplosion(x, y, 3, _explode1_texture);
                         else if (missile_type == 5) _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
-                        else if (missile_type == 7) _ecs_manager.createExplosion(x, y, 2, _explode3_texture);
+                        else if (missile_type == 7) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                         if (missile_type > 0 && missile_type < 6) {
                             _sound_manager.playExplosionSound();
                         }
@@ -325,6 +335,7 @@ void GameController::setupCombatCallbacks()
                 if (missile_type == 1 ||  missile_type == 0) _ecs_manager.createExplosion(x, y, 1, _explode1_texture);
                 else if (missile_type == 2) _ecs_manager.createExplosion(x, y, 2, _explode2_texture);
                 else if (missile_type == 3) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
+                else if (missile_type == 7) _ecs_manager.createExplosion(x, y, 3, _explode3_texture);
                 if (player_id == _client.getClientId() && _game) {
                     _game->showDeathScreen();
                 }

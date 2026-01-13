@@ -85,7 +85,7 @@ namespace Components {
     struct HatEntity {
         int owner_client_id;
         sf::Vector2f offset;
-        HatEntity(int owner_id = -1) : owner_client_id(owner_id), offset(33.0f, 5.0f) {}
+        HatEntity(int owner_id = -1) : owner_client_id(owner_id), offset(0.0f, -20.0f) {}
     };
 
     struct CoralAnimation {

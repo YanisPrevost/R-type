@@ -7,7 +7,7 @@
 
 #include "../../../include/Gameplay/InGame/BaseGame.hpp"
 
-BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0), _player_count(1)
+BaseGame::BaseGame(unsigned int width, unsigned int height) : _window_width(width), _window_height(height), _is_dead(false), _elapsed_time(0), _enemies_killed(0), _boss_stage(0), _player_count(1)
 {
     loadFont();
     _background.load({
@@ -150,7 +150,8 @@ void BaseGame::renderGameInfo(sf::RenderWindow& window)
     uint32_t seconds = _elapsed_time % 60;
 
     std::string info = "Time: " + std::to_string(minutes) + "m " + std::to_string(seconds) + "s\n";
-    info += "Enemies Killed: " + std::to_string(_enemies_killed);
+    info += "Enemies Killed: " + std::to_string(_enemies_killed) + "\n";
+    info += "Stade: " + std::to_string(_boss_stage);
 
     _info_text.setString(info);
     sf::FloatRect bounds = _info_text.getLocalBounds();
