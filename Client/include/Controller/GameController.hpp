@@ -25,6 +25,7 @@
 #include "../Utils/MusicManager.hpp"
 #include "../Utils/SoundManager.hpp"
 #include "../Utils/VisualEffects.hpp"
+#include "../Utils/ConfigParser.hpp"
 #include <mutex>
 #include <functional>
 #include <vector>
@@ -52,6 +53,7 @@ class GameController {
         GameState _current_state;
         MusicManager _music_manager;
         SoundManager _sound_manager;
+        ConfigParser _config_parser;
         unsigned int _window_width;
         unsigned int _window_height;
         std::atomic<int> _player_count;
