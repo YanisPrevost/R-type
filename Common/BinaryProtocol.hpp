@@ -64,6 +64,8 @@ enum class MessageType : uint8_t {
     POWERUP_SPAWN = 0x1C,
     POWERUP_COLLECT = 0x1D,
     POWERUP_DESPAWN = 0x1E,
+    CHARGED_MISSILE_START = 0x1F,
+    CHARGED_MISSILE_LAUNCH = 0x20,
     REQ_LOBBY_LIST = 0x50,
     RES_LOBBY_LIST = 0x51,
     REQ_CREATE_LOBBY = 0x52,
@@ -93,7 +95,9 @@ enum class InputKey : uint8_t {
     SPACE = 0x05, // Tir Type 1
     A = 0x06,     // Tir Type 2
     E = 0x07,     // Tir Type 3
-    R = 0x08      // Tir Type 4 - Laser
+    R = 0x08,     // Tir Type 4 - Laser
+    F_PRESS = 0x09,   // Début charge missile
+    F_RELEASE = 0x0A  // Fin charge missile
 };
 
 struct MissileSpawnData {
@@ -164,6 +168,15 @@ struct PowerUpCollectData {
     int32_t player_id;
 };
 
+struct ChargedMissileStartData {
+    int32_t player_id;
+};
+
+struct ChargedMissileLaunchData {
+    int32_t player_id;
+    uint8_t charge_level;  // 1-4
+};
+
 struct ShipPosition {
     int32_t client_id;
     float x;
@@ -226,6 +239,8 @@ class BinaryProtocol {
         static std::vector<uint8_t> serializePowerUpSpawn(int32_t id, float x, float y, uint8_t type);
         static std::vector<uint8_t> serializePowerUpCollect(int32_t powerup_id, int32_t player_id);
         static std::vector<uint8_t> serializePowerUpDespawn(int32_t id);
+        static std::vector<uint8_t> serializeChargedMissileStart(int32_t player_id);
+        static std::vector<uint8_t> serializeChargedMissileLaunch(int32_t player_id, uint8_t charge_level);
         static std::vector<uint8_t> serializeReqLobbyList();
         static std::vector<uint8_t> serializeResLobbyList(const std::vector<LobbyInfo>& lobbies);
         static std::vector<uint8_t> serializeReqCreateLobby(const std::string& name);
@@ -261,6 +276,8 @@ class BinaryProtocol {
         static PowerUpSpawnData deserializePowerUpSpawn(const uint8_t* data, size_t length);
         static PowerUpCollectData deserializePowerUpCollect(const uint8_t* data, size_t length);
         static int32_t deserializePowerUpDespawn(const uint8_t* data, size_t length);
+        static ChargedMissileStartData deserializeChargedMissileStart(const uint8_t* data, size_t length);
+        static ChargedMissileLaunchData deserializeChargedMissileLaunch(const uint8_t* data, size_t length);
         static std::vector<LobbyInfo> deserializeResLobbyList(const uint8_t* data, size_t length);
         static std::string deserializeReqCreateLobby(const uint8_t* data, size_t length);
         static uint16_t deserializeResLobbyCreated(const uint8_t* data, size_t length);

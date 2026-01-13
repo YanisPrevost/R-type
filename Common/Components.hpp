@@ -32,7 +32,8 @@ namespace Components {
         Heavy = 3,  // E
         BossMissile = 4,  // Missile du boss 1
         Laser = 5,  // R - Laser traversant
-        Boss2Missile = 6  // Missile du boss 2
+        Boss2Missile = 6,  // Missile du boss 2
+        ChargedMissile = 7  // F - Missile chargé
     };
 
     struct Missile_type {
@@ -123,11 +124,19 @@ namespace Components {
             last_shoot_times[M_Type::Rocket] = -999.0f;
             last_shoot_times[M_Type::Heavy] = -999.0f;
             last_shoot_times[M_Type::Laser] = -999.0f;
+            last_shoot_times[M_Type::ChargedMissile] = -999.0f;
             cooldowns[M_Type::Basic] = 0.15f;
             cooldowns[M_Type::Rocket] = 0.50f;
             cooldowns[M_Type::Heavy] = 1.0f;
             cooldowns[M_Type::Laser] = 6.7f;
+            cooldowns[M_Type::ChargedMissile] = 10.0f;
         }
+    };
+
+    struct ChargeState {
+        bool is_charging;
+        float charge_start_time;
+        ChargeState() : is_charging(false), charge_start_time(0.0f) {}
     };
 
     enum class CoralOrientation : uint8_t {

@@ -11,7 +11,7 @@
 #include <iostream>
 #include <set>
 
-GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU), _music_manager(), _sound_manager(), _player_count(0), _is_ready(false)
+GameController::GameController(ManageClient& client) : _client(client), _current_state(MAIN_MENU), _music_manager(), _sound_manager(), _player_count(0), _is_ready(false), _is_charging_missile(false)
 {
     initWindow();
     loadSharedResources();

@@ -16,7 +16,7 @@ entt::entity EntityFactory::createPlayer(entt::registry& registry, int networkId
 
     registry.emplace<Components::Position>(entity, 100.0f, 100.0f);
     registry.emplace<Components::Velocity>(entity, 0.0f, 0.0f);
-    registry.emplace<Components::Hitbox>(entity, 66.0f, 36.0f, -33.0f, -18.0f);     // Taille ship (33x18 * 2), centré
+    registry.emplace<Components::Hitbox>(entity, 66.0f, 36.0f, -33.0f, -18.0f);
     registry.emplace<Components::NetworkId>(entity, networkId);
     registry.emplace<Components::Name>(entity, "Player" + std::to_string(networkId));
     registry.emplace<Components::Player>(entity); // Tag
@@ -57,14 +57,17 @@ entt::entity EntityFactory::createMissile(entt::registry& registry, int ownerId,
         case Components::M_Type::Laser:
             speed = 0.0f;
             dmg = 70;
-            // Laser : origine à gauche, centré verticalement
             registry.emplace<Components::Hitbox>(missile, 1920.0f, 6.0f, 0.0f, -3.0f);
             break;
         case Components::M_Type::Boss2Missile:
             speed = 700.0f;
             dmg = 500;
-            // Hitbox centrée : offset = -(largeur/2, hauteur/2) pour correspondre au sprite centré côté client
             registry.emplace<Components::Hitbox>(missile, 288.0f, 56.0f, -144.0f, -28.0f); // 96*3 x 8*7, centré
+            break;
+        case Components::M_Type::ChargedMissile:
+            speed = 1500.0f;
+            dmg = 50;
+            registry.emplace<Components::Hitbox>(missile, 40.0f, 16.0f, -20.0f, -8.0f); // Taille moyenne, centrée
             break;
     }
     registry.emplace<Components::Position>(missile, x, y);

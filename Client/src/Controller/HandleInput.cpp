@@ -54,7 +54,25 @@ void GameController::handleMovementInput()
 
 void GameController::handleShootingInput(const sf::Event& event)
 {
+    if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::F) {
+        if (_is_charging_missile)
+            return;
+        _is_charging_missile = true;
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::F_PRESS);
+        _client.sendBinaryMessage(input_msg);
+        std::cout << "[CLIENT] F key pressed - Started charging missile" << std::endl;
+        return;
+    }
+
     if (event.type != sf::Event::KeyReleased) return;
+
+    if (event.key.code == sf::Keyboard::F) {
+        _is_charging_missile = false;
+        auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::F_RELEASE);
+        _client.sendBinaryMessage(input_msg);
+        std::cout << "[CLIENT] F key released - Launching charged missile" << std::endl;
+        return;
+    }
 
     if (event.key.code == sf::Keyboard::Space) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::SPACE);

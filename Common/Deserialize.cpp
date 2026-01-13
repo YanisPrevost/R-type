@@ -423,6 +423,29 @@ int32_t BinaryProtocol::deserializePowerUpDespawn(const uint8_t* data, size_t le
     return readInt32(data, offset);
 }
 
+ChargedMissileStartData BinaryProtocol::deserializeChargedMissileStart(const uint8_t* data, size_t length)
+{
+    if (length < 5) { // 1 byte type + 4 bytes player_id
+        throw std::runtime_error("Invalid CHARGED_MISSILE_START message: too short");
+    }
+    size_t offset = 1;
+    ChargedMissileStartData start;
+    start.player_id = readInt32(data, offset);
+    return start;
+}
+
+ChargedMissileLaunchData BinaryProtocol::deserializeChargedMissileLaunch(const uint8_t* data, size_t length)
+{
+    if (length < 6) { // 1 byte type + 4 bytes player_id + 1 byte charge_level
+        throw std::runtime_error("Invalid CHARGED_MISSILE_LAUNCH message: too short");
+    }
+    size_t offset = 1;
+    ChargedMissileLaunchData launch;
+    launch.player_id = readInt32(data, offset);
+    launch.charge_level = readUint8(data, offset);
+    return launch;
+}
+
 uint8_t BinaryProtocol::readUint8(const uint8_t* data, size_t& offset)
 {
     return data[offset++];

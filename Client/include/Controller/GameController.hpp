@@ -97,6 +97,7 @@ class GameController {
 
         DebugHUD _debug_hud;
         bool _is_ready;
+        bool _is_charging_missile;
 
         sf::Cursor _cursor_arrow;
         sf::Cursor _cursor_hand;

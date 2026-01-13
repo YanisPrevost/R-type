@@ -69,6 +69,8 @@ class MessageHandler {
         void handleInput(const uint8_t* data, size_t length, int client_id);
         void handleMoveInput(BINARY::InputKey key, int client_id);
         void handleShootInput(BINARY::InputKey key, int client_id);
+        void handleChargeStart(int client_id);
+        void handleChargeRelease(int client_id);
         void handlePing(const uint8_t* data, size_t length, int client_id);
         Components::M_Type getMissileTypeFromKey(BINARY::InputKey key) const;
         bool canShoot(entt::entity player_entity, Components::M_Type type, float current_time);
