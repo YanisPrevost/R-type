@@ -1,0 +1,13 @@
+{
+    "KeyBindings" : {
+        "MoveUp" : "Z",
+        "MoveDown" : "S",
+        "MoveLeft" : "Q",
+        "MoveRight" : "D",
+        "BasicShoot" : "Space",
+        "MissileShoot" : "A",
+        "RocketShoot" : "E",
+        "LazerShoot" : "R",
+        "ChargeMissile" : "F"
+    }
+}
