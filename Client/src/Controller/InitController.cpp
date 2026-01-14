@@ -114,11 +114,11 @@ void GameController::setupGameplayCallbacks()
     _client.setOnMissileSpawn([this](int32_t id, float x, float y, int type, float vx, uint8_t charge_level) {
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, id, x, y, type, vx, charge_level]() {
-            if (type == 1) _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture);
-            else if (type == 2) _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture);
+            if (type == 1) { _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture); _sound_manager.playShootSound(); }
+            else if (type == 2) { _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture); _sound_manager.playMissileSound(); }
             else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
             else if (type == 4) _ecs_manager.createMissile(id, x, y, type, vx, _boss_missile_texture);
-            else if (type == 5) _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture);
+            else if (type == 5) { _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture); _sound_manager.playLaserSound(); }
             else if (type == 6) _ecs_manager.createMissile(id, x, y, type, vx, _boss2_missile_texture);
             else if (type == 7) _ecs_manager.createChargedMissile(id, x, y, vx, charge_level, _charged_missile_texture);
         });
@@ -219,7 +219,6 @@ void GameController::setupGameplayCallbacks()
             auto& registry = _ecs_manager.getRegistry();
             auto player_entity = _ecs_manager.getEntityByClientId(player_id);
 
-            // Récupérer le type de power-up avant qu'il soit détruit
             auto powerup_view = registry.view<Components::PowerUp, Components::PowerUpTypeComponent>();
             Components::PowerUpType powerup_type = Components::PowerUpType::Heart;
             for (auto pu_entity : powerup_view) {
@@ -232,7 +231,6 @@ void GameController::setupGameplayCallbacks()
                 }
             }
 
-            // Appliquer les effets visuels selon le type
             if (powerup_type == Components::PowerUpType::Heart) {
                 if (registry.all_of<Components::Health>(player_entity)) {
                     auto& health = registry.get<Components::Health>(player_entity);
@@ -242,11 +240,13 @@ void GameController::setupGameplayCallbacks()
                     registry.emplace<Components::FlashEffect>(player_entity, 0.3f, sf::Color::Green);
                 }
                 auto& flash = registry.get<Components::FlashEffect>(player_entity);
+                flash.flash_color = sf::Color::Green;
                 flash.clock.restart();
                 flash.active = true;
                 if (registry.any_of<Components::Sprite>(player_entity)) {
                     auto& sprite = registry.get<Components::Sprite>(player_entity);
                     flash.original_color = sprite.sprite.getColor();
+                    sprite.sprite.setColor(flash.flash_color);
                 }
             } else if (powerup_type == Components::PowerUpType::Shield) {
                 if (registry.any_of<Components::PowerUpVisualEffect>(player_entity)) {
@@ -333,6 +333,7 @@ void GameController::setupCombatCallbacks()
                 if (!registry.any_of<Components::FlashEffect>(player_entity))
                     registry.emplace<Components::FlashEffect>(player_entity, 0.1f, sf::Color::Red);
                 auto& flash = registry.get<Components::FlashEffect>(player_entity);
+                flash.flash_color = sf::Color::Red;
                 if (registry.any_of<Components::Sprite>(player_entity)) {
                     auto& sprite = registry.get<Components::Sprite>(player_entity);
                     if (!flash.active) {

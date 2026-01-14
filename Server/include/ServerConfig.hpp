@@ -21,8 +21,8 @@ namespace ServerConfig
     constexpr float MAP_HEIGHT = 1080.0f;
     constexpr float PLAYER_MOVE_SPEED = 10.0f;
     constexpr int COLLISION_DAMAGE = 20;
-    constexpr int INITIAL_PLAYER_HEALTH = 50001;
-    constexpr int SPAWN_BOT_CORRAL_Y = 965;
+    constexpr int INITIAL_PLAYER_HEALTH = 501;
+    constexpr int SPAWN_BOT_CORRAL_Y = 1080;
     constexpr int SPAWN_TOP_CORRAL_Y = 0;
 
     namespace Missile {

@@ -75,12 +75,10 @@ void GameController::handleShootingInput(const sf::Event& event)
     if (event.key.code == _config_parser.stringToKey("BasicShoot")) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::SPACE);
         _client.sendBinaryMessage(input_msg);
-        _sound_manager.playShootSound();
     }
     if (event.key.code == _config_parser.stringToKey("MissileShoot")) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::A);
         _client.sendBinaryMessage(input_msg);
-        _sound_manager.playMissileSound();
     }
     if (event.key.code == _config_parser.stringToKey("RocketShoot")) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::E);
@@ -89,6 +87,5 @@ void GameController::handleShootingInput(const sf::Event& event)
     if (event.key.code == _config_parser.stringToKey("LazerShoot")) {
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::R);
         _client.sendBinaryMessage(input_msg);
-        _sound_manager.playLaserSound();
     }
 }

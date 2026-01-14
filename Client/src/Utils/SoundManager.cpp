@@ -45,8 +45,8 @@ SoundManager::SoundManager(float volume) : _volume(volume)
         _missile_sound.setVolume(_volume);
     }
 
-    if (!_laser_buffer.loadFromFile("assets/sound/laser.ogg")) {
-        std::cerr << "[ERROR] Impossible de charger assets/sound/laser.ogg" << std::endl;
+    if (!_laser_buffer.loadFromFile("assets/sound/lazer.ogg")) {
+        std::cerr << "[ERROR] Impossible de charger assets/sound/lazer.ogg" << std::endl;
     } else {
         _laser_sound.setBuffer(_laser_buffer);
         _laser_sound.setVolume(_volume);
