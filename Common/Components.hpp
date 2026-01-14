@@ -126,10 +126,10 @@ namespace Components {
             last_shoot_times[M_Type::Laser] = -999.0f;
             last_shoot_times[M_Type::ChargedMissile] = -999.0f;
             cooldowns[M_Type::Basic] = 0.15f;
-            cooldowns[M_Type::Rocket] = 0.50f;
-            cooldowns[M_Type::Heavy] = 1.0f;
+            cooldowns[M_Type::Rocket] = 1.0f;
+            cooldowns[M_Type::Heavy] = 4.0f;
             cooldowns[M_Type::Laser] = 6.7f;
-            cooldowns[M_Type::ChargedMissile] = 7.0f;
+            cooldowns[M_Type::ChargedMissile] = 9.0f;
         }
     };
 

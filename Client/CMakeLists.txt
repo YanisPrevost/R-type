@@ -36,6 +36,7 @@ set(CLIENT_SOURCES
     src/Utils/MusicManager.cpp
     src/Utils/SoundManager.cpp
     src/Utils/ConfigParser.cpp
+    src/Utils/CooldownDisplay.cpp
     ${CMAKE_SOURCE_DIR}/External/NetworkSocket.cpp
     ${CMAKE_SOURCE_DIR}/Common/Serialize.cpp
     ${CMAKE_SOURCE_DIR}/Common/Deserialize.cpp

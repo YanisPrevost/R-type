@@ -115,12 +115,12 @@ void GameController::setupGameplayCallbacks()
         std::lock_guard<std::mutex> lock(_mutex);
         _pending_actions.push_back([this, id, x, y, type, vx, charge_level]() {
             if (type == 1) { _ecs_manager.createMissile(id, x, y, type, vx, _missile1_texture); _sound_manager.playShootSound(); }
-            else if (type == 2) { _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture); _sound_manager.playMissileSound(); }
-            else if (type == 3) _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture);
+            else if (type == 2) { _ecs_manager.createMissile(id, x, y, type, vx, _missile2_texture); _sound_manager.playMissileSound(); _cooldown_display.notifyShoot(type); }
+            else if (type == 3) { _ecs_manager.createMissile(id, x, y, type, vx, _missile3_texture); _cooldown_display.notifyShoot(type); }
             else if (type == 4) _ecs_manager.createMissile(id, x, y, type, vx, _boss_missile_texture);
-            else if (type == 5) { _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture); _sound_manager.playLaserSound(); }
+            else if (type == 5) { _ecs_manager.createMissile(id, x, y, type, vx, _laser_texture); _sound_manager.playLaserSound(); _cooldown_display.notifyShoot(type); }
             else if (type == 6) _ecs_manager.createMissile(id, x, y, type, vx, _boss2_missile_texture);
-            else if (type == 7) _ecs_manager.createChargedMissile(id, x, y, vx, charge_level, _charged_missile_texture);
+            else if (type == 7) { _ecs_manager.createChargedMissile(id, x, y, vx, charge_level, _charged_missile_texture); _cooldown_display.notifyShoot(type); }
         });
     });
 

@@ -26,6 +26,7 @@
 #include "../Utils/SoundManager.hpp"
 #include "../Utils/VisualEffects.hpp"
 #include "../Utils/ConfigParser.hpp"
+#include "../Utils/CooldownDisplay.hpp"
 #include <mutex>
 #include <functional>
 #include <vector>
@@ -102,6 +103,7 @@ class GameController {
 
         DebugHUD _debug_hud;
         VisualEffectsManager _visual_effects_manager;
+        CooldownDisplay _cooldown_display;
         bool _is_ready;
         bool _is_charging_missile;
 

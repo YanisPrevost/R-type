@@ -124,6 +124,7 @@ void GameController::initMenus()
     _lobby_menu = std::make_unique<LobbyMenu>(1920, 1080);
     _lobby_menu->setClient(&_client);
     _game = std::make_unique<GameView>(1920, 1080);
+    _cooldown_display.loadFont("assets/font/retro_gaming.ttf");
 }
 
 void GameController::handleEvents()
@@ -214,6 +215,7 @@ void GameController::update()
         float dt = 1.0f / 60.0f; // 60 FPS
         _ecs_manager.update(dt, 1920.0f, 1080.0f);
         _visual_effects_manager.update();
+        _cooldown_display.update(dt);
     }
     _frame_count++;
     if (_fps_clock.getElapsedTime().asSeconds() >= 1.0f) {
@@ -256,6 +258,7 @@ void GameController::render()
             _game->render(_window);
             _ecs_manager.render(_window, _player_names, Components::RenderLayer::GAME_ONLY);
             _visual_effects_manager.render(_window);
+            _cooldown_display.render(_window);
             _debug_hud.update(_fps, _client.getPacketLoss(), _client.getPing());
             _debug_hud.render(_window);
             if (_game) _game->renderDeathScreen(_window);
