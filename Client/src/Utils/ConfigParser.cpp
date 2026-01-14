@@ -7,6 +7,7 @@
 
 #include "../../include/Utils/ConfigParser.hpp"
 #include <fstream>
+#include <iostream>
 
 std::map<std::string, sf::Keyboard::Key> ConfigParser::keyMap = {
 
@@ -218,6 +219,7 @@ bool ConfigParser::parseFile(const std::string& filepath)
 
     std::string line;
     bool inKeyBindings = false;
+    std::map<std::string, std::string> reverseBindings;
 
     while (std::getline(file, line))
     {
@@ -241,8 +243,27 @@ bool ConfigParser::parseFile(const std::string& filepath)
             std::string key = extractString(line.substr(0, colon));
             std::string val = extractString(line.substr(colon + 1));
 
-            if (!key.empty() && !val.empty())
+            if (!key.empty() && !val.empty()) {
+                auto it = reverseBindings.find(val);
+                if (it != reverseBindings.end() && it->second != key) {
+                    // default inputs
+                    std::cerr << "Warning: Duplicate key binding for '" << val << "' found. Using default inputs" << std::endl;
+                    _config_map = {
+                        {"MoveUp", "Z"},
+                        {"MoveDown", "S"},
+                        {"MoveLeft", "Q"},
+                        {"MoveRight", "D"},
+                        {"BasicShoot", "Space"},
+                        {"MissileShoot", "A"},
+                        {"RocketShoot", "E"},
+                        {"LazerShoot", "R"},
+                        {"ChargeMissile", "F"}
+                    };
+                    return true;
+                }
+                reverseBindings[val] = key;
                 _config_map[key] = val;
+            }
         }
     }
 
