@@ -88,7 +88,7 @@ void GameController::handleShootingInput(const sf::Event& event)
         auto input_msg = BINARY::BinaryProtocol::serializeInput(BINARY::InputKey::R);
         _client.sendBinaryMessage(input_msg);
     }
-    if (event.key.code == sf::Keyboard::P) {
+    if (event.key.code == _config_parser.stringToKey("ToggleHUD")) {
         _cooldown_display.toggleVisibility();
     }
 }

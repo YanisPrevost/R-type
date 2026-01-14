@@ -8,6 +8,7 @@
         "MissileShoot" : "A",
         "RocketShoot" : "E",
         "LazerShoot" : "R",
-        "ChargeMissile" : "F"
+        "ChargeMissile" : "F",
+        "ToggleHUD" : "P"
     }
 }

@@ -257,7 +257,8 @@ bool ConfigParser::parseFile(const std::string& filepath)
                         {"MissileShoot", "A"},
                         {"RocketShoot", "E"},
                         {"LazerShoot", "R"},
-                        {"ChargeMissile", "F"}
+                        {"ChargeMissile", "F"},
+                        {"ToggleHUD", "P"}
                     };
                     return true;
                 }
