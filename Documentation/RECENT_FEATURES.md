@@ -75,6 +75,23 @@ Mode de jeu infini avec difficulté progressive et spawn de boss multiples.
 - **Fréquence** : Toutes les 25-30 secondes
 - **Position** : Aléatoire en Y (100-600px), spawn à droite de l'écran
 
+
+#### Touches personnalisabales
+  - **Utilisation** : Fichier `Client/InputConfig.json`
+  - **Exemple** :
+    ```json
+    {
+      "MOVE_UP": "Z",
+      "MOVE_DOWN": "S",
+      "MOVE_LEFT": "Q",
+      "MOVE_RIGHT": "D",
+      "SHOOT_BASIC": "SPACE",
+      "SHOOT_ROCKET": "A",
+      "SHOOT_HEAVY": "E",
+      "SHOOT_LASER": "R",
+      "SHOOT_CHARGED_MISSILE": "F"
+    }
+    ```
 ---
 
 ## 🎩 Système de Chapeaux
